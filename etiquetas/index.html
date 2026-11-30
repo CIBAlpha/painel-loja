@@ -442,7 +442,11 @@ table.log td.hs .hr{margin:0 4px 4px 0}
 /* ================= Conexão ================= */
 const SUPABASE_URL = 'https://vncwdtbpiwfnzdjpjnjb.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_-QCXTWF3ytzFjpqmdMaxoQ_cppzjiU9';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey: 'etiquetas-auth', persistSession: true, autoRefreshToken: true } });
+// Dentro do Painel (?painel) usa o mesmo login do Painel; sozinho (PC da loja) tem login próprio.
+const NO_PAINEL = new URLSearchParams(location.search).has('painel');
+const AUTH = { persistSession: true, autoRefreshToken: true };
+if (!NO_PAINEL) AUTH.storageKey = 'etiquetas-auth';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: AUTH });
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -561,7 +565,7 @@ async function carregar(){
   mensagem('Abrindo…','Carregando a loja.');
   const m = await sb.from('etq_membros').select('loja_id,papel').eq('user_id', S.user.id).limit(1);
   if(m.error) throw m.error;
-  if(!m.data.length){ mensagem('Esta conta ainda não tem acesso','O login funcionou, mas esta conta não está ligada a nenhuma loja. Peça ao responsável para liberar o acesso no Supabase.', true); return; }
+  if(!m.data.length){ mensagem('Esta conta ainda não tem acesso','O login funcionou, mas esta conta não tem acesso ao Etiqueta Fácil. Peça ao administrador para liberar na guia Usuários do Painel.', true); return; }
   S.loja = m.data[0].loja_id; S.papel = m.data[0].papel;
   const [lj, cf, pr] = await Promise.all([
     sb.from('etq_lojas').select('nome').eq('id',S.loja).maybeSingle(),

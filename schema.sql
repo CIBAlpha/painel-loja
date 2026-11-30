@@ -1,5 +1,7 @@
 -- Painel da Loja — estrutura do banco de dados
 -- Cole tudo isto no Supabase em: SQL Editor > New query > Run
+-- IMPORTANTE: depois de rodar este arquivo, rode também o acessos.sql
+-- (ele troca a regra "qualquer login lê" por "só quem tem a guia Vendas lê").
 
 -- 1) Cada coleta do robô (a cada 15 min) fica guardada aqui
 create table if not exists public.vendas_snapshot (
