@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#C8102E">
+<meta name="theme-color" content="#F4F3F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121010" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Painel">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Painel Alphaville</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,36 +36,100 @@
     --card:#FFFFFF;
     --line:#E6E3E0;
     --good:#1E8A4F; --bad:#C8102E; --warn:#B7791F;
+    --track:#EFECEA; --soft:#FBE5E8; --soft-ink:#9A0C23; --neutral:#F1EFEC; --good-soft:#E3F4EA;
+    --bar:#CFCAC6; --bar2:#A8A2A0; --gold-ink:#9A6A10; --side:#1E1918; --side-ink:#F4EEEC; --side-muted:#A39996;
+    --shadow:0 1px 2px rgba(35,31,32,.06),0 8px 24px -16px rgba(35,31,32,.25);
+    color-scheme:light;
     --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
     --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   }
-  *{box-sizing:border-box}
+  @media (prefers-color-scheme:dark){
+    :root{--ink:#F3EEEC;--muted:#A9A09D;--paper:#121010;--card:#1C1817;--line:#2F2826;
+      --track:#2A2422;--soft:#3B1D22;--soft-ink:#FF9AA8;--neutral:#2A2422;--good-soft:#173324;--good:#3CC37A;
+      --bar:#4A413F;--bar2:#857B78;--gold-ink:#F2B33D;--side:#0C0A0A;--side-muted:#8E8582;
+      --shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+  }
+  *{box-sizing:border-box;min-width:0}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--body);-webkit-font-smoothing:antialiased}
   .num{font-variant-numeric:tabular-nums}
   .hidden{display:none!important}
   :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
 
-  /* ---------- Topo vermelho ---------- */
-  .hero{background:var(--red);color:#fff;position:relative;overflow:hidden;
-    padding:calc(env(safe-area-inset-top) + 18px) 0 0}
-  .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:var(--gold)}
-  .hero::before{ /* dobra da caixinha */
-    content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;
-    background:var(--red-deep);transform:rotate(45deg);opacity:.55}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
-  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .brand{display:flex;align-items:center;gap:10px;font:600 20px/1 var(--display);letter-spacing:.01em}
-  .brand svg{flex:none}
-  .brand small{display:block;font:500 13px/1.2 var(--body);opacity:.8;letter-spacing:0;margin-top:3px}
-  .status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;
-    background:rgba(0,0,0,.18);padding:7px 12px;border-radius:999px;white-space:nowrap}
-  .status i{width:8px;height:8px;border-radius:50%;background:#fff}
-  .status.ok i{background:#7DFFB0} .status.warn i{background:var(--gold)} .status.bad i{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+  /* ---------- Estrutura do sistema ---------- */
+  .shell{min-height:100vh}
+  .sidenav{position:fixed;inset:0 auto 0 0;width:248px;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;
+    padding:calc(env(safe-area-inset-top) + 22px) 14px 16px;z-index:5}
+  .logo{display:flex;align-items:center;gap:12px;padding:0 8px 22px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .logo .mark{flex:none;width:42px;height:42px;border-radius:11px;background:var(--red);display:grid;place-items:center;box-shadow:inset 0 -4px 0 var(--red-deep)}
+  .logo b{display:block;font:700 19px/1 var(--display);letter-spacing:.02em}
+  .logo span{display:block;font-size:13px;color:var(--side-muted);margin-top:4px}
+  .navlbl{font-size:12px;font-weight:600;color:var(--side-muted);padding:10px 12px 6px;letter-spacing:.02em}
+  .tabs{display:flex;flex-direction:column;gap:2px}
+  .tabs a{display:flex;align-items:center;gap:12px;color:var(--side-ink);text-decoration:none;font:500 15px/1 var(--body);
+    padding:11px 12px;border-radius:10px;opacity:.78;position:relative;min-height:44px}
+  .tabs a svg{flex:none;width:20px;height:20px}
+  .tabs a:hover{opacity:1;background:rgba(255,255,255,.06)}
+  .tabs a[aria-current="page"]{opacity:1;background:rgba(200,16,46,.22);color:#fff;font-weight:600}
+  .tabs a[aria-current="page"]::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--red)}
+  .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,.08)}
+  .avatar{flex:none;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#231F20;display:grid;place-items:center;font:700 17px var(--display)}
+  .me div{flex:1}
+  .me div b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .me div span{display:block;font-size:12px;color:var(--side-muted)}
+  .icon-btn{flex:none;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--side-muted);cursor:pointer;display:grid;place-items:center}
+  .icon-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+  .icon-btn svg{width:20px;height:20px}
+  .area{margin-left:248px;min-height:100vh;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(env(safe-area-inset-top) + 22px) 32px 6px;max-width:1160px;width:100%}
+  .topbar h1{font:700 32px/1.05 var(--display);margin:0;letter-spacing:.005em}
+  .topbar p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .top-logo{display:none}
+  .wrap{max-width:1160px;width:100%;padding:0 32px;position:relative}
+  .status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:999px;white-space:nowrap}
+  .status i{width:8px;height:8px;border-radius:50%;background:var(--bar)}
+  .status.ok i{background:var(--good);box-shadow:0 0 0 3px var(--good-soft)} .status.warn i{background:var(--gold)} .status.bad i{background:var(--red);box-shadow:0 0 0 3px var(--soft)}
+  .bottomnav{display:none}
 
-  .headline{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:end;padding:34px 0 40px}
+  /* Cartão vermelho do faturamento */
+  .vhero{background:var(--red);color:#fff;border-radius:18px;position:relative;overflow:hidden;padding:0 28px;box-shadow:var(--shadow)}
+  .vhero::before{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;background:var(--red-deep);transform:rotate(45deg);opacity:.55}
+  .vhero::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:var(--gold)}
+  .vhero>*{position:relative}
+
+  /* Início */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+  .card-link{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);transition:border-color .15s,transform .15s;min-height:190px}
+  .card-link:hover{border-color:var(--red)}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .card-ico{width:40px;height:40px;border-radius:11px;background:var(--soft);color:var(--red);display:grid;place-items:center}
+  .card-ico svg{width:21px;height:21px}
+  .card-go{font-size:13px;font-weight:600;color:var(--muted)}
+  .card-link h3{margin:0;font:600 15px var(--body);color:var(--muted)}
+  .card-big{font:700 42px/1 var(--display);margin:2px 0 2px;letter-spacing:-.005em}
+  .card-big small{font-size:.5em;font-weight:600;color:var(--muted);margin-left:4px}
+  .card-txt{font-size:14px;color:var(--muted);margin:0}
+  .card-list{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+  .card-list li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+  .card-list li span:last-child{color:var(--muted);white-space:nowrap}
+  .card-feat{grid-column:1/-1;background:var(--red);color:#fff;border-color:transparent;position:relative;overflow:hidden;min-height:0}
+  .card-feat::before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;background:var(--red-deep);transform:rotate(45deg);opacity:.55}
+  .card-feat>*{position:relative}
+  .card-feat h3,.card-feat .card-go,.card-feat .card-txt,.card-feat .card-big small{color:rgba(255,255,255,.85)}
+  .card-feat .card-ico{background:rgba(255,255,255,.16);color:#fff}
+  .card-feat .card-big{font-size:clamp(46px,7vw,72px)}
+  .feat-row{display:flex;flex-wrap:wrap;gap:12px 36px;align-items:flex-end}
+  .feat-row div p{margin:0;font-size:13px;color:rgba(255,255,255,.8)}
+  .feat-row div strong{font:600 28px/1.1 var(--display)}
+  .mini-meta{height:8px;background:rgba(255,255,255,.22);border-radius:5px;overflow:hidden;margin-top:12px;max-width:520px}
+  .mini-meta div{height:100%;background:#fff;border-radius:5px}
+  .skel{color:var(--muted)}
+
+  .headline{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:end;padding:28px 0 34px}
   .fat-label{font-size:15px;opacity:.85;margin:0 0 4px}
-  .fat{font:700 clamp(54px,9vw,104px)/.9 var(--display);letter-spacing:-.01em;margin:0}
+  .fat{font:700 clamp(50px,7.4vw,100px)/.9 var(--display);letter-spacing:-.01em;margin:0;white-space:nowrap}
   .fat .cents{font-size:.45em;vertical-align:.95em;margin-left:2px;opacity:.9}
   .fat-delta{margin-top:12px;font-size:15px;opacity:.95}
   .chip{display:inline-block;font-weight:600;padding:2px 9px;border-radius:6px;margin-right:6px}
@@ -77,8 +142,8 @@
   .side span{font-size:13px;opacity:.85}
 
   /* ---------- Corpo ---------- */
-  main.wrap{padding-top:22px;padding-bottom:40px}
-  .panel{background:var(--card);border-radius:14px;padding:20px 22px;border:1px solid var(--line)}
+  main.wrap{padding-top:20px;padding-bottom:40px}
+  .panel{background:var(--card);border-radius:16px;padding:20px 22px;border:1px solid var(--line);box-shadow:var(--shadow)}
   .panel h2{font:600 22px/1.1 var(--display);margin:0 0 4px;letter-spacing:.005em}
   .panel .sub{margin:0 0 14px;color:var(--muted);font-size:14px}
   .grid{display:grid;gap:16px;margin-top:16px}
@@ -94,7 +159,7 @@
   .bars .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}
   .bars .t b{font-weight:600}
   .bars .t span:last-child{color:var(--muted);white-space:nowrap}
-  .track{height:8px;background:#EFECEA;border-radius:5px;margin-top:6px;overflow:hidden}
+  .track{height:8px;background:var(--track);border-radius:5px;margin-top:6px;overflow:hidden}
   .fill{height:100%;background:var(--ink);border-radius:5px}
   .bars .b:first-child .fill{background:var(--red)}
 
@@ -104,12 +169,12 @@
   .meta-de{font-size:15px;color:var(--muted);margin:6px 0 0}
   .meta-de b{color:var(--ink);font-weight:600}
   .ritmo{font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap}
-  .ritmo.bom{background:#E3F4EA;color:var(--good)} .ritmo.ruim{background:#FBE5E8;color:var(--red)} .ritmo.neutro{background:#F1EFEC;color:var(--muted)}
-  .meta-bar{position:relative;height:22px;background:#EFECEA;border-radius:11px;margin:30px 0 40px}
+  .ritmo.bom{background:var(--good-soft);color:var(--good)} .ritmo.ruim{background:var(--soft);color:var(--red)} .ritmo.neutro{background:var(--neutral);color:var(--muted)}
+  .meta-bar{position:relative;height:22px;background:var(--track);border-radius:11px;margin:30px 0 40px}
   .meta-bar .feito{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:11px;max-width:100%}
   .meta-bar .feito.batida{background:var(--good)}
   .meta-bar .ideal{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--gold);border-radius:2px}
-  .meta-bar .ideal span{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;color:#9A6A10;white-space:nowrap}
+  .meta-bar .ideal span{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;color:var(--gold-ink);white-space:nowrap}
   .meta-bar .fim{position:absolute;top:calc(100% + 8px);font-size:12px;color:var(--muted)}
   .meta-stats{display:grid;grid-template-columns:repeat(4,1fr)}
   .meta-stats div{padding:2px 18px}
@@ -121,7 +186,7 @@
   .prod-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
   .seg{display:inline-flex;background:var(--paper);border-radius:10px;padding:3px}
   .seg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:600 14px var(--body);color:var(--muted);cursor:pointer}
-  .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(35,31,32,.15)}
+  .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(35,31,32,.15)}
   .prod-busca{width:100%;max-width:320px;margin:4px 0 12px;padding:10px 12px}
   .prod-tab{width:100%;border-collapse:collapse;font-size:15px}
   .prod-tab th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -131,7 +196,7 @@
   .prod-tab .n{text-align:right;white-space:nowrap}
   .prod-tab .pos{color:var(--muted);width:28px;font-size:13px}
   .prod-tab .nome{font-weight:500}
-  .prod-tab .mini{height:5px;background:#EFECEA;border-radius:3px;margin-top:5px;max-width:260px}
+  .prod-tab .mini{height:5px;background:var(--track);border-radius:3px;margin-top:5px;max-width:260px}
   .prod-tab .mini div{height:100%;background:var(--red);border-radius:3px;opacity:.85}
   .prod-tab tfoot td{font-weight:600;border-bottom:0}
   .prod-mais{margin-top:12px}
@@ -145,6 +210,7 @@
   .up{color:var(--good);font-weight:600} .down{color:var(--bad);font-weight:600}
   .empty{color:var(--muted);font-size:14px;margin:6px 0}
 
+  @media (min-width:901px){ .so-cel{display:none!important} }
   footer{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin-top:22px}
   .link{background:none;border:0;color:var(--ink);font:600 14px var(--body);cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
   .demo-tag{background:var(--gold);color:var(--ink);font-weight:600;font-size:12px;padding:3px 8px;border-radius:5px;margin-left:8px;vertical-align:2px}
@@ -161,7 +227,7 @@
   .login-form h2{font:600 30px/1.1 var(--display);margin:0 0 6px}
   .login-form .sub{color:var(--muted);margin:0 0 22px}
   label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
-  input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:16px var(--body);margin:0 0 16px}
+  input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px var(--body);margin:0 0 16px}
   input:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 3px rgba(200,16,46,.15)}
   .btn{width:100%;padding:14px;border:0;border-radius:10px;background:var(--red);color:#fff;font:600 18px var(--display);letter-spacing:.02em;cursor:pointer}
   .btn:hover{background:var(--red-deep)}
@@ -169,16 +235,8 @@
   .err{color:var(--bad);font-size:14px;min-height:20px;margin:-6px 0 10px}
   .demo-link{display:block;text-align:center;margin-top:18px;color:var(--muted);font-size:14px}
 
-  /* ---------- Guias ---------- */
-  .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:6px}
-  .tabs::-webkit-scrollbar{display:none}
-  .tabs a{flex:none;color:#fff;text-decoration:none;font:600 18px/1 var(--display);letter-spacing:.02em;
-    padding:13px 18px 12px;border-radius:10px 10px 0 0;opacity:.82;white-space:nowrap}
-  .tabs a:hover{opacity:1;background:rgba(0,0,0,.12)}
-  .tabs a[aria-current="page"]{background:var(--gold);color:var(--ink);opacity:1}
-  .hero.curto .headline{display:none}
-  .hero.curto .bar{padding-bottom:18px}
-  .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;
+  /* ---------- Avisos ---------- */
+  .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);
     padding:10px 18px;border-radius:999px;font-size:15px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:calc(100vw - 32px);text-align:center}
   .toast.on{opacity:1}
 
@@ -187,23 +245,23 @@
   .merc-add input{margin:0}
   .btn-sm{width:auto;padding:13px 22px;font-size:18px}
   .atalhos{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-  .atalhos button{border:0;background:#FBE5E8;color:var(--red-deep);font:600 14px var(--body);padding:8px 12px;border-radius:999px;cursor:pointer;min-height:36px}
+  .atalhos button{border:0;background:var(--soft);color:var(--soft-ink);font:600 14px var(--body);padding:8px 12px;border-radius:999px;cursor:pointer;min-height:36px}
   .m-conta{font:600 16px var(--body);color:var(--muted);margin:0}
   .m-conta b{font:700 34px/1 var(--display);color:var(--red);margin-right:4px}
   .mlist{list-style:none;margin:0;padding:0}
   .mlist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
   .mlist li:first-child{border-top:0}
-  .tick{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--red);background:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+  .tick{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--red);background:var(--card);cursor:pointer;display:grid;place-items:center;padding:0}
   .tick svg{width:22px;height:22px;opacity:0}
   .mtxt{flex:1;min-width:0;font-weight:600;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
   .mtxt small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
-  .mqtd{flex:none;background:#FBE5E8;color:var(--red-deep);font-weight:600;padding:4px 10px;border-radius:8px;white-space:nowrap}
+  .mqtd{flex:none;background:var(--soft);color:var(--soft-ink);font-weight:600;padding:4px 10px;border-radius:8px;white-space:nowrap}
   .mdel{flex:none;border:0;background:none;color:var(--muted);font-size:26px;line-height:1;width:40px;height:44px;cursor:pointer}
   .pegos li{opacity:.62}
   .pegos .tick{background:var(--good);border-color:var(--good)}
   .pegos .tick svg{opacity:1}
   .pegos .mtxt{text-decoration:line-through;font-weight:500}
-  .pegos .mqtd{background:#F1EFEC;color:var(--muted)}
+  .pegos .mqtd{background:var(--neutral);color:var(--muted)}
   .btn-ok{background:var(--good);margin-top:12px}
   .btn-ok:hover{background:#166B3C}
   .vazio{border:2px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted)}
@@ -215,14 +273,17 @@
   /* ---------- Usuários ---------- */
   .ulist{display:grid;gap:12px}
   .ucard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;align-items:center}
-  .quem b{display:block;font-size:17px;font-weight:600}
+  .quem b{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:17px;font-weight:600}
+  .nome-edit{width:auto;field-sizing:content;min-width:6ch;max-width:260px;margin:0;padding:4px 8px;border:1.5px solid transparent;border-radius:8px;font:600 17px var(--body);background:transparent}
+  .nome-edit:hover{border-color:var(--line)}
+  .nome-edit:focus{border-color:var(--red);background:var(--card)}
   .quem span{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
   .quem em{font-style:normal;color:var(--muted);font-weight:500;font-size:14px}
   .tag-admin{background:var(--gold);color:var(--ink);font-size:12px;font-weight:700;padding:3px 8px;border-radius:5px;margin-left:6px;vertical-align:2px}
   .guias{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
   .gchk{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;margin:0;user-select:none;min-height:40px}
   .gchk input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--red);flex:none}
-  .gchk:has(input:checked){border-color:var(--red);background:#FBE5E8;color:var(--red-deep)}
+  .gchk:has(input:checked){border-color:var(--red);background:var(--soft);color:var(--soft-ink)}
   .gchk:has(input:disabled){cursor:default;opacity:.75}
   .novo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
   .dica{font-size:14px;color:var(--muted);margin:12px 0 0}
@@ -255,8 +316,30 @@
     .merc-add .btn{grid-column:1/-1;width:100%}
     .novo{grid-template-columns:1fr}
     .ucard{grid-template-columns:1fr}
-    .tabs a{font-size:16px;padding:12px 14px 11px}
     .etq-frame{height:calc(100vh - 170px)}
+  }
+  @media (max-width:1420px){
+    .headline{grid-template-columns:1fr;gap:22px;padding:24px 0 30px}
+    .side{border-left:0;border-top:1px solid rgba(255,255,255,.28);padding-top:16px}
+    .side div{padding-left:0}
+    .side div+div{padding-left:18px}
+  }
+  @media (max-width:900px){
+    .sidenav{display:none}
+    .area{margin-left:0;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+    .topbar{padding:calc(env(safe-area-inset-top) + 14px) 16px 4px}
+    .topbar h1{font-size:26px}
+    .top-logo{display:grid;flex:none;width:38px;height:38px;border-radius:10px;background:var(--red);place-items:center;margin-right:12px;box-shadow:inset 0 -3px 0 var(--red-deep)}
+    .top-title{display:flex;align-items:center}
+    .wrap{padding:0 16px}
+    .vhero{padding:0 20px;border-radius:16px}
+    .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+    .bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600;padding:6px 2px;border-radius:10px;min-height:48px}
+    .bottomnav a svg{width:22px;height:22px}
+    .bottomnav a[aria-current="page"]{color:var(--red)}
+    .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+    .card-link{min-height:0}
   }
   @media (prefers-reduced-motion:no-preference){
     .fat{animation:sobe .5s ease-out both}
@@ -294,20 +377,35 @@
 </div>
 
 <!-- ================= PAINEL ================= -->
-<div id="app" class="hidden">
-  <header class="hero" id="hero">
-    <div class="wrap">
-      <div class="bar">
-        <div class="brand">
-          <svg width="34" height="34" viewBox="0 0 44 44" aria-hidden="true">
-            <path d="M8 14h28l-3 24H11z" fill="#fff"/><path d="M8 14l6-8h16l6 8" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M17 6c1 4 9 4 10 0" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-          <div>Painel Alphaville<small id="hoje">—</small></div>
-        </div>
-        <span class="status" id="status"><i></i><span>Carregando…</span></span>
-      </div>
+<div id="app" class="hidden shell">
+  <aside class="sidenav" aria-label="Menu">
+    <div class="logo"><span class="mark"><svg width="24" height="24" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 14h28l-3 24H11z" fill="#fff"/><path d="M8 14l6-8h16l6 8" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M17 6c1 4 9 4 10 0" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/></svg></span><div><b>China in Box</b><span>Painel Alphaville</span></div></div>
+    <div class="navlbl">Menu</div>
+    <nav class="tabs" id="tabs" aria-label="Guias"></nav>
+    <div class="me">
+      <span class="avatar" id="avatar" aria-hidden="true">?</span>
+      <div><b id="quem"></b><span id="papel"></span></div>
+      <button class="icon-btn" id="sair" type="button" title="Sair" aria-label="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg></button>
+    </div>
+  </aside>
 
+  <div class="area">
+  <header class="topbar">
+    <div class="top-title">
+      <span class="top-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 14h28l-3 24H11z" fill="#fff"/><path d="M8 14l6-8h16l6 8" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M17 6c1 4 9 4 10 0" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/></svg></span>
+      <div><h1 id="pgTitulo">Painel</h1><p id="hoje">—</p></div>
+    </div>
+    <span class="status" id="status"><i></i><span>Carregando…</span></span>
+  </header>
+
+  <main class="wrap">
+    <!-- ===== INÍCIO ===== -->
+    <div id="tabInicio" class="hidden">
+      <div class="cards" id="inicioCards"></div>
+    </div>
+
+    <div id="tabVendas">
+    <section class="vhero" style="margin-bottom:16px">
       <div class="headline" id="vendasHead">
         <div>
           <p class="fat-label">Faturamento de hoje</p>
@@ -319,12 +417,7 @@
           <div><p>Ticket médio</p><strong class="num" id="kTm">—</strong><span id="dTm"></span></div>
         </div>
       </div>
-      <nav class="tabs hidden" id="tabs" aria-label="Guias"></nav>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <div id="tabVendas">
+    </section>
     <section class="panel" id="metaPanel">
       <div class="meta-top">
         <div>
@@ -346,7 +439,7 @@
       <h2>Como o dia está andando</h2>
       <p class="sub">Faturamento acumulado hora a hora, comparado com o mesmo dia da semana passada.</p>
       <div id="chartDia"></div>
-      <div class="legend"><span><i style="background:var(--red)"></i>Hoje</span><span><i style="background:#A8A2A0"></i>Semana passada</span></div>
+      <div class="legend"><span><i style="background:var(--red)"></i>Hoje</span><span><i style="background:var(--bar2)"></i>Semana passada</span></div>
     </section>
 
     <section class="panel" style="margin-top:16px">
@@ -421,7 +514,7 @@
     <div id="tabUsuarios" class="hidden">
       <section class="panel">
         <h2>Quem pode ver o quê</h2>
-        <p class="sub">Marque as guias que cada pessoa pode abrir. Salva na hora. O administrador vê tudo.</p>
+        <p class="sub">Marque as guias que cada pessoa pode abrir. Toque no nome para corrigir. Salva na hora. O administrador vê tudo.</p>
         <div class="ulist" id="uLista"><p class="empty">Carregando…</p></div>
       </section>
       <form class="panel" style="margin-top:16px" id="fNovo" autocomplete="off">
@@ -448,9 +541,11 @@
 
     <footer>
       <span id="rodape">Atualiza sozinho a cada 2 minutos.</span>
-      <span><span id="quem"></span>&nbsp;&nbsp;<button class="link hidden" id="instalar">Instalar como aplicativo</button>&nbsp;&nbsp;<button class="link" id="sair">Sair</button></span>
+      <span><button class="link hidden" id="instalar">Instalar como aplicativo</button>&nbsp;&nbsp;<button class="link so-cel" id="sairCel" type="button">Sair</button></span>
     </footer>
   </main>
+  </div>
+  <nav class="bottomnav" id="bottomNav" aria-label="Guias"></nav>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -509,10 +604,10 @@ function lineChart(el, hoje, passada) {
   el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Faturamento acumulado ao longo do dia">
     <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8102E" stop-opacity=".18"/><stop offset="1" stop-color="#C8102E" stop-opacity="0"/></linearGradient></defs>
     ${grid}
-    <line x1="${P.l}" x2="${W - P.r}" y1="${H - P.b}" y2="${H - P.b}" stroke="#CFCAC6"/>
-    ${passada.length ? `<path d="${path(passada)}" fill="none" stroke="#A8A2A0" stroke-width="2.5" stroke-dasharray="6 6"/>` : ''}
+    <line x1="${P.l}" x2="${W - P.r}" y1="${H - P.b}" y2="${H - P.b}" stroke="var(--bar)"/>
+    ${passada.length ? `<path d="${path(passada)}" fill="none" stroke="var(--bar2)" stroke-width="2.5" stroke-dasharray="6 6"/>` : ''}
     ${hoje.length ? `<path d="${area}" fill="url(#ga)"/><path d="${path(hoje)}" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-linejoin="round"/>` : ''}
-    ${last ? `<circle cx="${x(last.h)}" cy="${y(last.v)}" r="7" fill="#fff" stroke="var(--red)" stroke-width="3.5"/>
+    ${last ? `<circle cx="${x(last.h)}" cy="${y(last.v)}" r="7" fill="var(--card)" stroke="var(--red)" stroke-width="3.5"/>
       <text x="${Math.max(P.l + 40, Math.min(x(last.h), W - 50))}" y="${y(last.v) - 16}" font-size="15" font-weight="600" text-anchor="middle" fill="var(--ink)">${brl0(last.v)}</text>` : ''}
   </svg>`;
 }
@@ -527,13 +622,13 @@ function histChart(el, dias) {
   const sem = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Faturamento dos últimos dias">` + dias.map((d, i) => {
     const v = vals[i], dt = new Date(d.dia + 'T12:00:00'), fds = [0, 6].includes(dt.getDay()), ult = i === dias.length - 1;
-    const cor = ult ? 'var(--red)' : fds ? 'var(--ink)' : '#CFCAC6';
+    const cor = ult ? 'var(--red)' : fds ? 'var(--ink)' : 'var(--bar)';
     return `<rect x="${i * bw + bw * .2}" y="${yv(v)}" width="${bw * .6}" height="${H - P.b - yv(v)}" rx="4" fill="${cor}"><title>${dt.toLocaleDateString('pt-BR')}: ${brl(v)}</title></rect>
       ${estreito && !ult && v !== maxV ? '' : `<text x="${i * bw + bw / 2}" y="${yv(v) - 7}" font-size="${estreito ? 11 : 13}" font-weight="600" text-anchor="middle" fill="var(--ink)">${(v / 1000).toFixed(1).replace('.', ',')}k</text>`}
       <text x="${i * bw + bw / 2}" y="${H - 22}" font-size="${estreito ? 11 : 13}" text-anchor="middle" fill="${ult ? 'var(--red)' : 'var(--ink)'}" font-weight="${ult ? 600 : 400}">${dt.getDate()}</text>
       <text x="${i * bw + bw / 2}" y="${H - 6}" font-size="${estreito ? 9 : 12}" text-anchor="middle" fill="var(--muted)">${sem[dt.getDay()]}</text>`;
   }).join('') + (dias.length > 2 ? `<line x1="0" x2="${W}" y1="${yv(media)}" y2="${yv(media)}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="3 5"/>
-      <text x="4" y="${yv(media) - 6}" font-size="13" text-anchor="start" fill="#9A6A10" font-weight="600">média ${brl0(media)}</text>` : '') + '</svg>';
+      <text x="4" y="${yv(media) - 6}" font-size="13" text-anchor="start" fill="var(--gold-ink)" font-weight="600">média ${brl0(media)}</text>` : '') + '</svg>';
 }
 
 function renderMeta(mAtual, fatHoje, agora) {
@@ -718,14 +813,29 @@ const GUIAS = [
   { id: 'mercado', nome: 'Mercado' },
   { id: 'etiquetas', nome: 'Etiqueta Fácil' },
 ];
-const NOMES = { vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Usuários' };
-const ABAS = ['vendas', 'mercado', 'etiquetas', 'usuarios'];
+const NOMES = { inicio: 'Início', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Usuários' };
+const CURTOS = { inicio: 'Início', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
+const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO = {
+  inicio: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+  vendas: svg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),
+  mercado: svg('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="17" cy="20.5" r="1.2"/>'),
+  etiquetas: svg('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
+  usuarios: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
+};
+const ABAS = ['inicio', 'vendas', 'mercado', 'etiquetas', 'usuarios'];
 const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
-const pode = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a));
+const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a));
+const pode = (a) => a === 'inicio' ? ABAS.slice(1).filter(podeGuia).length >= 2 : podeGuia(a);
 const abasPermitidas = () => ABAS.filter(pode);
 const appAberto = () => !$('app').classList.contains('hidden');
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const primeiroNome = () => {
+  const n = String(eu.nome || '').trim();
+  if (!n || n.includes('@') || n === String(eu.email || '').split('@')[0]) return '';
+  return cap(n.split(/\s+/)[0]);
+};
 
 function aviso(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('on');
@@ -739,13 +849,28 @@ async function carregarPerfil(session) {
   if (r.data) Object.assign(eu, { nome: r.data.nome || session.user.email, admin: !!r.data.admin, guias: r.data.guias || [] });
 }
 
+function dataHoje() {
+  const d = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' });
+  return d.charAt(0).toUpperCase() + d.slice(1);
+}
+
 function montarAbas() {
   const abas = abasPermitidas();
-  $('tabs').innerHTML = abas.map((a) => `<a href="#${a}" data-aba="${a}">${NOMES[a]}</a>`).join('');
-  $('tabs').classList.toggle('hidden', abas.length < 2);
-  $('quem').textContent = DEMO ? '' : eu.nome;
-  const d = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' });
-  $('hoje').textContent = d.charAt(0).toUpperCase() + d.slice(1);
+  $('tabs').innerHTML = abas.map((a) => `<a href="#${a}" data-aba="${a}">${ICO[a]}<span>${NOMES[a]}</span></a>`).join('');
+  $('bottomNav').innerHTML = abas.map((a) => `<a href="#${a}" data-aba="${a}">${ICO[a]}<span>${CURTOS[a]}</span></a>`).join('');
+  $('bottomNav').classList.toggle('hidden', abas.length < 2);
+  const nome = DEMO ? 'Demonstração' : (primeiroNome() || eu.email || '');
+  $('quem').textContent = nome;
+  $('avatar').textContent = (nome.trim().charAt(0) || '?').toUpperCase();
+  $('papel').textContent = DEMO ? 'Dados de exemplo' : eu.admin ? 'Administrador' : (GUIAS.filter((g) => eu.guias.includes(g.id)).map((g) => g.nome).join(' · ') || 'Sem acesso');
+  $('hoje').textContent = dataHoje();
+}
+
+function saudacao() {
+  const h = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'America/Sao_Paulo' }));
+  const s = h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const n = primeiroNome();
+  return n ? `${s}, ${n}` : s;
 }
 
 function irAba() {
@@ -755,21 +880,83 @@ function irAba() {
   abaAtual = a;
   for (const x of ABAS) $('tab' + cap(x)).classList.toggle('hidden', x !== a);
   $('tabSemAcesso').classList.toggle('hidden', !!a);
-  $('hero').classList.toggle('curto', a !== 'vendas');
   $('status').classList.toggle('hidden', a !== 'vendas');
-  document.querySelectorAll('#tabs a').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
-  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.' }[a] || '';
-  document.title = a && a !== 'vendas' ? NOMES[a] + ' · Painel Alphaville' : 'Painel Alphaville';
+  document.querySelectorAll('#tabs a, #bottomNav a').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
+  $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
+  $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : dataHoje();
+  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.' }[a] || '';
+  document.title = a && a !== 'inicio' ? NOMES[a] + ' · Painel Alphaville' : 'Painel Alphaville';
   if (a !== 'mercado') merc.parar();
+  window.scrollTo(0, 0);
   atualizarAba();
 }
 
 function atualizarAba() {
   if (abaAtual === 'vendas') carregar().catch((e) => { setStatus('bad', 'Não foi possível carregar os dados'); console.error(e); });
+  else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.carregar();
   else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
   else if (abaAtual === 'usuarios') usu.carregar();
 }
+
+// ================= INÍCIO (resumo) =================
+const inicio = {
+  async carregar() {
+    const agora = new Date(), hoje = isoSP(agora);
+    const meiaNoite = new Date(hoje + 'T00:00:00-03:00').toISOString();
+    const [v, m, e, u] = await Promise.all([
+      pode('vendas') ? (DEMO ? Promise.resolve({ data: dadosDemo(agora).ult }) : sb.from('vendas_snapshot').select('coletado_em,dia,dados').order('coletado_em', { ascending: false }).limit(1).maybeSingle()) : null,
+      pode('mercado') ? sb.from('mercado_itens').select('texto,qtd').is('pego_em', null).order('pedido_em') : null,
+      pode('etiquetas') ? sb.from('etq_impressoes').select('qtd').gte('impresso_em', meiaNoite).limit(5000) : null,
+      pode('usuarios') ? sb.from('usuarios').select('admin,guias') : null,
+    ]);
+    const cards = [];
+    if (v) {
+      const s = v.data, isHoje = s && s.dia === hoje, c = s?.dados?.comparativo || [], d = isHoje ? c[0] || {} : {};
+      const meta = METAS_POR_MES[hoje.slice(0, 7)] || META_MENSAL, mes = Number(c[4]?.vl_fat || 0), pm = meta ? mes / meta * 100 : 0;
+      cards.push(`<a class="card-link card-feat" href="#vendas">
+        <div class="card-top"><span class="card-ico">${ICO.vendas}</span><span class="card-go">${s ? 'Atualizado às ' + hhmm(s.coletado_em) : 'Aguardando o robô'} →</span></div>
+        <h3>Faturamento de hoje</h3>
+        <div class="card-big num">${brl(isHoje ? d.vl_fat : 0)}</div>
+        <div class="feat-row">
+          <div><p>Pedidos</p><strong class="num">${isHoje ? int(d.tc) : '0'}</strong></div>
+          <div><p>Ticket médio</p><strong class="num">${isHoje ? brl(d.tm) : '—'}</strong></div>
+          <div><p>Meta do mês</p><strong class="num">${pm.toFixed(0)}%</strong></div>
+        </div>
+        <div class="mini-meta" aria-hidden="true"><div style="width:${Math.min(100, pm)}%"></div></div>
+      </a>`);
+    }
+    if (m) {
+      const itens = m.data || [];
+      cards.push(`<a class="card-link" href="#mercado">
+        <div class="card-top"><span class="card-ico">${ICO.mercado}</span><span class="card-go">Abrir lista →</span></div>
+        <h3>Lista do mercado</h3>
+        <div class="card-big num">${itens.length}<small>${itens.length === 1 ? 'item para comprar' : 'itens para comprar'}</small></div>
+        ${itens.length ? `<ul class="card-list">${itens.slice(0, 4).map((i) => `<li><span>${esc(i.texto)}</span><span>${esc(i.qtd || '')}</span></li>`).join('')}</ul>${itens.length > 4 ? `<p class="card-txt">e mais ${itens.length - 4}…</p>` : ''}`
+          : '<p class="card-txt">Nada faltando por enquanto.</p>'}
+      </a>`);
+    }
+    if (e) {
+      const tot = (e.data || []).reduce((t, r) => t + Number(r.qtd || 0), 0);
+      cards.push(`<a class="card-link" href="#etiquetas">
+        <div class="card-top"><span class="card-ico">${ICO.etiquetas}</span><span class="card-go">Imprimir →</span></div>
+        <h3>Etiquetas</h3>
+        <div class="card-big num">${int(tot)}<small>impressas hoje</small></div>
+        <p class="card-txt">${tot ? 'Contando todas as impressões desde a meia-noite.' : 'Nenhuma etiqueta impressa ainda hoje.'}</p>
+      </a>`);
+    }
+    if (u) {
+      const lista = u.data || [], ativos = lista.filter((x) => x.admin || (x.guias || []).length);
+      cards.push(`<a class="card-link" href="#usuarios">
+        <div class="card-top"><span class="card-ico">${ICO.usuarios}</span><span class="card-go">Gerenciar →</span></div>
+        <h3>Pessoas com acesso</h3>
+        <div class="card-big num">${ativos.length}<small>${ativos.length === 1 ? 'pessoa' : 'pessoas'}</small></div>
+        <p class="card-txt">${lista.filter((x) => x.admin).length} administrador(es). Cadastre e libere guias por aqui.</p>
+      </a>`);
+    }
+    $('inicioCards').innerHTML = cards.join('');
+  },
+};
 
 function mostrarLogin() {
   merc.parar(); $('etqFrame').removeAttribute('src');
@@ -781,7 +968,7 @@ function mostrarApp() {
 }
 
 async function iniciar() {
-  if (DEMO) { $('sair').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas'] }); return mostrarApp(); }
+  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas'] }); return mostrarApp(); }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return mostrarLogin();
   await carregarPerfil(session);
@@ -891,7 +1078,7 @@ const usu = {
     $('uLista').innerHTML = this.lista.map((u) => {
       const sou = u.user_id === eu.id;
       return `<div class="ucard" data-u="${esc(u.user_id)}">
-        <div class="quem"><b>${esc(u.nome || u.email)}${u.admin ? '<span class="tag-admin">Admin</span>' : ''} ${sou ? '<em>(você)</em>' : ''}</b><span>${esc(u.email)}</span></div>
+        <div class="quem"><b><input class="nome-edit" data-nome value="${esc(u.nome || '')}" placeholder="Nome" aria-label="Nome de ${esc(u.email)}" maxlength="40">${u.admin ? '<span class="tag-admin">Admin</span>' : ''} ${sou ? '<em>(você)</em>' : ''}</b><span>${esc(u.email)}</span></div>
         <label class="gchk"><input type="checkbox" data-admin ${u.admin ? 'checked' : ''} ${sou ? 'disabled' : ''}>Administrador</label>
         <div class="guias">${chkGuias(u.admin ? GUIAS.map((g) => g.id) : (u.guias || []), u.admin)}</div>
       </div>`;
@@ -902,13 +1089,16 @@ const usu = {
     const admin = card.querySelector('[data-admin]').checked;
     const guias = admin ? GUIAS.map((g) => g.id) : [...card.querySelectorAll('[data-g]:checked')].map((x) => x.dataset.g);
     card.querySelectorAll('input').forEach((i) => i.disabled = true);
-    const { error } = await sb.rpc('salvar_acesso', { p_user: u.user_id, p_nome: u.nome, p_admin: admin, p_guias: guias });
+    const nome = card.querySelector('[data-nome]').value.trim() || u.nome;
+    const { error } = await sb.rpc('salvar_acesso', { p_user: u.user_id, p_nome: nome, p_admin: admin, p_guias: guias });
+    if (!error && u.user_id === eu.id) { eu.nome = nome; montarAbas(); if (abaAtual === 'inicio') $('pgTitulo').textContent = saudacao(); }
     if (error) { aviso('Não salvou: ' + error.message); console.error(error); }
     else aviso('Acesso de ' + (u.nome || u.email) + ' atualizado');
     await this.carregar();
   },
 };
 $('uLista').addEventListener('change', (e) => { const c = e.target.closest('.ucard'); if (c) usu.salvar(c); });
+$('uLista').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-nome]')) e.target.blur(); });
 $('nGuias').innerHTML = chkGuias([], false);
 
 let sbCadastro = null; // conexão separada só para criar logins (não troca quem está logado)
@@ -945,20 +1135,24 @@ $('fLogin').addEventListener('submit', async (e) => {
   $('btnEntrar').disabled = false;
   if (error) $('loginErr').textContent = 'E-mail ou senha incorretos. Confira e tente de novo.'; else iniciar();
 });
-$('sair').addEventListener('click', async () => {
+async function sair() {
   if (DEMO) { location.href = location.pathname; return; }
   await sb.auth.signOut(); location.hash = ''; iniciar();
-});
+}
+$('sair').addEventListener('click', sair);
+$('sairCel').addEventListener('click', sair);
 window.addEventListener('hashchange', () => { if (appAberto()) irAba(); });
 window.addEventListener('resize', () => { clearTimeout(window._rz); window._rz = setTimeout(() => { if (appAberto() && abaAtual === 'vendas') carregar().catch(console.error); }, 300); });
 setInterval(() => {
   if (!appAberto() || document.hidden) return;
   if (abaAtual === 'vendas') carregar().catch(console.error);
+  else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
 }, 120000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !appAberto()) return;
   if (abaAtual === 'vendas') carregar().catch(console.error);
+  else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
 });
 // ---------- Aplicativo instalável ----------
