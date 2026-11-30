@@ -169,6 +169,64 @@
   .err{color:var(--bad);font-size:14px;min-height:20px;margin:-6px 0 10px}
   .demo-link{display:block;text-align:center;margin-top:18px;color:var(--muted);font-size:14px}
 
+  /* ---------- Guias ---------- */
+  .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:6px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs a{flex:none;color:#fff;text-decoration:none;font:600 18px/1 var(--display);letter-spacing:.02em;
+    padding:13px 18px 12px;border-radius:10px 10px 0 0;opacity:.82;white-space:nowrap}
+  .tabs a:hover{opacity:1;background:rgba(0,0,0,.12)}
+  .tabs a[aria-current="page"]{background:var(--gold);color:var(--ink);opacity:1}
+  .hero.curto .headline{display:none}
+  .hero.curto .bar{padding-bottom:18px}
+  .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;
+    padding:10px 18px;border-radius:999px;font-size:15px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:calc(100vw - 32px);text-align:center}
+  .toast.on{opacity:1}
+
+  /* ---------- Mercado ---------- */
+  .merc-add{display:grid;grid-template-columns:minmax(0,1fr) 160px auto;gap:10px;align-items:end}
+  .merc-add input{margin:0}
+  .btn-sm{width:auto;padding:13px 22px;font-size:18px}
+  .atalhos{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .atalhos button{border:0;background:#FBE5E8;color:var(--red-deep);font:600 14px var(--body);padding:8px 12px;border-radius:999px;cursor:pointer;min-height:36px}
+  .m-conta{font:600 16px var(--body);color:var(--muted);margin:0}
+  .m-conta b{font:700 34px/1 var(--display);color:var(--red);margin-right:4px}
+  .mlist{list-style:none;margin:0;padding:0}
+  .mlist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .mlist li:first-child{border-top:0}
+  .tick{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--red);background:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+  .tick svg{width:22px;height:22px;opacity:0}
+  .mtxt{flex:1;min-width:0;font-weight:600;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+  .mtxt small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+  .mqtd{flex:none;background:#FBE5E8;color:var(--red-deep);font-weight:600;padding:4px 10px;border-radius:8px;white-space:nowrap}
+  .mdel{flex:none;border:0;background:none;color:var(--muted);font-size:26px;line-height:1;width:40px;height:44px;cursor:pointer}
+  .pegos li{opacity:.62}
+  .pegos .tick{background:var(--good);border-color:var(--good)}
+  .pegos .tick svg{opacity:1}
+  .pegos .mtxt{text-decoration:line-through;font-weight:500}
+  .pegos .mqtd{background:#F1EFEC;color:var(--muted)}
+  .btn-ok{background:var(--good);margin-top:12px}
+  .btn-ok:hover{background:#166B3C}
+  .vazio{border:2px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted)}
+
+  /* ---------- Etiqueta Fácil ---------- */
+  .etq-top{display:flex;justify-content:flex-end;margin-bottom:8px}
+  .etq-frame{display:block;width:100%;height:calc(100vh - 200px);min-height:640px;border:1px solid var(--line);border-radius:14px;background:#fff}
+
+  /* ---------- Usuários ---------- */
+  .ulist{display:grid;gap:12px}
+  .ucard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;align-items:center}
+  .quem b{display:block;font-size:17px;font-weight:600}
+  .quem span{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+  .quem em{font-style:normal;color:var(--muted);font-weight:500;font-size:14px}
+  .tag-admin{background:var(--gold);color:var(--ink);font-size:12px;font-weight:700;padding:3px 8px;border-radius:5px;margin-left:6px;vertical-align:2px}
+  .guias{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+  .gchk{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;margin:0;user-select:none;min-height:40px}
+  .gchk input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--red);flex:none}
+  .gchk:has(input:checked){border-color:var(--red);background:#FBE5E8;color:var(--red-deep)}
+  .gchk:has(input:disabled){cursor:default;opacity:.75}
+  .novo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+  .dica{font-size:14px;color:var(--muted);margin:12px 0 0}
+
   @media (max-width:820px){
     .headline{grid-template-columns:1fr;gap:22px;padding:26px 0 32px}
     .side{border-left:0;border-top:1px solid rgba(255,255,255,.28);padding-top:16px}
@@ -193,6 +251,12 @@
     .demo-tag{display:table;margin:5px 0 0}
     #login{grid-template-columns:1fr}
     .login-art{min-height:220px;padding:28px 24px 36px}
+    .merc-add{grid-template-columns:minmax(0,1fr) 120px}
+    .merc-add .btn{grid-column:1/-1;width:100%}
+    .novo{grid-template-columns:1fr}
+    .ucard{grid-template-columns:1fr}
+    .tabs a{font-size:16px;padding:12px 14px 11px}
+    .etq-frame{height:calc(100vh - 170px)}
   }
   @media (prefers-reduced-motion:no-preference){
     .fat{animation:sobe .5s ease-out both}
@@ -210,8 +274,8 @@
       <path d="M17 6c1 4 9 4 10 0" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/>
     </svg>
     <div>
-      <h1>Vendas da loja, ao vivo.</h1>
-      <p>Faturamento, pedidos e ticket médio da unidade Alphaville, atualizados a cada 15 minutos.</p>
+      <h1>Tudo da loja num lugar só.</h1>
+      <p>Vendas ao vivo, lista do mercado e etiquetas da unidade Alphaville. Cada pessoa vê só o que precisa.</p>
     </div>
   </section>
   <section class="login-form">
@@ -231,7 +295,7 @@
 
 <!-- ================= PAINEL ================= -->
 <div id="app" class="hidden">
-  <header class="hero">
+  <header class="hero" id="hero">
     <div class="wrap">
       <div class="bar">
         <div class="brand">
@@ -244,7 +308,7 @@
         <span class="status" id="status"><i></i><span>Carregando…</span></span>
       </div>
 
-      <div class="headline">
+      <div class="headline" id="vendasHead">
         <div>
           <p class="fat-label">Faturamento de hoje</p>
           <p class="fat num" id="kFat">—</p>
@@ -255,10 +319,12 @@
           <div><p>Ticket médio</p><strong class="num" id="kTm">—</strong><span id="dTm"></span></div>
         </div>
       </div>
+      <nav class="tabs hidden" id="tabs" aria-label="Guias"></nav>
     </div>
   </header>
 
   <main class="wrap">
+    <div id="tabVendas">
     <section class="panel" id="metaPanel">
       <div class="meta-top">
         <div>
@@ -312,12 +378,81 @@
         <input class="prod-busca" id="prodBusca" type="search" placeholder="Buscar produto (ex.: bowl)" aria-label="Buscar produto">
         <div id="prodLista"></div>
       </section>
+    </div>
+
+    <!-- ===== MERCADO ===== -->
+    <div id="tabMercado" class="hidden">
+      <section class="panel">
+        <h2>O que está faltando?</h2>
+        <p class="sub">Acabou alguma coisa na loja? Coloque aqui. As compras são no domingo e chegam na segunda.</p>
+        <form class="merc-add" id="fMerc" autocomplete="off">
+          <div><label for="mTexto">Item</label><input id="mTexto" maxlength="80" placeholder="Ex.: Frango" required></div>
+          <div><label for="mQtd">Quantidade</label><input id="mQtd" maxlength="30" placeholder="Ex.: 20 kg"></div>
+          <button class="btn btn-sm" id="mBtn" type="submit">Adicionar</button>
+        </form>
+        <div class="atalhos" id="mAtalhos" aria-label="Atalhos"></div>
+      </section>
+      <section class="panel" style="margin-top:16px">
+        <div class="meta-top" style="align-items:center;margin-bottom:6px">
+          <h2 style="margin:0">Para comprar</h2>
+          <p class="m-conta" id="mConta"></p>
+        </div>
+        <p class="sub">No mercado, toque no círculo de cada item que pegar.</p>
+        <div id="mLista"><p class="empty">Carregando…</p></div>
+      </section>
+      <section class="panel hidden" style="margin-top:16px" id="mPegosBox">
+        <div class="meta-top" style="align-items:center;margin-bottom:6px">
+          <h2 style="margin:0">Já peguei</h2>
+          <p class="m-conta" id="mPegosConta"></p>
+        </div>
+        <p class="sub">Tocou sem querer? Toque de novo e o item volta para a lista. Somem sozinhos depois de 12 horas.</p>
+        <ul class="mlist pegos" id="mPegos"></ul>
+        <button class="btn btn-ok" type="button" data-m="limpa">Terminei as compras — limpar</button>
+      </section>
+    </div>
+
+    <!-- ===== ETIQUETA FÁCIL ===== -->
+    <div id="tabEtiquetas" class="hidden">
+      <div class="etq-top"><a class="link" href="etiquetas/?painel" target="_blank" rel="noopener">Abrir em tela cheia</a></div>
+      <iframe class="etq-frame" id="etqFrame" title="Etiqueta Fácil"></iframe>
+    </div>
+
+    <!-- ===== USUÁRIOS (só admin) ===== -->
+    <div id="tabUsuarios" class="hidden">
+      <section class="panel">
+        <h2>Quem pode ver o quê</h2>
+        <p class="sub">Marque as guias que cada pessoa pode abrir. Salva na hora. O administrador vê tudo.</p>
+        <div class="ulist" id="uLista"><p class="empty">Carregando…</p></div>
+      </section>
+      <form class="panel" style="margin-top:16px" id="fNovo" autocomplete="off">
+        <h2>Cadastrar pessoa</h2>
+        <p class="sub">Crie o login e escolha o que ela pode ver. Depois passe o e-mail e a senha para ela.</p>
+        <div class="novo">
+          <div><label for="nNome">Nome</label><input id="nNome" maxlength="40" required placeholder="Ex.: Carlos (gerente)"></div>
+          <div><label for="nEmail">E-mail</label><input id="nEmail" type="email" required placeholder="carlos@email.com"></div>
+          <div><label for="nSenha">Senha (mínimo 6 letras ou números)</label><input id="nSenha" type="text" minlength="6" required autocomplete="new-password"></div>
+        </div>
+        <div class="guias" id="nGuias" style="margin-bottom:14px"></div>
+        <div class="err" id="nErr" role="alert"></div>
+        <button class="btn btn-sm" id="nBtn" type="submit">Cadastrar</button>
+        <p class="dica">Para tirar o acesso de alguém, é só desmarcar todas as guias dessa pessoa.</p>
+      </form>
+    </div>
+
+    <div id="tabSemAcesso" class="hidden">
+      <section class="panel">
+        <h2>Sua conta ainda não tem acesso</h2>
+        <p class="sub" style="margin:0">O login funcionou, mas nenhuma guia foi liberada para você. Peça ao administrador para liberar.</p>
+      </section>
+    </div>
+
     <footer>
-      <span>Atualiza sozinho a cada 2 minutos.</span>
-      <span><button class="link hidden" id="instalar">Instalar como aplicativo</button>&nbsp;&nbsp;<button class="link" id="sair">Sair</button></span>
+      <span id="rodape">Atualiza sozinho a cada 2 minutos.</span>
+      <span><span id="quem"></span>&nbsp;&nbsp;<button class="link hidden" id="instalar">Instalar como aplicativo</button>&nbsp;&nbsp;<button class="link" id="sair">Sair</button></span>
     </footer>
   </main>
 </div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -577,17 +712,232 @@ async function carregar() {
   histChart($('chartHist'), hist);
 }
 
-function mostrar(app) {
-  $('login').classList.toggle('hidden', app);
-  $('app').classList.toggle('hidden', !app);
-  if (app) carregar().catch(e => { setStatus('bad', 'Não foi possível carregar os dados'); console.error(e); });
+// ================= GUIAS E PERMISSÕES =================
+const GUIAS = [
+  { id: 'vendas', nome: 'Vendas' },
+  { id: 'mercado', nome: 'Mercado' },
+  { id: 'etiquetas', nome: 'Etiqueta Fácil' },
+];
+const NOMES = { vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Usuários' };
+const ABAS = ['vendas', 'mercado', 'etiquetas', 'usuarios'];
+const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
+let abaAtual = null;
+const pode = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a));
+const abasPermitidas = () => ABAS.filter(pode);
+const appAberto = () => !$('app').classList.contains('hidden');
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+function aviso(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(aviso._t); aviso._t = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+async function carregarPerfil(session) {
+  Object.assign(eu, { id: session.user.id, email: session.user.email, nome: session.user.email, admin: false, guias: [] });
+  const r = await sb.from('usuarios').select('nome,admin,guias').eq('user_id', session.user.id).maybeSingle();
+  if (r.error) { eu.guias = ['vendas']; return; } // banco ainda sem as permissões: funciona como antes
+  if (r.data) Object.assign(eu, { nome: r.data.nome || session.user.email, admin: !!r.data.admin, guias: r.data.guias || [] });
+}
+
+function montarAbas() {
+  const abas = abasPermitidas();
+  $('tabs').innerHTML = abas.map((a) => `<a href="#${a}" data-aba="${a}">${NOMES[a]}</a>`).join('');
+  $('tabs').classList.toggle('hidden', abas.length < 2);
+  $('quem').textContent = DEMO ? '' : eu.nome;
+  const d = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' });
+  $('hoje').textContent = d.charAt(0).toUpperCase() + d.slice(1);
+}
+
+function irAba() {
+  const abas = abasPermitidas();
+  let a = location.hash.slice(1);
+  if (!abas.includes(a)) a = abas[0] || null;
+  abaAtual = a;
+  for (const x of ABAS) $('tab' + cap(x)).classList.toggle('hidden', x !== a);
+  $('tabSemAcesso').classList.toggle('hidden', !!a);
+  $('hero').classList.toggle('curto', a !== 'vendas');
+  $('status').classList.toggle('hidden', a !== 'vendas');
+  document.querySelectorAll('#tabs a').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
+  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.' }[a] || '';
+  document.title = a && a !== 'vendas' ? NOMES[a] + ' · Painel Alphaville' : 'Painel Alphaville';
+  if (a !== 'mercado') merc.parar();
+  atualizarAba();
+}
+
+function atualizarAba() {
+  if (abaAtual === 'vendas') carregar().catch((e) => { setStatus('bad', 'Não foi possível carregar os dados'); console.error(e); });
+  else if (abaAtual === 'mercado') merc.carregar();
+  else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
+  else if (abaAtual === 'usuarios') usu.carregar();
+}
+
+function mostrarLogin() {
+  merc.parar(); $('etqFrame').removeAttribute('src');
+  $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+}
+function mostrarApp() {
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  montarAbas(); irAba();
 }
 
 async function iniciar() {
-  if (DEMO) { $('sair').textContent = 'Sair da demonstração'; return mostrar(true); }
+  if (DEMO) { $('sair').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas'] }); return mostrarApp(); }
   const { data: { session } } = await sb.auth.getSession();
-  mostrar(!!session);
+  if (!session) return mostrarLogin();
+  await carregarPerfil(session);
+  mostrarApp();
 }
+
+// ================= MERCADO =================
+const ATALHOS = ['Frango', 'Arroz', 'Feijão', 'Óleo', 'Shoyu', 'Açúcar', 'Sal', 'Alho', 'Cebola', 'Ovos', 'Detergente', 'Papel toalha'];
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const quando = (ts) => {
+  const d = new Date(ts);
+  return isoSP(d) === isoSP(new Date()) ? 'hoje ' + hhmm(d)
+    : d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }).replace('.', '');
+};
+const merc = {
+  itens: [], canal: null,
+  async carregar() {
+    const limite = new Date(Date.now() - 12 * 3600e3).toISOString();
+    await sb.from('mercado_itens').delete().lt('pego_em', limite); // itens pegos há mais de 12h somem
+    await this.recarregar(true);
+    this.ouvir();
+  },
+  async recarregar(mostrarErro) {
+    const r = await sb.from('mercado_itens').select('*').order('pedido_em');
+    if (r.error) { if (mostrarErro) $('mLista').innerHTML = '<p class="empty">Não consegui abrir a lista. Confira a internet e tente de novo.</p>'; console.error(r.error); return; }
+    this.itens = r.data || []; this.render();
+  },
+  ouvir() {
+    if (this.canal) return;
+    this.canal = sb.channel('mercado')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'mercado_itens' }, () => {
+        clearTimeout(this._t); this._t = setTimeout(() => this.recarregar(), 400);
+      }).subscribe();
+  },
+  parar() { if (this.canal) { sb.removeChannel(this.canal); this.canal = null; } },
+  linha(i, pego) {
+    const info = pego ? 'pego ' + quando(i.pego_em) + (i.pego_por ? ' por ' + i.pego_por : '')
+                      : 'pedido ' + quando(i.pedido_em) + (i.pedido_por ? ' por ' + i.pedido_por : '');
+    return `<li data-id="${Number(i.id)}">
+      <button class="tick" type="button" data-m="${pego ? 'volta' : 'pega'}" aria-label="${pego ? 'Desmarcar' : 'Marcar como pego'}: ${esc(i.texto)}">${CHECK}</button>
+      <div class="mtxt">${esc(i.texto)}<small>${esc(info)}</small></div>
+      ${i.qtd ? `<span class="mqtd">${esc(i.qtd)}</span>` : ''}
+      ${pego ? '' : `<button class="mdel" type="button" data-m="apaga" aria-label="Remover ${esc(i.texto)}">×</button>`}
+    </li>`;
+  },
+  render() {
+    const todo = this.itens.filter((i) => !i.pego_em);
+    const pegos = this.itens.filter((i) => i.pego_em).sort((a, b) => String(b.pego_em).localeCompare(String(a.pego_em)));
+    $('mConta').innerHTML = `<b class="num">${todo.length}</b>${todo.length === 1 ? 'item' : 'itens'}`;
+    $('mLista').innerHTML = todo.length ? `<ul class="mlist">${todo.map((i) => this.linha(i, false)).join('')}</ul>`
+      : '<div class="vazio">Nada faltando por enquanto.<br>Quando acabar alguma coisa, é só adicionar aqui em cima.</div>';
+    $('mPegosBox').classList.toggle('hidden', !pegos.length);
+    $('mPegosConta').innerHTML = `<b class="num" style="color:var(--good)">${pegos.length}</b>no carrinho`;
+    $('mPegos').innerHTML = pegos.map((i) => this.linha(i, true)).join('');
+  },
+};
+$('mAtalhos').innerHTML = ATALHOS.map((t) => `<button type="button" data-at="${esc(t)}">+ ${esc(t)}</button>`).join('');
+$('mAtalhos').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-at]'); if (!b) return;
+  $('mTexto').value = b.dataset.at; $('mQtd').focus();
+});
+$('fMerc').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const t = $('mTexto').value.trim(), q = $('mQtd').value.trim();
+  if (!t) return;
+  $('mBtn').disabled = true;
+  const { error } = await sb.from('mercado_itens').insert({ texto: t.charAt(0).toUpperCase() + t.slice(1), qtd: q || null, pedido_por: eu.nome });
+  $('mBtn').disabled = false;
+  if (error) { aviso('Não consegui adicionar. Tente de novo.'); console.error(error); return; }
+  $('mTexto').value = ''; $('mQtd').value = ''; $('mTexto').focus();
+  aviso('Adicionado: ' + t); merc.recarregar();
+});
+$('tabMercado').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-m]'); if (!b || b.disabled) return;
+  const acao = b.dataset.m;
+  let req;
+  if (acao === 'limpa') {
+    const ids = merc.itens.filter((i) => i.pego_em).map((i) => i.id);
+    if (!ids.length) return;
+    merc.itens = merc.itens.filter((i) => !i.pego_em);
+    req = sb.from('mercado_itens').delete().in('id', ids);
+  } else {
+    const id = Number(b.closest('li')?.dataset.id), it = merc.itens.find((i) => i.id === id);
+    if (!it) return;
+    if (acao === 'pega') { it.pego_em = new Date().toISOString(); it.pego_por = eu.nome; req = sb.from('mercado_itens').update({ pego_em: it.pego_em, pego_por: eu.nome }).eq('id', id); }
+    else if (acao === 'volta') { it.pego_em = null; it.pego_por = null; req = sb.from('mercado_itens').update({ pego_em: null, pego_por: null }).eq('id', id); }
+    else if (acao === 'apaga') { merc.itens = merc.itens.filter((i) => i !== it); req = sb.from('mercado_itens').delete().eq('id', id); }
+  }
+  merc.render(); // a tela muda na hora; o banco confirma em seguida
+  const { error } = await req;
+  if (error) { aviso('Não consegui salvar. Tente de novo.'); console.error(error); }
+  else if (acao === 'limpa') aviso('Lista limpa. Boas compras!');
+  merc.recarregar();
+});
+
+// ================= USUÁRIOS (só admin) =================
+const chkGuias = (marcadas, travado) => GUIAS.map((g) =>
+  `<label class="gchk"><input type="checkbox" data-g="${g.id}" ${marcadas.includes(g.id) ? 'checked' : ''} ${travado ? 'disabled' : ''}>${g.nome}</label>`).join('');
+const usu = {
+  lista: [],
+  async carregar() {
+    const r = await sb.from('usuarios').select('user_id,email,nome,admin,guias').order('criado_em');
+    if (r.error) { $('uLista').innerHTML = '<p class="empty">Não consegui carregar a lista de pessoas.</p>'; console.error(r.error); return; }
+    this.lista = r.data || []; this.render();
+  },
+  render() {
+    $('uLista').innerHTML = this.lista.map((u) => {
+      const sou = u.user_id === eu.id;
+      return `<div class="ucard" data-u="${esc(u.user_id)}">
+        <div class="quem"><b>${esc(u.nome || u.email)}${u.admin ? '<span class="tag-admin">Admin</span>' : ''} ${sou ? '<em>(você)</em>' : ''}</b><span>${esc(u.email)}</span></div>
+        <label class="gchk"><input type="checkbox" data-admin ${u.admin ? 'checked' : ''} ${sou ? 'disabled' : ''}>Administrador</label>
+        <div class="guias">${chkGuias(u.admin ? GUIAS.map((g) => g.id) : (u.guias || []), u.admin)}</div>
+      </div>`;
+    }).join('') || '<p class="empty">Nenhuma pessoa cadastrada ainda.</p>';
+  },
+  async salvar(card) {
+    const u = this.lista.find((x) => x.user_id === card.dataset.u); if (!u) return;
+    const admin = card.querySelector('[data-admin]').checked;
+    const guias = admin ? GUIAS.map((g) => g.id) : [...card.querySelectorAll('[data-g]:checked')].map((x) => x.dataset.g);
+    card.querySelectorAll('input').forEach((i) => i.disabled = true);
+    const { error } = await sb.rpc('salvar_acesso', { p_user: u.user_id, p_nome: u.nome, p_admin: admin, p_guias: guias });
+    if (error) { aviso('Não salvou: ' + error.message); console.error(error); }
+    else aviso('Acesso de ' + (u.nome || u.email) + ' atualizado');
+    await this.carregar();
+  },
+};
+$('uLista').addEventListener('change', (e) => { const c = e.target.closest('.ucard'); if (c) usu.salvar(c); });
+$('nGuias').innerHTML = chkGuias([], false);
+
+let sbCadastro = null; // conexão separada só para criar logins (não troca quem está logado)
+$('fNovo').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('nErr').textContent = '';
+  const nome = $('nNome').value.trim(), email = $('nEmail').value.trim().toLowerCase(), senha = $('nSenha').value;
+  const guias = [...$('nGuias').querySelectorAll('[data-g]:checked')].map((x) => x.dataset.g);
+  if (senha.length < 6) { $('nErr').textContent = 'A senha precisa ter pelo menos 6 letras ou números.'; return; }
+  $('nBtn').disabled = true;
+  try {
+    sbCadastro = sbCadastro || supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'painel-cadastro' } });
+    const { data, error } = await sbCadastro.auth.signUp({ email, password: senha, options: { data: { nome } } });
+    if (error) {
+      const m = (error.message || '').toLowerCase();
+      $('nErr').textContent = m.includes('registered') ? 'Esse e-mail já tem cadastro.'
+        : m.includes('not allowed') || m.includes('disabled') ? 'O Supabase está bloqueando novos cadastros. Veja o passo a passo de instalação.'
+        : m.includes('password') ? 'Senha fraca. Use pelo menos 6 letras ou números.'
+        : 'Não consegui cadastrar: ' + error.message;
+      return;
+    }
+    const uid = data.user?.id;
+    if (!uid || (data.user.identities && data.user.identities.length === 0)) { $('nErr').textContent = 'Esse e-mail já tem cadastro.'; return; }
+    const r = await sb.rpc('salvar_acesso', { p_user: uid, p_nome: nome, p_admin: false, p_guias: guias });
+    if (r.error) { $('nErr').textContent = 'O login foi criado, mas não consegui salvar as guias: ' + r.error.message; await usu.carregar(); return; }
+    $('fNovo').reset(); $('nGuias').innerHTML = chkGuias([], false);
+    aviso(data.session ? `${nome} cadastrado(a)!` : `${nome} cadastrado(a). Ele(a) precisa confirmar pelo e-mail antes de entrar.`);
+    await usu.carregar();
+  } finally { $('nBtn').disabled = false; }
+});
 
 $('fLogin').addEventListener('submit', async (e) => {
   e.preventDefault(); $('loginErr').textContent = ''; $('btnEntrar').disabled = true;
@@ -597,11 +947,20 @@ $('fLogin').addEventListener('submit', async (e) => {
 });
 $('sair').addEventListener('click', async () => {
   if (DEMO) { location.href = location.pathname; return; }
-  await sb.auth.signOut(); iniciar();
+  await sb.auth.signOut(); location.hash = ''; iniciar();
 });
-window.addEventListener('resize', () => { clearTimeout(window._rz); window._rz = setTimeout(() => { if (!$('app').classList.contains('hidden')) carregar().catch(console.error); }, 300); });
-setInterval(() => { if (!$('app').classList.contains('hidden')) carregar().catch(console.error); }, 120000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').classList.contains('hidden')) carregar().catch(console.error); });
+window.addEventListener('hashchange', () => { if (appAberto()) irAba(); });
+window.addEventListener('resize', () => { clearTimeout(window._rz); window._rz = setTimeout(() => { if (appAberto() && abaAtual === 'vendas') carregar().catch(console.error); }, 300); });
+setInterval(() => {
+  if (!appAberto() || document.hidden) return;
+  if (abaAtual === 'vendas') carregar().catch(console.error);
+  else if (abaAtual === 'mercado') merc.recarregar();
+}, 120000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !appAberto()) return;
+  if (abaAtual === 'vendas') carregar().catch(console.error);
+  else if (abaAtual === 'mercado') merc.recarregar();
+});
 // ---------- Aplicativo instalável ----------
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let pedidoInstalar = null;

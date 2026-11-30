@@ -87,16 +87,19 @@ drop policy if exists "etq gravar" on public.etq_impressoes;
 create policy "etq gravar" on public.etq_impressoes for insert to authenticated with check (loja_id in (select public.etq_minhas_lojas()));
 
 -- A conta do computador da loja NÃO enxerga o Painel de vendas
+-- (As tabelas de vendas, usuários e mercado são protegidas pelo acessos.sql, por guia.)
 do $$
 declare t record;
 begin
-  for t in select tablename from pg_tables where schemaname = 'public' and tablename not like 'etq\_%' loop
+  for t in select tablename from pg_tables where schemaname = 'public' and tablename not like 'etq\_%'
+               and tablename not in ('usuarios','mercado_itens','vendas_snapshot','vendas_dia','robo_status','vendas_produtos') loop
     execute format('drop policy if exists "bloqueia conta etiquetas" on public.%I', t.tablename);
     execute format('create policy "bloqueia conta etiquetas" on public.%I as restrictive for all to authenticated using (not public.etq_e_conta_loja())', t.tablename);
   end loop;
 end $$;
 
--- Dar acesso à loja Alphaville:
+-- ATENÇÃO: depois de rodar o acessos.sql, quem dá acesso é a guia "Usuários" do Painel.
+-- Dar acesso à loja Alphaville (só na primeira instalação):
 --   a conta da loja (troque o e-mail abaixo se usou outro) entra como 'loja';
 --   as outras contas que já existem (a sua do Painel) entram como 'gerente'.
 insert into public.etq_membros (user_id, loja_id, papel)
