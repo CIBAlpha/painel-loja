@@ -72,7 +72,15 @@
   .tabs a:hover{opacity:1;background:rgba(255,255,255,.06)}
   .tabs a[aria-current="page"]{opacity:1;background:rgba(200,16,46,.22);color:#fff;font-weight:600}
   .tabs a[aria-current="page"]::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--red)}
-  .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,.08)}
+  .cfg{margin-top:auto;display:flex;align-items:center;gap:12px;color:var(--side-muted);text-decoration:none;font:500 14px/1 var(--body);
+    padding:10px 12px;border-radius:10px;min-height:42px;margin-bottom:8px}
+  .cfg svg,.cfg-top svg{flex:none;width:19px;height:19px}
+  .cfg:hover{color:var(--side-ink);background:rgba(255,255,255,.06)}
+  .cfg[aria-current="page"]{color:#fff;background:rgba(255,255,255,.1)}
+  .cfg.hidden + .me{margin-top:auto}
+  .top-acoes{display:flex;align-items:center;gap:8px}
+  .cfg-top{display:none}
+  .me{display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,.08)}
   .avatar{flex:none;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#231F20;display:grid;place-items:center;font:700 17px var(--display)}
   .me div{flex:1}
   .me div b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -331,6 +339,9 @@
     .topbar h1{font-size:26px}
     .top-logo{display:grid;flex:none;width:38px;height:38px;border-radius:10px;background:var(--red);place-items:center;margin-right:12px;box-shadow:inset 0 -3px 0 var(--red-deep)}
     .top-title{display:flex;align-items:center}
+    .cfg-top{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+    .cfg-top[aria-current="page"]{color:var(--red);border-color:var(--red)}
+    .cfg-top.hidden{display:none}
     .wrap{padding:0 16px}
     .vhero{padding:0 20px;border-radius:16px}
     .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);
@@ -382,6 +393,7 @@
     <div class="logo"><span class="mark"><svg width="24" height="24" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 14h28l-3 24H11z" fill="#fff"/><path d="M8 14l6-8h16l6 8" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M17 6c1 4 9 4 10 0" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/></svg></span><div><b>China in Box</b><span>Painel Alphaville</span></div></div>
     <div class="navlbl">Menu</div>
     <nav class="tabs" id="tabs" aria-label="Guias"></nav>
+    <a class="cfg hidden" id="cfgLink" href="#usuarios" data-aba="usuarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configurações</span></a>
     <div class="me">
       <span class="avatar" id="avatar" aria-hidden="true">?</span>
       <div><b id="quem"></b><span id="papel"></span></div>
@@ -395,7 +407,8 @@
       <span class="top-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 14h28l-3 24H11z" fill="#fff"/><path d="M8 14l6-8h16l6 8" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M17 6c1 4 9 4 10 0" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/></svg></span>
       <div><h1 id="pgTitulo">Painel</h1><p id="hoje">—</p></div>
     </div>
-    <span class="status" id="status"><i></i><span>Carregando…</span></span>
+    <div class="top-acoes"><span class="status" id="status"><i></i><span>Carregando…</span></span>
+    <a class="cfg-top hidden" id="cfgTop" href="#usuarios" data-aba="usuarios" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div>
   </header>
 
   <main class="wrap">
@@ -513,7 +526,7 @@
     <!-- ===== USUÁRIOS (só admin) ===== -->
     <div id="tabUsuarios" class="hidden">
       <section class="panel">
-        <h2>Quem pode ver o quê</h2>
+        <h2>Usuários e acessos</h2>
         <p class="sub">Marque as guias que cada pessoa pode abrir. Toque no nome para corrigir. Salva na hora. O administrador vê tudo.</p>
         <div class="ulist" id="uLista"><p class="empty">Carregando…</p></div>
       </section>
@@ -813,7 +826,7 @@ const GUIAS = [
   { id: 'mercado', nome: 'Mercado' },
   { id: 'etiquetas', nome: 'Etiqueta Fácil' },
 ];
-const NOMES = { inicio: 'Início', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Usuários' };
+const NOMES = { inicio: 'Início', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
 const CURTOS = { inicio: 'Início', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {
@@ -827,7 +840,8 @@ const ABAS = ['inicio', 'vendas', 'mercado', 'etiquetas', 'usuarios'];
 const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
 const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a));
-const pode = (a) => a === 'inicio' ? ABAS.slice(1).filter(podeGuia).length >= 2 : podeGuia(a);
+const pode = (a) => a === 'inicio' ? ['vendas', 'mercado', 'etiquetas'].filter(podeGuia).length >= 2 : podeGuia(a);
+const noMenu = (a) => a !== 'usuarios'; // Configurações fica separado, perto do nome
 const abasPermitidas = () => ABAS.filter(pode);
 const appAberto = () => !$('app').classList.contains('hidden');
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -855,7 +869,9 @@ function dataHoje() {
 }
 
 function montarAbas() {
-  const abas = abasPermitidas();
+  const todas = abasPermitidas(), abas = todas.filter(noMenu);
+  $('cfgLink').classList.toggle('hidden', !pode('usuarios'));
+  $('cfgTop').classList.toggle('hidden', !pode('usuarios'));
   $('tabs').innerHTML = abas.map((a) => `<a href="#${a}" data-aba="${a}">${ICO[a]}<span>${NOMES[a]}</span></a>`).join('');
   $('bottomNav').innerHTML = abas.map((a) => `<a href="#${a}" data-aba="${a}">${ICO[a]}<span>${CURTOS[a]}</span></a>`).join('');
   $('bottomNav').classList.toggle('hidden', abas.length < 2);
@@ -881,7 +897,7 @@ function irAba() {
   for (const x of ABAS) $('tab' + cap(x)).classList.toggle('hidden', x !== a);
   $('tabSemAcesso').classList.toggle('hidden', !!a);
   $('status').classList.toggle('hidden', a !== 'vendas');
-  document.querySelectorAll('#tabs a, #bottomNav a').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
+  document.querySelectorAll('#tabs a, #bottomNav a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
   $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
   $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : dataHoje();
   $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.' }[a] || '';
@@ -904,11 +920,10 @@ const inicio = {
   async carregar() {
     const agora = new Date(), hoje = isoSP(agora);
     const meiaNoite = new Date(hoje + 'T00:00:00-03:00').toISOString();
-    const [v, m, e, u] = await Promise.all([
+    const [v, m, e] = await Promise.all([
       pode('vendas') ? (DEMO ? Promise.resolve({ data: dadosDemo(agora).ult }) : sb.from('vendas_snapshot').select('coletado_em,dia,dados').order('coletado_em', { ascending: false }).limit(1).maybeSingle()) : null,
       pode('mercado') ? sb.from('mercado_itens').select('texto,qtd').is('pego_em', null).order('pedido_em') : null,
       pode('etiquetas') ? sb.from('etq_impressoes').select('qtd').gte('impresso_em', meiaNoite).limit(5000) : null,
-      pode('usuarios') ? sb.from('usuarios').select('admin,guias') : null,
     ]);
     const cards = [];
     if (v) {
@@ -943,15 +958,6 @@ const inicio = {
         <h3>Etiquetas</h3>
         <div class="card-big num">${int(tot)}<small>impressas hoje</small></div>
         <p class="card-txt">${tot ? 'Contando todas as impressões desde a meia-noite.' : 'Nenhuma etiqueta impressa ainda hoje.'}</p>
-      </a>`);
-    }
-    if (u) {
-      const lista = u.data || [], ativos = lista.filter((x) => x.admin || (x.guias || []).length);
-      cards.push(`<a class="card-link" href="#usuarios">
-        <div class="card-top"><span class="card-ico">${ICO.usuarios}</span><span class="card-go">Gerenciar →</span></div>
-        <h3>Pessoas com acesso</h3>
-        <div class="card-big num">${ativos.length}<small>${ativos.length === 1 ? 'pessoa' : 'pessoas'}</small></div>
-        <p class="card-txt">${lista.filter((x) => x.admin).length} administrador(es). Cadastre e libere guias por aqui.</p>
       </a>`);
     }
     $('inicioCards').innerHTML = cards.join('');
