@@ -78,7 +78,15 @@
   .cfg:hover{color:var(--side-ink);background:rgba(255,255,255,.06)}
   .cfg[aria-current="page"]{color:#fff;background:rgba(255,255,255,.1)}
   .cfg.hidden + .me{margin-top:auto}
-  .top-acoes{display:flex;align-items:center;gap:8px}
+  .top-acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .btn-atual{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--red);background:var(--card);color:var(--red);
+    font:600 14px var(--body);padding:7px 14px;border-radius:999px;cursor:pointer;min-height:38px;white-space:nowrap}
+  .btn-atual svg{width:17px;height:17px;flex:none}
+  .btn-atual:hover{background:var(--soft)}
+  .btn-atual:disabled{cursor:default;opacity:.85}
+  .btn-atual.girando svg{animation:gira 1s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.btn-atual.girando svg{animation:none}}
   .cfg-top{display:none}
   .me{display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,.08)}
   .avatar{flex:none;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#231F20;display:grid;place-items:center;font:700 17px var(--display)}
@@ -342,6 +350,11 @@
     .cfg-top{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
     .cfg-top[aria-current="page"]{color:var(--red);border-color:var(--red)}
     .cfg-top.hidden{display:none}
+    .topbar:has(.status:not(.hidden)){flex-wrap:wrap;align-items:flex-start;row-gap:12px}
+    .top-acoes:has(.status:not(.hidden)){width:100%;flex-wrap:nowrap;justify-content:flex-start}
+    .top-acoes .cfg-top{margin-left:auto}
+    .top-acoes .status{font-size:12px;padding:6px 10px}
+    .btn-atual{min-height:42px;padding:7px 12px}
     .wrap{padding:0 16px}
     .vhero{padding:0 20px;border-radius:16px}
     .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);
@@ -407,7 +420,8 @@
       <span class="top-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 14h28l-3 24H11z" fill="#fff"/><path d="M8 14l6-8h16l6 8" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M17 6c1 4 9 4 10 0" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/></svg></span>
       <div><h1 id="pgTitulo">Painel</h1><p id="hoje">—</p></div>
     </div>
-    <div class="top-acoes"><span class="status" id="status"><i></i><span>Carregando…</span></span>
+    <div class="top-acoes"><button class="btn-atual hidden" id="btnAtualizar" type="button" title="Busca os números no Gcom agora, sem esperar os 15 minutos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span id="btnAtualizarTxt">Atualizar agora</span></button>
+    <span class="status" id="status"><i></i><span>Carregando…</span></span>
     <a class="cfg-top hidden" id="cfgTop" href="#usuarios" data-aba="usuarios" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div>
   </header>
 
@@ -897,6 +911,7 @@ function irAba() {
   for (const x of ABAS) $('tab' + cap(x)).classList.toggle('hidden', x !== a);
   $('tabSemAcesso').classList.toggle('hidden', !!a);
   $('status').classList.toggle('hidden', a !== 'vendas');
+  $('btnAtualizar').classList.toggle('hidden', a !== 'vendas' || !eu.admin || DEMO);
   document.querySelectorAll('#tabs a, #bottomNav a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
   $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
   $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : dataHoje();
@@ -914,6 +929,53 @@ function atualizarAba() {
   else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
   else if (abaAtual === 'usuarios') usu.carregar();
 }
+
+// ================= BOTÃO "ATUALIZAR AGORA" (só admin) =================
+// Grava um pedido no banco; o vigia do PC da loja roda o robô na hora.
+// A rotina de 15 em 15 minutos continua igual.
+const atual = {
+  ocupado: false,
+  estado(txt, girando) {
+    $('btnAtualizarTxt').textContent = txt;
+    $('btnAtualizar').classList.toggle('girando', !!girando);
+    $('btnAtualizar').disabled = !!girando;
+  },
+  async pedir() {
+    if (this.ocupado || !eu.admin) return;
+    this.ocupado = true; this.estado('Pedindo…', true);
+    try {
+      const desde = new Date(Date.now() - 10 * 60e3).toISOString();
+      const aberto = await sb.from('robo_pedidos').select('id').is('atendido_em', null).gte('pedido_em', desde).order('pedido_em', { ascending: false }).limit(1);
+      let id = aberto.data?.[0]?.id;
+      if (!id) {
+        const ins = await sb.from('robo_pedidos').insert({ pedido_por: eu.nome }).select('id').single();
+        if (ins.error) throw ins.error;
+        id = ins.data.id;
+      }
+      await this.acompanhar(id);
+    } catch (e) {
+      console.error(e); aviso('Não consegui pedir a atualização. Tente de novo.');
+    } finally { this.ocupado = false; this.estado('Atualizar agora', false); }
+  },
+  async acompanhar(id) {
+    const inicio = Date.now();
+    this.estado('Aguardando o PC da loja…', true);
+    while (Date.now() - inicio < 5 * 60e3) {
+      await new Promise((r) => setTimeout(r, 5000));
+      const r = await sb.from('robo_pedidos').select('iniciado_em,atendido_em,ok').eq('id', id).maybeSingle();
+      const p = r.data;
+      if (!p) continue;
+      if (p.atendido_em) {
+        if (p.ok) aviso('Pronto! Números atualizados agora.'); else aviso('O robô tentou, mas o Gcom deu erro. A rotina de 15 min tenta de novo.');
+        if (abaAtual === 'vendas') await carregar().catch(console.error);
+        return;
+      }
+      if (p.iniciado_em) this.estado('Buscando no Gcom…', true);
+    }
+    aviso('O PC da loja não respondeu. Confira se ele está ligado e com internet.');
+  },
+};
+$('btnAtualizar').addEventListener('click', () => atual.pedir());
 
 // ================= INÍCIO (resumo) =================
 const inicio = {

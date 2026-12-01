@@ -138,3 +138,20 @@ begin
 exception when duplicate_object then null;
           when undefined_object then null;
 end $$;
+
+-- 8) Botão "Atualizar agora" (só admin): o Painel grava um pedido aqui;
+--    o vigia do PC da loja vê o pedido, roda o robô na hora e marca como atendido.
+--    A rotina de 15 em 15 minutos continua igual.
+create table if not exists public.robo_pedidos (
+  id          bigserial primary key,
+  pedido_em   timestamptz not null default now(),
+  pedido_por  text,
+  iniciado_em timestamptz,
+  atendido_em timestamptz,
+  ok          boolean
+);
+alter table public.robo_pedidos enable row level security;
+drop policy if exists "admin pede" on public.robo_pedidos;
+create policy "admin pede" on public.robo_pedidos for insert to authenticated with check (public.sou_admin());
+drop policy if exists "admin ve" on public.robo_pedidos;
+create policy "admin ve" on public.robo_pedidos for select to authenticated using (public.sou_admin());

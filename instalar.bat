@@ -20,6 +20,8 @@ copy /y "%ORIGEM%coletar.mjs" "%DEST%\" >nul
 copy /y "%ORIGEM%package.json" "%DEST%\" >nul
 copy /y "%ORIGEM%rodar-oculto.vbs" "%DEST%\" >nul
 copy /y "%ORIGEM%testar.bat" "%DEST%\" >nul
+copy /y "%ORIGEM%vigia.mjs" "%DEST%\" >nul
+copy /y "%ORIGEM%rodar-vigia.vbs" "%DEST%\" >nul
 if not exist "%DEST%\config.env" copy /y "%ORIGEM%config.env.exemplo" "%DEST%\config.env" >nul
 
 cd /d "%DEST%"
@@ -42,6 +44,8 @@ echo     Chrome encontrado, o robo vai usar ele.
 
 echo [5/5] Agendando: todo dia das 10h as 2h, a cada 15 min, sem janela...
 schtasks /create /f /tn "Robo Painel Loja" /sc daily /st 10:00 /ri 15 /du 16:00 /tr "wscript.exe \"C:\pc-loja\rodar-oculto.vbs\""
+echo     E o vigia do botao "Atualizar agora", a cada 1 minuto...
+schtasks /create /f /tn "Vigia Painel Loja" /sc minute /mo 1 /tr "wscript.exe \"C:\pc-loja\rodar-vigia.vbs\""
 
 echo.
 echo ===== PRONTO! =====
