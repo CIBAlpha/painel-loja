@@ -282,6 +282,50 @@
   .btn-ok:hover{background:#166B3C}
   .vazio{border:2px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted)}
 
+  /* ---------- OS (pagamentos por Pix) ---------- */
+  .os-form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 140px 160px auto;gap:10px;align-items:end}
+  .os-form input,.os-form select,.os-filtros select,.os-filtros input,.os-pform input,.os-pform select{margin:0}
+  select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px var(--body);margin:0 0 16px}
+  .os-resumo{display:flex;gap:28px;flex-wrap:wrap;margin:0}
+  .os-resumo p{margin:0;color:var(--muted);font-size:14px}
+  .os-resumo b{display:block;font:700 34px/1.05 var(--display);color:var(--ink)}
+  .os-resumo .pend b{color:var(--red)}
+  .os-list{display:grid;gap:12px}
+  .os-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:start}
+  .os-card .os-n{font-size:13px;color:var(--muted);margin:0 0 2px}
+  .os-card .os-quem{font-weight:600;font-size:18px;margin:0}
+  .os-card .os-quem small{font-weight:400;color:var(--muted);font-size:14px;margin-left:4px}
+  .os-card .os-desc{margin:4px 0 0;font-size:15px;overflow-wrap:anywhere}
+  .os-card .os-valor{font:700 30px/1 var(--display);text-align:right;white-space:nowrap}
+  .os-pix{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--neutral);border-radius:10px;padding:8px 8px 8px 12px}
+  .os-pix span{flex:1;min-width:0;font-size:15px;overflow-wrap:break-word}
+  .os-pix span em{display:block;font-style:normal;color:var(--muted);font-size:12px}
+  .btn-copiar{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:8px;background:var(--ink);color:var(--paper);font:600 15px var(--body);padding:9px 14px;cursor:pointer;min-height:40px;white-space:nowrap}
+  .btn-copiar:hover{background:var(--red);color:#fff}
+  .btn-copiar svg{width:16px;height:16px}
+  .os-acoes{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn-pago{border:0;border-radius:8px;background:var(--good);color:#fff;font:600 15px var(--body);padding:10px 16px;cursor:pointer;min-height:40px}
+  .btn-pago:hover{filter:brightness(.92)}
+  .btn-leve{border:0;background:none;color:var(--muted);font:500 14px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 4px}
+  .os-filtros{display:grid;grid-template-columns:170px minmax(0,1fr) 170px;gap:10px;margin:0 0 14px}
+  .os-tab{width:100%;border-collapse:collapse;font-size:15px}
+  .os-tab th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .os-tab td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .os-tab .n{text-align:right;white-space:nowrap}
+  .os-tab td small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .os-st{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .os-st.pendente{background:var(--soft);color:var(--soft-ink)} .os-st.pago{background:var(--good-soft);color:var(--good)} .os-st.cancelado{background:var(--neutral);color:var(--muted)}
+  .os-tab tr.cancelado td{color:var(--muted)} .os-tab tr.cancelado .os-v{text-decoration:line-through}
+  .os-tab tfoot td{font-weight:600;border-bottom:0}
+  .os-pform{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 150px minmax(0,1.4fr) auto;gap:10px;align-items:end;margin-bottom:14px}
+  .os-plist{list-style:none;margin:0;padding:0}
+  .os-plist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .os-plist li:first-child{border-top:0}
+  .os-plist .pn{font-weight:600;font-size:17px}
+  .os-plist .pn small{font-weight:400;color:var(--muted);font-size:14px;margin-left:4px}
+  .os-plist .pc{display:block;font-size:14px;color:var(--muted);overflow-wrap:anywhere;margin-top:2px}
+  .os-plist .pa{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+
   /* ---------- Etiqueta Fácil ---------- */
   .etq-top{display:flex;justify-content:flex-end;margin-bottom:8px}
   .etq-frame{display:block;width:100%;height:calc(100vh - 200px);min-height:640px;border:1px solid var(--line);border-radius:14px;background:#fff}
@@ -330,6 +374,22 @@
     .login-art{min-height:220px;padding:28px 24px 36px}
     .merc-add{grid-template-columns:minmax(0,1fr) 120px}
     .merc-add .btn{grid-column:1/-1;width:100%}
+    .os-form,.os-pform{grid-template-columns:1fr 1fr}
+    .os-form > :nth-child(1),.os-form > :nth-child(2),.os-form .btn,.os-pform > :nth-child(4),.os-pform .btn{grid-column:1/-1}
+    .os-form .btn,.os-pform .btn{width:100%}
+    .os-filtros{grid-template-columns:1fr 1fr}
+    .os-filtros > :nth-child(2){grid-column:1/-1;order:3}
+    .os-tab thead{display:none}
+    .os-tab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+    .os-tab td{border:0;padding:0}
+    .os-tab td.c-dt{grid-column:1;font-size:13px;color:var(--muted)}
+    .os-tab td.c-st{grid-column:2;grid-row:1;text-align:right}
+    .os-tab td.c-q{grid-column:1}
+    .os-tab td.c-v{grid-column:2;grid-row:2 / span 2;text-align:right;font-weight:600}
+    .os-tab td.c-a{grid-column:1/-1}
+    .os-tab tfoot tr{border:0}
+    .os-plist li{grid-template-columns:1fr}
+    .os-plist .pa{justify-content:flex-start}
     .novo{grid-template-columns:1fr}
     .ucard{grid-template-columns:1fr}
     .etq-frame{height:calc(100vh - 170px)}
@@ -659,6 +719,56 @@
       </section>
     </div>
 
+    <!-- ===== OS: PAGAMENTOS POR PIX ===== -->
+    <div id="tabOs" class="hidden">
+      <section class="panel">
+        <h2>Nova OS</h2>
+        <p class="sub">Lance aqui cada Pix que precisa pagar para o gerente ou um funcionário por alguma despesa.</p>
+        <form class="os-form" id="fOs" autocomplete="off">
+          <div><label for="osPessoa">Quem recebe</label><select id="osPessoa" required></select></div>
+          <div><label for="osDesc">Despesa</label><input id="osDesc" maxlength="200" placeholder="Ex.: Gás, mercado, conserto da porta" required></div>
+          <div><label for="osValor">Valor (R$)</label><input id="osValor" inputmode="decimal" placeholder="0,00" required></div>
+          <div><label for="osData">Data</label><input id="osData" type="date" required></div>
+          <button class="btn btn-sm" id="osBtn" type="submit">Lançar OS</button>
+        </form>
+        <div class="err" id="osErr" role="alert" style="margin:10px 0 0"></div>
+      </section>
+
+      <section class="panel" style="margin-top:16px">
+        <div class="meta-top" style="align-items:flex-end;margin-bottom:10px">
+          <div><h2 style="margin:0">A pagar</h2><p class="sub" style="margin:4px 0 0">Copie a chave Pix, faça o pagamento no banco e depois toque em “Marcar como pago”.</p></div>
+          <div class="os-resumo"><div class="pend"><p>Total a pagar</p><b class="num" id="osTotPend">—</b></div></div>
+        </div>
+        <div class="os-list" id="osPend"><p class="empty">Carregando…</p></div>
+      </section>
+
+      <section class="panel" style="margin-top:16px">
+        <h2>Histórico</h2>
+        <p class="sub">Todas as OS lançadas, por mês.</p>
+        <div class="os-filtros">
+          <div><label for="osMes">Mês</label><input id="osMes" type="month"></div>
+          <div><label for="osFPessoa">Pessoa</label><select id="osFPessoa"><option value="">Todas as pessoas</option></select></div>
+          <div><label for="osFStatus">Situação</label><select id="osFStatus"><option value="">Todas</option><option value="pago">Pagas</option><option value="pendente">A pagar</option><option value="cancelado">Canceladas</option></select></div>
+        </div>
+        <div class="os-resumo" id="osResHist" style="margin-bottom:14px"></div>
+        <div id="osHist"><p class="empty">Carregando…</p></div>
+      </section>
+
+      <section class="panel" style="margin-top:16px">
+        <h2>Pessoas e chaves Pix</h2>
+        <p class="sub">Cadastre quem recebe. A chave fica salva e aparece com o botão de copiar em cada OS.</p>
+        <form class="os-pform" id="fPessoa" autocomplete="off">
+          <div><label for="pNome">Nome</label><input id="pNome" maxlength="60" placeholder="Ex.: Carlos" required></div>
+          <div><label for="pFuncao">Função</label><input id="pFuncao" maxlength="40" placeholder="Ex.: Gerente"></div>
+          <div><label for="pTipo">Tipo de chave</label><select id="pTipo"><option value="cpf">CPF</option><option value="celular">Celular</option><option value="email">E-mail</option><option value="aleatoria">Aleatória</option><option value="cnpj">CNPJ</option></select></div>
+          <div><label for="pChave">Chave Pix</label><input id="pChave" maxlength="120" placeholder="Digite a chave" required></div>
+          <button class="btn btn-sm" id="pBtn" type="submit">Salvar pessoa</button>
+        </form>
+        <div class="err" id="pErr" role="alert" style="margin:-4px 0 6px"></div>
+        <ul class="os-plist" id="osPessoas"></ul>
+      </section>
+    </div>
+
     <!-- ===== ETIQUETA FÁCIL ===== -->
     <div id="tabEtiquetas" class="hidden">
       <div class="etq-top"><a class="link" href="etiquetas/?painel" target="_blank" rel="noopener">Abrir em tela cheia</a></div>
@@ -969,9 +1079,10 @@ const GUIAS = [
   { id: 'mercado', nome: 'Mercado' },
   { id: 'etiquetas', nome: 'Etiqueta Fácil' },
   { id: 'ifood', nome: 'Sala iFood' },
+  { id: 'os', nome: 'OS' },
 ];
-const NOMES = { inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
-const CURTOS = { inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
+const NOMES = { os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
+const CURTOS = { os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {
   inicio: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
@@ -980,9 +1091,10 @@ const ICO = {
   vendas: svg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),
   mercado: svg('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="17" cy="20.5" r="1.2"/>'),
   etiquetas: svg('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
+  os: svg('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/>'),
   usuarios: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
 };
-const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'usuarios'];
+const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'usuarios'];
 const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
 const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a));
@@ -1047,7 +1159,7 @@ function irAba() {
   document.querySelectorAll('#tabs a, #bottomNav a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
   $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
   $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : a === 'escritorio' ? 'Sua loja ao vivo: os bonecos mostram o que está acontecendo' : dataHoje();
-  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.' }[a] || '';
+  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.', os: 'As OS ficam salvas no banco; só quem tem a guia OS vê.' }[a] || '';
   document.title = a && a !== 'inicio' ? NOMES[a] + ' · Painel Alphaville' : 'Painel Alphaville';
   if (a !== 'mercado') merc.parar();
   if (a !== 'ifood' && a !== 'inicio' && a !== 'escritorio') robo.parar();
@@ -1063,6 +1175,7 @@ function atualizarAba() {
   else if (abaAtual === 'ifood') robo.carregar().catch(console.error);
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
   else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
+  else if (abaAtual === 'os') os.carregar();
   else if (abaAtual === 'usuarios') usu.carregar();
 }
 
@@ -1418,7 +1531,7 @@ function mostrarApp() {
 }
 
 async function iniciar() {
-  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas'] }); return mostrarApp(); }
+  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas', 'os'] }); return mostrarApp(); }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return mostrarLogin();
   await carregarPerfil(session);
@@ -1512,6 +1625,194 @@ $('tabMercado').addEventListener('click', async (e) => {
   if (error) { aviso('Não consegui salvar. Tente de novo.'); console.error(error); }
   else if (acao === 'limpa') aviso('Lista limpa. Boas compras!');
   merc.recarregar();
+});
+
+// ================= OS: PAGAMENTOS POR PIX =================
+const COPIAR_ICO = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>');
+const TIPOS_CHAVE = { cpf: 'CPF', celular: 'Celular', email: 'E-mail', aleatoria: 'Aleatória', cnpj: 'CNPJ' };
+const lerValor = (t) => { const v = Number(String(t).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
+const mesSP = () => isoSP(new Date()).slice(0, 7);
+const dataBR = (d) => d ? d.split('-').reverse().join('/') : '';
+
+async function copiarTexto(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; } catch {}
+  const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+  document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); return ok;
+}
+
+// Camada de dados: banco de verdade, ou memória no modo demonstração
+const osDb = {
+  demo: null,
+  iniciarDemo() {
+    if (this.demo) return;
+    const hoje = isoSP(new Date()), mes = hoje.slice(0, 7), d = (n) => `${mes}-${String(n).padStart(2, '0')}`;
+    const pessoas = [
+      { id: 1, nome: 'Carlos', funcao: 'Gerente', tipo_chave: 'celular', chave_pix: '(11) 98765-4321', ativo: true },
+      { id: 2, nome: 'Marina', funcao: 'Caixa', tipo_chave: 'email', chave_pix: 'marina.exemplo@email.com', ativo: true },
+      { id: 3, nome: 'Jânio', funcao: 'Motoboy', tipo_chave: 'cpf', chave_pix: '123.456.789-00', ativo: true },
+    ];
+    const l = (id, p, desc, valor, dia, status) => ({ id, pessoa_id: p, descricao: desc, valor, data: d(Math.min(dia, Number(hoje.slice(8)))), status, criado_por: 'Demonstração', pago_em: status === 'pago' ? new Date().toISOString() : null, pago_por: status === 'pago' ? 'Demonstração' : null });
+    this.demo = { seq: 20, pessoas, lanc: [l(1, 1, 'Compra de gás (2 botijões)', 260, 2, 'pago'), l(2, 3, 'Gasolina das entregas', 80, 5, 'pago'), l(3, 2, 'Mercado: guardanapo e sacolas', 47.9, 9, 'pago'), l(4, 1, 'Conserto da porta do freezer', 350, 14, 'pendente'), l(5, 3, 'Gasolina das entregas', 75, 18, 'pendente'), l(6, 2, 'Troco para o caixa', 100, 12, 'cancelado')] };
+  },
+  junta(x) { return { ...x, os_pessoas: this.demo.pessoas.find((p) => p.id === x.pessoa_id) || null }; },
+  async pessoas() {
+    if (DEMO) { this.iniciarDemo(); return this.demo.pessoas.filter((p) => p.ativo).sort((a, b) => a.nome.localeCompare(b.nome)); }
+    const r = await sb.from('os_pessoas').select('*').eq('ativo', true).order('nome'); if (r.error) throw r.error; return r.data || [];
+  },
+  async salvarPessoa(dados, id) {
+    if (DEMO) { if (id) Object.assign(this.demo.pessoas.find((p) => p.id === id), dados); else this.demo.pessoas.push({ id: ++this.demo.seq, ativo: true, ...dados }); return; }
+    const r = id ? await sb.from('os_pessoas').update(dados).eq('id', id) : await sb.from('os_pessoas').insert(dados); if (r.error) throw r.error;
+  },
+  async pendentes() {
+    if (DEMO) return this.demo.lanc.filter((x) => x.status === 'pendente').map((x) => this.junta(x)).sort((a, b) => a.data.localeCompare(b.data) || a.id - b.id);
+    const r = await sb.from('os_lancamentos').select('*, os_pessoas(nome,funcao,tipo_chave,chave_pix)').eq('status', 'pendente').order('data').order('id'); if (r.error) throw r.error; return r.data || [];
+  },
+  async doMes(mes) {
+    const [a, m] = mes.split('-').map(Number), ini = `${mes}-01`, fim = `${mes}-${String(new Date(a, m, 0).getDate()).padStart(2, '0')}`;
+    if (DEMO) return this.demo.lanc.filter((x) => x.data >= ini && x.data <= fim).map((x) => this.junta(x)).sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
+    const r = await sb.from('os_lancamentos').select('*, os_pessoas(nome,funcao,tipo_chave,chave_pix)').gte('data', ini).lte('data', fim).order('data', { ascending: false }).order('id', { ascending: false }); if (r.error) throw r.error; return r.data || [];
+  },
+  async lancar(dados) {
+    if (DEMO) { this.demo.lanc.push({ id: ++this.demo.seq, status: 'pendente', pago_em: null, pago_por: null, ...dados }); return; }
+    const r = await sb.from('os_lancamentos').insert(dados); if (r.error) throw r.error;
+  },
+  async mudar(id, campos) {
+    if (DEMO) { Object.assign(this.demo.lanc.find((x) => x.id === id), campos); return; }
+    const r = await sb.from('os_lancamentos').update(campos).eq('id', id); if (r.error) throw r.error;
+  },
+};
+
+const os = {
+  pessoasLista: [], pend: [], hist: [], editando: null, iniciado: false,
+  async carregar() {
+    if (!this.iniciado) { $('osData').value = isoSP(new Date()); $('osMes').value = mesSP(); this.iniciado = true; }
+    try {
+      [this.pessoasLista, this.pend, this.hist] = await Promise.all([osDb.pessoas(), osDb.pendentes(), osDb.doMes($('osMes').value || mesSP())]);
+    } catch (e) {
+      console.error(e);
+      const msg = /relation|does not exist|schema cache/i.test(e.message || '') ? 'O banco ainda não tem as tabelas da OS (passo do administrador).' : 'Não consegui abrir as OS. Confira a internet e tente de novo.';
+      $('osPend').innerHTML = `<p class="empty">${msg}</p>`; $('osHist').innerHTML = ''; return;
+    }
+    this.render();
+  },
+  pix(p) {
+    if (!p) return '';
+    return `<div class="os-pix"><span><em>Pix ${esc(TIPOS_CHAVE[p.tipo_chave] || '')}</em>${esc(p.chave_pix)}</span>
+      <button class="btn-copiar" type="button" data-os="copiar" data-chave="${esc(p.chave_pix)}" data-nome="${esc(p.nome)}">${COPIAR_ICO}Copiar Pix</button></div>`;
+  },
+  render() {
+    // Quem recebe (formulário e filtro)
+    const opts = this.pessoasLista.map((p) => `<option value="${p.id}">${esc(p.nome)}${p.funcao ? ' · ' + esc(p.funcao) : ''}</option>`).join('');
+    const sel = $('osPessoa'), atual = sel.value;
+    sel.innerHTML = (this.pessoasLista.length ? '<option value="" disabled selected>Escolha a pessoa</option>' + opts : '<option value="" disabled selected>Cadastre uma pessoa lá embaixo</option>');
+    if (atual && this.pessoasLista.some((p) => String(p.id) === atual)) sel.value = atual;
+    const f = $('osFPessoa'), fAtual = f.value;
+    f.innerHTML = '<option value="">Todas as pessoas</option>' + opts; f.value = fAtual;
+
+    // A pagar
+    const totPend = this.pend.reduce((s, x) => s + Number(x.valor), 0);
+    $('osTotPend').textContent = brl(totPend);
+    $('osPend').innerHTML = this.pend.length ? this.pend.map((x) => {
+      const p = x.os_pessoas;
+      return `<div class="os-card" data-id="${Number(x.id)}">
+        <div><p class="os-n">OS #${Number(x.id)} · ${dataBR(x.data)}</p>
+          <p class="os-quem">${esc(p?.nome || 'Pessoa removida')}${p?.funcao ? `<small>${esc(p.funcao)}</small>` : ''}</p>
+          <p class="os-desc">${esc(x.descricao)}</p></div>
+        <div class="os-valor num">${brl(x.valor)}</div>
+        ${this.pix(p)}
+        <div class="os-acoes"><button class="btn-pago" type="button" data-os="pagar">Marcar como pago</button><button class="btn-leve" type="button" data-os="cancelar">Cancelar OS</button></div>
+      </div>`;
+    }).join('') : '<div class="vazio">Nenhum Pix pendente. Tudo pago! 🎉</div>';
+
+    // Histórico
+    const fp = $('osFPessoa').value, fs = $('osFStatus').value;
+    const lista = this.hist.filter((x) => (!fp || String(x.pessoa_id) === fp) && (!fs || x.status === fs));
+    const soma = (st) => lista.filter((x) => x.status === st).reduce((s, x) => s + Number(x.valor), 0);
+    const nMes = new Date(($('osMes').value || mesSP()) + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    $('osResHist').innerHTML = `<div><p>Pago em ${esc(nMes)}</p><b class="num" style="color:var(--good)">${brl(soma('pago'))}</b></div>
+      <div class="pend"><p>Ainda a pagar</p><b class="num">${brl(soma('pendente'))}</b></div>
+      <div><p>OS no mês</p><b class="num">${lista.filter((x) => x.status !== 'cancelado').length}</b></div>`;
+    const st = (x) => x.status === 'pago' ? `<span class="os-st pago">Pago</span>` : x.status === 'pendente' ? '<span class="os-st pendente">A pagar</span>' : '<span class="os-st cancelado">Cancelada</span>';
+    $('osHist').innerHTML = lista.length ? `<table class="os-tab">
+      <thead><tr><th>Data</th><th>Quem recebe / despesa</th><th class="n">Valor</th><th>Situação</th><th></th></tr></thead>
+      <tbody>${lista.map((x) => `<tr class="${x.status}" data-id="${Number(x.id)}">
+        <td class="c-dt num">${dataBR(x.data)}<small>OS #${Number(x.id)}</small></td>
+        <td class="c-q"><b>${esc(x.os_pessoas?.nome || 'Pessoa removida')}</b><small>${esc(x.descricao)}</small></td>
+        <td class="c-v n num os-v">${brl(x.valor)}</td>
+        <td class="c-st">${st(x)}${x.status === 'pago' && x.pago_em ? `<small>${new Date(x.pago_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' })}${x.pago_por ? ' · ' + esc(x.pago_por) : ''}</small>` : ''}</td>
+        <td class="c-a">${x.status === 'pago' ? '<button class="btn-leve" type="button" data-os="desfazer">Desfazer pagamento</button>' : x.status === 'cancelado' ? '<button class="btn-leve" type="button" data-os="reabrir">Reabrir</button>' : ''}</td>
+      </tr>`).join('')}</tbody>
+    </table>` : '<p class="empty">Nenhuma OS nesse mês com esses filtros.</p>';
+
+    // Pessoas
+    $('osPessoas').innerHTML = this.pessoasLista.length ? this.pessoasLista.map((p) => `<li data-pid="${Number(p.id)}">
+      <div><span class="pn">${esc(p.nome)}${p.funcao ? `<small>${esc(p.funcao)}</small>` : ''}</span><span class="pc">Pix ${esc(TIPOS_CHAVE[p.tipo_chave] || '')}: ${esc(p.chave_pix)}</span></div>
+      <div class="pa"><button class="btn-copiar" type="button" data-os="copiar" data-chave="${esc(p.chave_pix)}" data-nome="${esc(p.nome)}">${COPIAR_ICO}Copiar Pix</button>
+        <button class="btn-leve" type="button" data-os="editarP">Editar</button><button class="btn-leve" type="button" data-os="removerP">Remover</button></div>
+    </li>`).join('') : '<li><div class="vazio" style="width:100%">Ninguém cadastrado ainda. Comece pelo gerente.</div></li>';
+  },
+  limparPessoa() { this.editando = null; $('fPessoa').reset(); $('pBtn').textContent = 'Salvar pessoa'; $('pErr').textContent = ''; },
+};
+
+$('fOs').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('osErr').textContent = '';
+  const pessoa_id = Number($('osPessoa').value), valor = lerValor($('osValor').value), descricao = $('osDesc').value.trim(), data = $('osData').value;
+  if (!pessoa_id) { $('osErr').textContent = 'Escolha quem vai receber.'; return; }
+  if (!(valor > 0)) { $('osErr').textContent = 'Valor inválido. Use, por exemplo, 150,00.'; return; }
+  $('osBtn').disabled = true;
+  try { await osDb.lancar({ pessoa_id, descricao: descricao.charAt(0).toUpperCase() + descricao.slice(1), valor, data, criado_por: eu.nome }); }
+  catch (er) { console.error(er); $('osErr').textContent = 'Não consegui lançar. Tente de novo.'; $('osBtn').disabled = false; return; }
+  $('osBtn').disabled = false; $('osDesc').value = ''; $('osValor').value = '';
+  aviso(`OS lançada: ${brl(valor)} para ${os.pessoasLista.find((p) => p.id === pessoa_id)?.nome || ''}`);
+  os.carregar();
+});
+
+$('fPessoa').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('pErr').textContent = '';
+  const nome = $('pNome').value.trim(), chave = $('pChave').value.trim();
+  if (!nome || !chave) return;
+  const dados = { nome: nome.charAt(0).toUpperCase() + nome.slice(1), funcao: $('pFuncao').value.trim() || null, tipo_chave: $('pTipo').value, chave_pix: chave };
+  $('pBtn').disabled = true;
+  try { await osDb.salvarPessoa(dados, os.editando); }
+  catch (er) { console.error(er); $('pErr').textContent = 'Não consegui salvar. Tente de novo.'; $('pBtn').disabled = false; return; }
+  $('pBtn').disabled = false;
+  aviso(os.editando ? 'Dados de ' + dados.nome + ' atualizados' : dados.nome + ' cadastrado(a)');
+  os.limparPessoa(); os.carregar();
+});
+
+$('osMes').addEventListener('change', () => os.carregar());
+$('osFPessoa').addEventListener('change', () => os.render());
+$('osFStatus').addEventListener('change', () => os.render());
+
+$('tabOs').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-os]'); if (!b || b.disabled) return;
+  const acao = b.dataset.os;
+  if (acao === 'copiar') {
+    const ok = await copiarTexto(b.dataset.chave);
+    aviso(ok ? `Chave Pix de ${b.dataset.nome} copiada` : 'Não consegui copiar. Selecione a chave e copie à mão.');
+    if (ok) { const t = b.innerHTML; b.innerHTML = '✓ Copiado'; setTimeout(() => { b.innerHTML = t; }, 1600); }
+    return;
+  }
+  if (acao === 'editarP' || acao === 'removerP') {
+    const p = os.pessoasLista.find((x) => x.id === Number(b.closest('li')?.dataset.pid)); if (!p) return;
+    if (acao === 'editarP') {
+      os.editando = p.id; $('pNome').value = p.nome; $('pFuncao').value = p.funcao || ''; $('pTipo').value = p.tipo_chave || 'cpf'; $('pChave').value = p.chave_pix;
+      $('pBtn').textContent = 'Salvar alterações'; $('pNome').focus(); $('fPessoa').scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+    }
+    if (!confirm(`Remover ${p.nome} da lista? As OS antigas dele(a) continuam no histórico.`)) return;
+    try { await osDb.salvarPessoa({ ativo: false }, p.id); aviso(p.nome + ' removido(a) da lista'); } catch (er) { console.error(er); aviso('Não consegui remover. Tente de novo.'); }
+    if (os.editando === p.id) os.limparPessoa();
+    return os.carregar();
+  }
+  const id = Number(b.closest('[data-id]')?.dataset.id); if (!id) return;
+  let campos, msg;
+  if (acao === 'pagar') { campos = { status: 'pago', pago_em: new Date().toISOString(), pago_por: eu.nome }; msg = `OS #${id} marcada como paga`; }
+  else if (acao === 'cancelar') { if (!confirm(`Cancelar a OS #${id}? Ela continua no histórico como cancelada.`)) return; campos = { status: 'cancelado', pago_em: null, pago_por: null }; msg = `OS #${id} cancelada`; }
+  else if (acao === 'desfazer' || acao === 'reabrir') { campos = { status: 'pendente', pago_em: null, pago_por: null }; msg = `OS #${id} voltou para "a pagar"`; }
+  else return;
+  b.disabled = true;
+  try { await osDb.mudar(id, campos); aviso(msg); } catch (er) { console.error(er); aviso('Não consegui salvar. Tente de novo.'); }
+  os.carregar();
 });
 
 // ================= USUÁRIOS (só admin) =================

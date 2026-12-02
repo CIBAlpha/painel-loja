@@ -77,7 +77,7 @@ begin
   end if;
   select coalesce(array_agg(distinct x), '{}') into g
   from unnest(coalesce(p_guias, '{}')) as x
-  where x in ('vendas','mercado','etiquetas','ifood');
+  where x in ('vendas','mercado','etiquetas','ifood','os');
 
   update public.usuarios
      set nome = coalesce(nullif(trim(p_nome), ''), nome), admin = p_admin, guias = g
@@ -271,3 +271,36 @@ begin
   alter publication supabase_realtime add table public.robo_ifood_msgs;
 exception when duplicate_object then null; when undefined_object then null;
 end $$;
+
+-- 10) OS: pagamentos por Pix para gerente/funcionários (guia "os")
+create table if not exists public.os_pessoas (
+  id         bigserial primary key,
+  nome       text not null check (char_length(nome) between 1 and 60),
+  funcao     text check (funcao is null or char_length(funcao) <= 40),
+  tipo_chave text not null default 'cpf' check (tipo_chave in ('cpf','celular','email','aleatoria','cnpj')),
+  chave_pix  text not null check (char_length(chave_pix) between 3 and 120),
+  ativo      boolean not null default true,
+  criado_em  timestamptz not null default now()
+);
+create table if not exists public.os_lancamentos (
+  id         bigserial primary key,
+  pessoa_id  bigint not null references public.os_pessoas(id),
+  descricao  text not null check (char_length(descricao) between 1 and 200),
+  valor      numeric(12,2) not null check (valor > 0),
+  data       date not null default ((now() at time zone 'America/Sao_Paulo')::date),
+  status     text not null default 'pendente' check (status in ('pendente','pago','cancelado')),
+  criado_em  timestamptz not null default now(),
+  criado_por text,
+  pago_em    timestamptz,
+  pago_por   text
+);
+create index if not exists os_lancamentos_data_idx on public.os_lancamentos (data desc);
+create index if not exists os_lancamentos_status_idx on public.os_lancamentos (status);
+alter table public.os_pessoas     enable row level security;
+alter table public.os_lancamentos enable row level security;
+drop policy if exists "guia os" on public.os_pessoas;
+create policy "guia os" on public.os_pessoas for all to authenticated
+  using (public.tenho_guia('os')) with check (public.tenho_guia('os'));
+drop policy if exists "guia os" on public.os_lancamentos;
+create policy "guia os" on public.os_lancamentos for all to authenticated
+  using (public.tenho_guia('os')) with check (public.tenho_guia('os'));
