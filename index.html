@@ -365,6 +365,121 @@
     .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     .card-link{min-height:0}
   }
+
+  /* ---------- Escritório (cena) ---------- */
+  .cena{position:relative;width:100%;aspect-ratio:1000/640;container-type:inline-size;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:#3A2E2B;margin-bottom:18px}
+  .cena-svg{display:block;width:100%;height:100%}
+  .cena-camada{position:absolute;inset:0}
+  .sala-hit{position:absolute;display:block;text-decoration:none;color:inherit;border-radius:4px;outline-offset:-4px;transition:background .15s}
+  .sala-hit:hover{background:rgba(255,255,255,.12)}
+  .sala-hit.trancada{cursor:not-allowed;background:rgba(35,31,32,.45)}
+  .sala-hit.trancada:hover{background:rgba(35,31,32,.5)}
+  .sala-nome{position:absolute;left:3%;top:-1.2cqw;transform:translateY(0);display:inline-flex;align-items:center;gap:.5cqw;
+    background:var(--cor,#231F20);color:#fff;font:700 clamp(10px,1.6cqw,15px)/1 var(--display);letter-spacing:.04em;padding:.55cqw 1.1cqw;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .sala-info{position:absolute;right:3%;bottom:4%;display:inline-flex;align-items:center;gap:.6cqw;background:rgba(255,255,255,.94);color:#231F20;
+    font:600 clamp(10px,1.35cqw,14px)/1.1 var(--body);padding:.6cqw 1cqw;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+  .sala-info i{flex:none;width:.95cqw;height:.95cqw;min-width:8px;min-height:8px;border-radius:50%;background:var(--bar2)}
+  .sala-info.ok i{background:#1E8A4F;box-shadow:0 0 0 3px rgba(30,138,79,.25)}
+  .sala-info.warn i{background:#E2A21F}
+  .sala-info.bad i{background:#C8102E;animation:pisca 1s steps(2) infinite}
+  .sala-cad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(16px,3cqw,30px)}
+  .tv{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;pointer-events:none;line-height:1}
+  .tv small{font:600 clamp(7px,1cqw,11px) var(--body);opacity:.85}
+  .tv b{font:700 clamp(11px,2cqw,22px) var(--display);letter-spacing:.01em}
+  @media (prefers-color-scheme:dark){.cena{background:#0C0A0A}}
+  @container (max-width:560px){.tv small{display:none}.sala-info{font-size:9px;padding:3px 6px}.sala-nome{font-size:9px;padding:3px 7px}}
+
+  /* robô: estados */
+  .robo-luz{fill:#6E6866}
+  .robo-antena{fill:#8B95A0}
+  .robo-olho{fill:#5C6570}
+  .bolhas,.zzz,.alerta{opacity:0}
+  .tela-msg{opacity:.25}
+  .cena[data-robo="ok"] .robo-luz,.cena[data-robo="ok"] .robo-antena{fill:#2ECC71}
+  .cena[data-robo="ok"] .robo-olho{fill:#7CFFB2}
+  .cena[data-robo="ok"] .bolhas{opacity:1}
+  .cena[data-robo="ok"] .tela-msg{opacity:1}
+  .cena[data-robo="teste"] .robo-luz,.cena[data-robo="teste"] .robo-antena{fill:#F2B33D}
+  .cena[data-robo="teste"] .robo-olho{fill:#FFE07A}
+  .cena[data-robo="teste"] .tela-msg{opacity:.6}
+  .cena[data-robo="desligado"] .zzz{opacity:1}
+  .cena[data-robo="semsinal"] .robo-luz,.cena[data-robo="semsinal"] .robo-antena,.cena[data-robo="semaba"] .robo-luz,.cena[data-robo="semaba"] .robo-antena{fill:#C8102E}
+  .cena[data-robo="semsinal"] .alerta,.cena[data-robo="semaba"] .alerta{opacity:1}
+  .cena[data-robo="semsinal"] .robo-olho,.cena[data-robo="semaba"] .robo-olho{fill:#FF8A8A}
+  @keyframes pisca{50%{opacity:.25}}
+  @keyframes sobeBolha{0%{transform:translateY(10px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(-18px);opacity:0}}
+  @keyframes respira{50%{opacity:.55}}
+  @keyframes zz{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes sai{0%,30%{transform:translateY(16px)}60%,100%{transform:translateY(0)}}
+  @keyframes digita{0%,100%{opacity:1}50%{opacity:.4}}
+  @media (prefers-reduced-motion:no-preference){
+    .cena[data-robo="ok"] .bolha{animation:sobeBolha 3.2s ease-in-out infinite}
+    .cena[data-robo="ok"] .bolha.b2{animation-delay:1.6s}
+    .cena[data-robo="ok"] .robo-luz{animation:respira 2s ease-in-out infinite}
+    .cena[data-robo="ok"] .m2{animation:digita 1.6s ease-in-out infinite}
+    .cena[data-robo="semsinal"] .alerta,.cena[data-robo="semsinal"] .robo-luz,.cena[data-robo="semaba"] .alerta,.cena[data-robo="semaba"] .robo-luz{animation:pisca 1s steps(2) infinite}
+    .cena[data-robo="desligado"] .zzz{animation:zz 2.4s ease-in-out infinite}
+    .etq-sai{animation:sai 4s ease-in-out infinite}
+    .bolha{transform-box:fill-box}
+  }
+  .etq-sai{transform-box:fill-box}
+
+  /* ---------- Sala iFood ---------- */
+  .rhero{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+  .rbot{width:96px;height:96px;border-radius:22px;display:grid;place-items:center;background:var(--neutral)}
+  .rbot svg{width:70px;height:70px}
+  .rhero[data-e="ok"] .rbot{background:var(--good-soft)}
+  .rhero[data-e="teste"] .rbot{background:#FCF1D8}
+  .rhero[data-e="semsinal"] .rbot,.rhero[data-e="semaba"] .rbot{background:var(--soft)}
+  @media (prefers-color-scheme:dark){.rhero[data-e="teste"] .rbot{background:#3A2F17}}
+  .rbot .luz{fill:#8B95A0} .rbot .olho{fill:#5C6570}
+  .rhero[data-e="ok"] .rbot .luz{fill:#2ECC71} .rhero[data-e="ok"] .rbot .olho{fill:#7CFFB2}
+  .rhero[data-e="teste"] .rbot .luz{fill:#F2B33D} .rhero[data-e="teste"] .rbot .olho{fill:#FFE07A}
+  .rhero[data-e="semsinal"] .rbot .luz,.rhero[data-e="semaba"] .rbot .luz{fill:#C8102E}
+  .restado{font:700 34px/1 var(--display);margin:0}
+  .rhero[data-e="ok"] .restado{color:var(--good)}
+  .rhero[data-e="teste"] .restado{color:var(--gold-ink)}
+  .rhero[data-e="semsinal"] .restado,.rhero[data-e="semaba"] .restado{color:var(--red)}
+  .rhero[data-e="desligado"] .restado,.rhero[data-e="nunca"] .restado{color:var(--muted)}
+  .rdesc{margin:6px 0 0;color:var(--muted);font-size:15px;max-width:52ch}
+  .rcontrole{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+  .chave-lg{display:inline-flex;align-items:center;gap:12px;border:0;background:none;cursor:pointer;font:700 20px var(--display);color:var(--ink);padding:4px}
+  .chave-lg .trilho{width:76px;height:42px;border-radius:999px;background:var(--bar);position:relative;transition:background .2s;flex:none}
+  .chave-lg .trilho::after{content:"";position:absolute;top:4px;left:4px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
+  .chave-lg[aria-checked="true"] .trilho{background:var(--good)}
+  .chave-lg[aria-checked="true"] .trilho::after{transform:translateX(34px)}
+  .chave-lg:disabled{cursor:not-allowed;opacity:.6}
+  .rnota{font-size:13px;color:var(--muted);margin:0;text-align:right}
+  .rnums{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+  .rnums .panel p{margin:0;color:var(--muted);font-size:14px}
+  .rnums .panel strong{display:block;font:700 44px/1.05 var(--display);margin:4px 0 0}
+  .rnums .panel.erro strong{color:var(--red)}
+  .rlist{list-style:none;margin:0;padding:0}
+  .rlist li{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+  .rlist li:first-child{border-top:0}
+  .rlist time{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
+  .rlist small{display:block;color:var(--muted);font-size:13px}
+  .rtag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--neutral);color:var(--muted)}
+  .rtag.rota{background:var(--soft);color:var(--soft-ink)}
+  .rtag.avaliacao{background:var(--good-soft);color:var(--good)}
+  .rtag.falha{background:var(--red);color:#fff}
+  .rtag.teste{background:#FCF1D8;color:#9A6A10}
+  .rcon dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:15px}
+  .rcon dt{color:var(--muted)} .rcon dd{margin:0;font-weight:600}
+  .rcon code{font-size:13px;background:var(--neutral);padding:3px 6px;border-radius:6px;word-break:break-all}
+  @media (max-width:900px){
+    .rhero{grid-template-columns:auto 1fr}
+    .rcontrole{grid-column:1/-1;align-items:stretch}
+    .rcontrole .seg{align-self:flex-start}
+    .rnota{text-align:left}
+    .rnums{grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .rnums .panel{padding:14px}
+    .rnums .panel strong{font-size:34px}
+    .rnums .panel p{font-size:13px}
+    .rbot{width:72px;height:72px;border-radius:18px}
+    .rbot svg{width:54px;height:54px}
+    .restado{font-size:28px}
+  }
   @media (prefers-reduced-motion:no-preference){
     .fat{animation:sobe .5s ease-out both}
     @keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -382,7 +497,7 @@
     </svg>
     <div>
       <h1>Tudo da loja num lugar só.</h1>
-      <p>Vendas ao vivo, lista do mercado e etiquetas da unidade Alphaville. Cada pessoa vê só o que precisa.</p>
+      <p>Vendas ao vivo, robô do iFood, lista do mercado e etiquetas da unidade Alphaville. Cada pessoa vê só o que precisa.</p>
     </div>
   </section>
   <section class="login-form">
@@ -428,6 +543,176 @@
   <main class="wrap">
     <!-- ===== INÍCIO ===== -->
     <div id="tabInicio" class="hidden">
+      <div class="cena" id="cena" data-robo="nunca">
+        <svg class="cena-svg" viewBox="0 0 1000 640" role="img" aria-label="Escritório da loja com a sala do chefe, Sala iFood, Sala Etiqueta e Sala Mercado">
+          <defs>
+            <pattern id="pMadeira" width="60" height="18" patternUnits="userSpaceOnUse"><rect width="60" height="18" fill="#C99A66"/><path d="M0 17.5h60M30 0v18" stroke="#B5844F" stroke-width="1.2"/></pattern>
+            <pattern id="pPisoV" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#F7E6E2"/><path d="M0 27.5h28M27.5 0v28" stroke="#EBCFC9" stroke-width="1"/></pattern>
+            <pattern id="pPisoA" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#E9EEF4"/><path d="M0 27.5h28M27.5 0v28" stroke="#D6DEE8" stroke-width="1"/></pattern>
+            <pattern id="pPisoM" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#E5F1E4"/><path d="M0 27.5h28M27.5 0v28" stroke="#CFE3CD" stroke-width="1"/></pattern>
+            <pattern id="pPisoC" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#ECE8E3"/><path d="M0 21.5h22M21.5 0v22" stroke="#DED8D1" stroke-width="1"/></pattern>
+            <symbol id="planta" viewBox="0 0 40 56"><path d="M20 30C8 26 4 14 8 6c6 4 10 12 12 24zM20 30c12-4 16-16 12-24-6 4-10 12-12 24zM20 32C10 34 2 28 0 20c8 0 16 4 20 12zM20 32c10 2 18-4 20-12-8 0-16 4-20 12z" fill="#3E9A5B"/><path d="M20 30v8" stroke="#2C7444" stroke-width="2"/><path d="M10 38h20l-3 18H13z" fill="#C8102E"/><path d="M9 37h22v4H9z" fill="#9A0C23"/></symbol>
+            <symbol id="pessoa" viewBox="0 0 60 90"><path d="M8 90c0-22 9-36 22-36s22 14 22 36z" fill="currentColor"/><circle cx="30" cy="32" r="18" fill="#E8B48A"/><path d="M12 30c0-14 8-20 18-20s18 6 18 20c-4-6-10-9-18-9s-14 3-18 9z" fill="#2B211E"/><circle cx="23.5" cy="34" r="2.2" fill="#2B211E"/><circle cx="36.5" cy="34" r="2.2" fill="#2B211E"/><path d="M25 42q5 4 10 0" stroke="#2B211E" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+          </defs>
+
+          <!-- prédio -->
+          <rect x="18" y="18" width="964" height="604" rx="20" fill="#3A2E2B"/>
+          <!-- corredor com tapete -->
+          <rect x="34" y="304" width="932" height="46" fill="#D8D1C9"/>
+          <rect x="60" y="311" width="880" height="32" rx="4" fill="#C8102E"/>
+          <rect x="66" y="316" width="868" height="22" rx="2" fill="none" stroke="#F2B33D" stroke-width="2"/>
+
+          <!-- ===== SALA iFOOD ===== -->
+          <g class="sala-ifood">
+            <rect x="34" y="34" width="296" height="256" fill="url(#pPisoV)"/>
+            <rect x="34" y="34" width="296" height="52" fill="#F3C9C2"/><rect x="34" y="84" width="296" height="5" fill="#D9A79F"/>
+            <!-- relógio -->
+            <circle cx="72" cy="58" r="13" fill="#fff" stroke="#3A2E2B" stroke-width="3"/><path d="M72 58V50M72 58l6 3" stroke="#3A2E2B" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- placa -->
+            <rect x="104" y="44" width="110" height="28" rx="6" fill="#C8102E"/><text x="159" y="63" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="16" fill="#fff" letter-spacing="1">PEDIDOS</text>
+            <!-- luz de status -->
+            <rect x="272" y="42" width="40" height="34" rx="8" fill="#2B211E"/>
+            <circle class="robo-luz" cx="292" cy="59" r="10"/>
+            <!-- robô -->
+            <g class="robo">
+              <line x1="140" y1="106" x2="140" y2="120" stroke="#6E6866" stroke-width="3"/>
+              <circle class="robo-antena" cx="140" cy="103" r="6"/>
+              <rect x="112" y="120" width="56" height="44" rx="12" fill="#D9DEE3" stroke="#8B95A0" stroke-width="2.5"/>
+              <rect x="120" y="130" width="40" height="22" rx="7" fill="#2B2F36"/>
+              <circle class="robo-olho" cx="132" cy="141" r="4.5"/><circle class="robo-olho" cx="148" cy="141" r="4.5"/>
+              <rect x="118" y="164" width="44" height="30" rx="8" fill="#C8102E"/>
+              <rect x="133" y="172" width="14" height="8" rx="2" fill="#F2B33D"/>
+              <path d="M118 172l-14 18M162 172l18 16" stroke="#8B95A0" stroke-width="6" stroke-linecap="round"/>
+            </g>
+            <!-- mesa, monitor e teclado -->
+            <rect x="200" y="140" width="76" height="50" rx="6" fill="#2B2F36"/><rect x="206" y="146" width="64" height="38" rx="3" fill="#F7F7F7"/>
+            <rect class="tela-msg m1" x="211" y="151" width="38" height="8" rx="4" fill="#C8102E"/>
+            <rect class="tela-msg m2" x="227" y="163" width="38" height="8" rx="4" fill="#3E9A5B"/>
+            <rect class="tela-msg m3" x="211" y="175" width="30" height="6" rx="3" fill="#C8102E"/>
+            <rect x="232" y="190" width="12" height="10" fill="#2B2F36"/>
+            <rect x="86" y="198" width="210" height="12" rx="3" fill="#A97A4D"/><rect x="92" y="210" width="198" height="44" fill="#8E6440"/>
+            <rect x="150" y="192" width="60" height="7" rx="2" fill="#4A4F57"/>
+            <!-- balões de mensagem saindo -->
+            <g class="bolhas">
+              <g class="bolha b1"><rect x="230" y="104" width="46" height="24" rx="10" fill="#fff" stroke="#C8102E" stroke-width="2"/><path d="M240 126l-4 8 10-6" fill="#fff" stroke="#C8102E" stroke-width="2" stroke-linejoin="round"/><text x="253" y="121" text-anchor="middle" font-size="13">🛵</text></g>
+              <g class="bolha b2"><rect x="258" y="96" width="46" height="24" rx="10" fill="#fff" stroke="#3E9A5B" stroke-width="2"/><text x="281" y="113" text-anchor="middle" font-size="13">⭐</text></g>
+            </g>
+            <!-- zzz e alerta -->
+            <text class="zzz" x="176" y="112" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="22" fill="#6E6866">z<tspan dy="-8" font-size="17">z</tspan><tspan dy="-8" font-size="13">z</tspan></text>
+            <g class="alerta"><circle cx="176" cy="104" r="13" fill="#C8102E"/><text x="176" y="110" text-anchor="middle" font-weight="700" font-size="17" fill="#fff">!</text></g>
+            <!-- bag de entrega -->
+            <rect x="44" y="222" width="40" height="36" rx="5" fill="#C8102E"/><rect x="44" y="222" width="40" height="9" fill="#9A0C23"/><path d="M54 222c0-9 20-9 20 0" fill="none" stroke="#3A2E2B" stroke-width="3"/>
+            <use href="#planta" x="292" y="230" width="32" height="46"/>
+          </g>
+          <rect x="150" y="290" width="62" height="14" fill="#D9B98A"/>
+
+          <!-- ===== SALA ETIQUETA ===== -->
+          <g>
+            <rect x="344" y="34" width="306" height="256" fill="url(#pPisoA)"/>
+            <rect x="344" y="34" width="306" height="52" fill="#CFDCEB"/><rect x="344" y="84" width="306" height="5" fill="#A9BCD2"/>
+            <!-- prateleira com potes -->
+            <rect x="364" y="66" width="130" height="5" fill="#8E6440"/>
+            <rect x="370" y="46" width="20" height="20" rx="3" fill="#F2B33D"/><rect x="372" y="53" width="16" height="6" fill="#fff"/>
+            <rect x="396" y="42" width="22" height="24" rx="3" fill="#3E9A5B"/><rect x="398" y="51" width="18" height="6" fill="#fff"/>
+            <rect x="424" y="48" width="20" height="18" rx="3" fill="#C8102E"/><rect x="426" y="54" width="16" height="6" fill="#fff"/>
+            <rect x="450" y="44" width="22" height="22" rx="3" fill="#8B95A0"/><rect x="452" y="52" width="18" height="6" fill="#fff"/>
+            <!-- cartaz validade -->
+            <rect x="540" y="42" width="92" height="34" rx="5" fill="#fff" stroke="#A9BCD2" stroke-width="2"/><text x="586" y="56" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="11" fill="#231F20">VALIDADE</text><path d="M552 64h68M552 70h48" stroke="#C8D3E0" stroke-width="3"/>
+            <!-- funcionário -->
+            <use href="#pessoa" x="540" y="118" width="58" height="86" style="color:#3B6FB6"/>
+            <!-- balcão e impressora -->
+            <rect x="370" y="198" width="260" height="12" rx="3" fill="#B9C3CF"/><rect x="376" y="210" width="248" height="44" fill="#97A3B1"/>
+            <rect x="400" y="160" width="80" height="38" rx="7" fill="#4A4F57"/><rect x="408" y="168" width="64" height="7" rx="2" fill="#2B2F36"/><circle cx="466" cy="187" r="4" fill="#3E9A5B"/>
+            <g class="etq-sai"><rect x="420" y="146" width="40" height="24" rx="2" fill="#fff" stroke="#D6DEE8"/><path d="M426 154h28M426 161h18" stroke="#231F20" stroke-width="2.2"/></g>
+            <!-- potes etiquetados no balcão -->
+            <rect x="500" y="172" width="26" height="26" rx="4" fill="#F7F7F7" stroke="#C8D3E0" stroke-width="2"/><rect x="503" y="181" width="20" height="8" fill="#F2B33D"/>
+            <rect x="490" y="150" width="0" height="0"/>
+            <use href="#planta" x="606" y="230" width="32" height="46"/>
+          </g>
+          <rect x="468" y="290" width="62" height="14" fill="#D9B98A"/>
+
+          <!-- ===== SALA MERCADO ===== -->
+          <g>
+            <rect x="664" y="34" width="302" height="256" fill="url(#pPisoM)"/>
+            <rect x="664" y="34" width="302" height="52" fill="#CFE5CC"/><rect x="664" y="84" width="302" height="5" fill="#A6CBA1"/>
+            <!-- quadro da lista -->
+            <rect x="682" y="40" width="70" height="40" rx="4" fill="#fff" stroke="#8E6440" stroke-width="3"/>
+            <path d="M690 52h40M690 61h48M690 70h32" stroke="#C8102E" stroke-width="3" stroke-linecap="round"/>
+            <!-- prateleiras -->
+            <g>
+              <rect x="690" y="100" width="110" height="150" rx="4" fill="#8E6440"/>
+              <rect x="696" y="106" width="98" height="40" fill="#F6EDE2"/><rect x="696" y="150" width="98" height="40" fill="#F6EDE2"/><rect x="696" y="194" width="98" height="40" fill="#F6EDE2"/>
+              <rect x="700" y="118" width="18" height="28" fill="#C8102E"/><rect x="720" y="122" width="18" height="24" fill="#F2B33D"/><rect x="740" y="114" width="20" height="32" fill="#3E9A5B"/><rect x="762" y="120" width="26" height="26" fill="#8B95A0"/>
+              <rect x="700" y="166" width="28" height="24" fill="#F2B33D"/><rect x="730" y="160" width="16" height="30" fill="#C8102E"/><rect x="748" y="168" width="40" height="22" fill="#E8B48A"/>
+              <rect x="700" y="210" width="20" height="24" fill="#3E9A5B"/><rect x="722" y="206" width="22" height="28" fill="#fff" stroke="#ccc"/><rect x="746" y="212" width="42" height="22" fill="#C8102E"/>
+            </g>
+            <g>
+              <rect x="816" y="100" width="94" height="150" rx="4" fill="#8E6440"/>
+              <rect x="822" y="106" width="82" height="40" fill="#F6EDE2"/><rect x="822" y="150" width="82" height="40" fill="#F6EDE2"/><rect x="822" y="194" width="82" height="40" fill="#F6EDE2"/>
+              <rect x="826" y="120" width="24" height="26" fill="#E8B48A"/><rect x="852" y="114" width="16" height="32" fill="#3E9A5B"/><rect x="870" y="122" width="30" height="24" fill="#C8102E"/>
+              <rect x="826" y="164" width="36" height="26" fill="#fff" stroke="#ccc"/><rect x="864" y="160" width="36" height="30" fill="#F2B33D"/>
+              <rect x="826" y="208" width="22" height="26" fill="#C8102E"/><rect x="850" y="212" width="50" height="22" fill="#8B95A0"/>
+            </g>
+            <!-- carrinho -->
+            <g transform="translate(900 214)">
+              <path d="M0 6h8l8 30h30l6-22H12" fill="none" stroke="#4A4F57" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+              <rect x="14" y="2" width="12" height="14" fill="#F2B33D"/><rect x="28" y="0" width="12" height="16" fill="#3E9A5B"/>
+              <circle cx="20" cy="44" r="5" fill="#2B211E"/><circle cx="42" cy="44" r="5" fill="#2B211E"/>
+            </g>
+          </g>
+          <rect x="786" y="290" width="62" height="14" fill="#D9B98A"/>
+
+          <!-- ===== SALA DO CHEFE ===== -->
+          <g>
+            <rect x="34" y="364" width="526" height="242" fill="url(#pMadeira)"/>
+            <rect x="34" y="364" width="526" height="58" fill="#EADCC6"/><rect x="34" y="420" width="526" height="5" fill="#CDB896"/>
+            <!-- estante -->
+            <rect x="52" y="378" width="76" height="110" rx="3" fill="#7A5232"/>
+            <rect x="58" y="384" width="64" height="30" fill="#5E3E24"/><rect x="58" y="418" width="64" height="30" fill="#5E3E24"/><rect x="58" y="452" width="64" height="30" fill="#5E3E24"/>
+            <rect x="62" y="390" width="8" height="24" fill="#C8102E"/><rect x="72" y="388" width="8" height="26" fill="#F2B33D"/><rect x="82" y="392" width="8" height="22" fill="#3E9A5B"/><rect x="100" y="396" width="16" height="18" rx="2" fill="#F2B33D"/>
+            <rect x="62" y="426" width="22" height="22" rx="2" fill="#E9EEF4"/><rect x="90" y="424" width="8" height="24" fill="#3B6FB6"/><rect x="100" y="422" width="8" height="26" fill="#C8102E"/>
+            <rect x="64" y="460" width="50" height="22" fill="#B5844F"/>
+            <!-- TV do faturamento -->
+            <rect x="168" y="372" width="230" height="46" rx="6" fill="#231F20"/><rect x="174" y="378" width="218" height="34" rx="3" fill="#C8102E"/>
+            <!-- janela -->
+            <rect x="430" y="374" width="104" height="40" rx="4" fill="#BFE3F5" stroke="#fff" stroke-width="4"/><path d="M482 374v40" stroke="#fff" stroke-width="4"/><circle cx="508" cy="390" r="7" fill="#FFE07A"/>
+            <!-- tapete -->
+            <rect x="150" y="468" width="290" height="124" rx="16" fill="#9A0C23"/><rect x="160" y="478" width="270" height="104" rx="12" fill="none" stroke="#F2B33D" stroke-width="3"/>
+            <!-- cadeira e chefe -->
+            <rect x="256" y="436" width="76" height="80" rx="16" fill="#231F20"/>
+            <use href="#pessoa" x="258" y="432" width="72" height="104" style="color:#231F20"/>
+            <path d="M291 488l3 6-3 18-3-18z" fill="#C8102E"/><path d="M286 482h10l-5 7z" fill="#fff"/>
+            <path d="M282 440l3-10 6 6 6-6 3 10z" fill="#F2B33D"/>
+            <!-- mesa -->
+            <rect x="186" y="520" width="216" height="14" rx="4" fill="#5E3E24"/><rect x="194" y="534" width="200" height="48" fill="#7A5232"/><rect x="270" y="546" width="48" height="16" rx="3" fill="#F2B33D"/><text x="294" y="558" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="10" fill="#231F20">CHEFE</text>
+            <rect x="210" y="504" width="44" height="16" rx="2" fill="#8B95A0"/><rect x="214" y="498" width="36" height="8" rx="1" fill="#4A4F57"/>
+            <rect x="350" y="508" width="20" height="12" rx="2" fill="#fff"/><path d="M370 512h5v5h-5" fill="none" stroke="#fff" stroke-width="2"/>
+            <!-- sofá -->
+            <rect x="456" y="520" width="92" height="56" rx="12" fill="#3B6FB6"/><rect x="462" y="540" width="80" height="30" rx="8" fill="#5A8BD0"/>
+            <use href="#planta" x="46" y="540" width="40" height="56"/>
+          </g>
+          <rect x="268" y="350" width="62" height="14" fill="#D9B98A"/>
+
+          <!-- ===== SALAS FUTURAS ===== -->
+          <g class="futura">
+            <rect x="574" y="364" width="192" height="242" fill="url(#pPisoC)"/>
+            <rect x="590" y="384" width="160" height="206" rx="12" fill="none" stroke="#B9B1A9" stroke-width="3" stroke-dasharray="10 8"/>
+            <circle cx="670" cy="470" r="22" fill="#fff" stroke="#B9B1A9" stroke-width="3"/><path d="M670 459v22M659 470h22" stroke="#9C938B" stroke-width="4" stroke-linecap="round"/>
+            <text x="670" y="516" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="15" fill="#8A817A">Em breve</text>
+          </g>
+          <rect x="640" y="350" width="62" height="14" fill="#D9B98A"/>
+          <g class="futura">
+            <rect x="780" y="364" width="186" height="242" fill="url(#pPisoC)"/>
+            <rect x="796" y="384" width="154" height="206" rx="12" fill="none" stroke="#B9B1A9" stroke-width="3" stroke-dasharray="10 8"/>
+            <circle cx="873" cy="470" r="22" fill="#fff" stroke="#B9B1A9" stroke-width="3"/><path d="M873 459v22M862 470h22" stroke="#9C938B" stroke-width="4" stroke-linecap="round"/>
+            <text x="873" y="516" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="15" fill="#8A817A">Em breve</text>
+          </g>
+          <rect x="842" y="350" width="62" height="14" fill="#D9B98A"/>
+          <use href="#planta" x="36" y="300" width="26" height="40"/><use href="#planta" x="938" y="300" width="26" height="40"/>
+        </svg>
+        <!-- áreas clicáveis, nomes e números (preenchidos pelo script) -->
+        <div class="cena-camada" id="cenaCamada"></div>
+      </div>
       <div class="cards" id="inicioCards"></div>
     </div>
 
@@ -497,6 +782,43 @@
         </div>
         <input class="prod-busca" id="prodBusca" type="search" placeholder="Buscar produto (ex.: bowl)" aria-label="Buscar produto">
         <div id="prodLista"></div>
+      </section>
+    </div>
+
+    <!-- ===== SALA iFOOD (robô de mensagens) ===== -->
+    <div id="tabIfood" class="hidden">
+      <section class="panel rhero" id="rHero" data-e="nunca">
+        <div class="rbot" aria-hidden="true"><svg viewBox="0 0 70 70"><line x1="35" y1="6" x2="35" y2="16" stroke="#6E6866" stroke-width="3"/><circle class="luz" cx="35" cy="6" r="5"/><rect x="12" y="16" width="46" height="36" rx="10" fill="#D9DEE3" stroke="#8B95A0" stroke-width="2.5"/><rect x="18" y="24" width="34" height="18" rx="6" fill="#2B2F36"/><circle class="olho" cx="28" cy="33" r="4"/><circle class="olho" cx="42" cy="33" r="4"/><rect x="20" y="52" width="30" height="16" rx="5" fill="#C8102E"/></svg></div>
+        <div>
+          <p class="restado" id="rEstado">Carregando…</p>
+          <p class="rdesc" id="rDesc"></p>
+        </div>
+        <div class="rcontrole">
+          <button class="chave-lg" id="rChave" type="button" role="switch" aria-checked="false" aria-label="Robô ligado"><span class="trilho"></span><span id="rChaveTxt">Desligado</span></button>
+          <div class="seg" role="group" aria-label="Modo do robô">
+            <button type="button" aria-pressed="true" data-modo="teste">Modo teste</button>
+            <button type="button" aria-pressed="false" data-modo="real">Envio de verdade</button>
+          </div>
+          <p class="rnota" id="rNota"></p>
+        </div>
+      </section>
+
+      <div class="rnums">
+        <div class="panel"><p>Saiu para entrega</p><strong class="num" id="rRota">—</strong></div>
+        <div class="panel"><p>Pedido de avaliação</p><strong class="num" id="rAval">—</strong></div>
+        <div class="panel" id="rErrosBox"><p>Erros</p><strong class="num" id="rErros">—</strong></div>
+      </div>
+
+      <section class="panel" style="margin-top:16px">
+        <h2>Mensagens de hoje</h2>
+        <p class="sub">As mais recentes primeiro. Atualiza sozinho.</p>
+        <ul class="rlist" id="rLista"><li><span></span><span class="empty">Carregando…</span><span></span></li></ul>
+      </section>
+
+      <section class="panel rcon hidden" style="margin-top:16px" id="rCon">
+        <h2>Ligação com o PC da loja</h2>
+        <p class="sub">Informações para conferir se o robô está conversando com o Painel.</p>
+        <dl id="rConDl"></dl>
       </section>
     </div>
 
@@ -839,22 +1161,24 @@ const GUIAS = [
   { id: 'vendas', nome: 'Vendas' },
   { id: 'mercado', nome: 'Mercado' },
   { id: 'etiquetas', nome: 'Etiqueta Fácil' },
+  { id: 'ifood', nome: 'Sala iFood' },
 ];
-const NOMES = { inicio: 'Início', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
-const CURTOS = { inicio: 'Início', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
+const NOMES = { inicio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
+const CURTOS = { inicio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {
-  inicio: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+  inicio: svg('<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-5h4v5"/><path d="M9 10h.01M15 10h.01M9 13h.01M15 13h.01"/>'),
+  ifood: svg('<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3.5" r=".8"/><path d="M9 13.5h.01M15 13.5h.01"/><path d="M9.5 17h5"/>'),
   vendas: svg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),
   mercado: svg('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="17" cy="20.5" r="1.2"/>'),
   etiquetas: svg('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
   usuarios: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
 };
-const ABAS = ['inicio', 'vendas', 'mercado', 'etiquetas', 'usuarios'];
+const ABAS = ['inicio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'usuarios'];
 const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
 const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a));
-const pode = (a) => a === 'inicio' ? ['vendas', 'mercado', 'etiquetas'].filter(podeGuia).length >= 2 : podeGuia(a);
+const pode = (a) => a === 'inicio' ? ['vendas', 'ifood', 'mercado', 'etiquetas'].filter(podeGuia).length >= 2 : podeGuia(a);
 const noMenu = (a) => a !== 'usuarios'; // Configurações fica separado, perto do nome
 const abasPermitidas = () => ABAS.filter(pode);
 const appAberto = () => !$('app').classList.contains('hidden');
@@ -914,10 +1238,11 @@ function irAba() {
   $('btnAtualizar').classList.toggle('hidden', a !== 'vendas' || !eu.admin || DEMO);
   document.querySelectorAll('#tabs a, #bottomNav a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
   $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
-  $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : dataHoje();
-  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.' }[a] || '';
+  $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · seu escritório' : dataHoje();
+  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Toque numa sala para entrar. Atualiza sozinho.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.' }[a] || '';
   document.title = a && a !== 'inicio' ? NOMES[a] + ' · Painel Alphaville' : 'Painel Alphaville';
   if (a !== 'mercado') merc.parar();
+  if (a !== 'ifood' && a !== 'inicio') robo.parar();
   window.scrollTo(0, 0);
   atualizarAba();
 }
@@ -926,6 +1251,7 @@ function atualizarAba() {
   if (abaAtual === 'vendas') carregar().catch((e) => { setStatus('bad', 'Não foi possível carregar os dados'); console.error(e); });
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.carregar();
+  else if (abaAtual === 'ifood') robo.carregar().catch(console.error);
   else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
   else if (abaAtual === 'usuarios') usu.carregar();
 }
@@ -977,24 +1303,73 @@ const atual = {
 };
 $('btnAtualizar').addEventListener('click', () => atual.pedir());
 
-// ================= INÍCIO (resumo) =================
+// ================= ESCRITÓRIO (Início) =================
+// Cada sala da cena leva para uma guia. Salas sem permissão ficam trancadas.
+const SALAS = [
+  { id: 'ifood', nome: 'SALA iFOOD', cor: '#C8102E', x: 34, y: 34, w: 296, h: 256 },
+  { id: 'etiquetas', nome: 'SALA ETIQUETA', cor: '#3B6FB6', x: 344, y: 34, w: 306, h: 256 },
+  { id: 'mercado', nome: 'SALA MERCADO', cor: '#2E8B57', x: 664, y: 34, w: 302, h: 256 },
+  { id: 'vendas', nome: 'SALA DO CHEFE', cor: '#231F20', x: 34, y: 364, w: 526, h: 242 },
+];
+const FUTURAS = [{ x: 574, y: 364, w: 192, h: 242 }, { x: 780, y: 364, w: 186, h: 242 }];
+const posPct = (s) => `left:${s.x / 10}%;top:${s.y / 6.4}%;width:${s.w / 10}%;height:${s.h / 6.4}%`;
+const meiaNoiteISO = () => new Date(isoSP(new Date()) + 'T00:00:00-03:00').toISOString();
+const idadeTxt = (ts) => {
+  const min = Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 60e3));
+  if (min < 1) return 'agora há pouco';
+  if (min < 60) return `há ${min} min`;
+  if (min < 24 * 60) return `há ${Math.floor(min / 60)} h${min % 60 ? ' ' + (min % 60) + ' min' : ''}`;
+  return 'desde ' + new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+};
+
+// ----- Situação do robô do iFood -----
+function roboEstado(e) {
+  if (!e || !e.visto_em) return 'nunca';
+  if (Date.now() - new Date(e.visto_em).getTime() > 3 * 60e3) return 'semsinal';
+  if (!e.ligado) return 'desligado';
+  if (e.info && e.info.gestor === false) return 'semaba';
+  return e.modo === 'real' ? 'ok' : 'teste';
+}
+const ROBO_CURTO = {
+  ok: ['ok', 'Funcionando'], teste: ['warn', 'Ligado em modo teste'], desligado: ['', 'Desligado'],
+  semaba: ['bad', 'Sem a tela do iFood'], nunca: ['', 'Aguardando conexão'],
+};
+function roboCurto(e, msgsHoje) {
+  const s = roboEstado(e);
+  if (s === 'semsinal') return ['bad', 'Parado ' + idadeTxt(e.visto_em)];
+  const [c, t] = ROBO_CURTO[s];
+  return [c, s === 'ok' ? `${t} · ${int(msgsHoje)} hoje` : t];
+}
+
 const inicio = {
+  dados: {},
   async carregar() {
-    const agora = new Date(), hoje = isoSP(agora);
-    const meiaNoite = new Date(hoje + 'T00:00:00-03:00').toISOString();
-    const [v, m, e] = await Promise.all([
+    const agora = new Date(), hoje = isoSP(agora), meia = meiaNoiteISO();
+    const [v, m, e, r] = await Promise.all([
       pode('vendas') ? (DEMO ? Promise.resolve({ data: dadosDemo(agora).ult }) : sb.from('vendas_snapshot').select('coletado_em,dia,dados').order('coletado_em', { ascending: false }).limit(1).maybeSingle()) : null,
       pode('mercado') ? sb.from('mercado_itens').select('texto,qtd').is('pego_em', null).order('pedido_em') : null,
-      pode('etiquetas') ? sb.from('etq_impressoes').select('qtd').gte('impresso_em', meiaNoite).limit(5000) : null,
+      pode('etiquetas') ? sb.from('etq_impressoes').select('qtd').gte('impresso_em', meia).limit(5000) : null,
+      pode('ifood') ? robo.buscar() : null,
     ]);
+    this.dados = { v, m, e, r, hoje };
+    if (r) Object.assign(robo, r);
+    this.render();
+    if (pode('ifood')) robo.ouvir();
+  },
+  render() {
+    const { v, m, e, r, hoje } = this.dados;
+    const info = {};
     const cards = [];
+    let fatHoje = null;
     if (v) {
       const s = v.data, isHoje = s && s.dia === hoje, c = s?.dados?.comparativo || [], d = isHoje ? c[0] || {} : {};
       const meta = METAS_POR_MES[hoje.slice(0, 7)] || META_MENSAL, mes = Number(c[4]?.vl_fat || 0), pm = meta ? mes / meta * 100 : 0;
+      fatHoje = isHoje ? d.vl_fat : 0;
+      info.vendas = ['ok', `Meta do mês: ${pm.toFixed(0)}%`];
       cards.push(`<a class="card-link card-feat" href="#vendas">
         <div class="card-top"><span class="card-ico">${ICO.vendas}</span><span class="card-go">${s ? 'Atualizado às ' + hhmm(s.coletado_em) : 'Aguardando o robô'} →</span></div>
         <h3>Faturamento de hoje</h3>
-        <div class="card-big num">${brl(isHoje ? d.vl_fat : 0)}</div>
+        <div class="card-big num">${brl(fatHoje)}</div>
         <div class="feat-row">
           <div><p>Pedidos</p><strong class="num">${isHoje ? int(d.tc) : '0'}</strong></div>
           <div><p>Ticket médio</p><strong class="num">${isHoje ? brl(d.tm) : '—'}</strong></div>
@@ -1003,8 +1378,20 @@ const inicio = {
         <div class="mini-meta" aria-hidden="true"><div style="width:${Math.min(100, pm)}%"></div></div>
       </a>`);
     }
+    if (r) {
+      const msgs = (r.msgs || []).filter((x) => x.ok), [cls, txt] = roboCurto(r.est, msgs.length);
+      info.ifood = [cls, txt];
+      const st = roboEstado(r.est);
+      cards.push(`<a class="card-link" href="#ifood">
+        <div class="card-top"><span class="card-ico">${ICO.ifood}</span><span class="card-go">Abrir sala →</span></div>
+        <h3>Robô de mensagens do iFood</h3>
+        <div class="card-big num">${int(msgs.length)}<small>${msgs.length === 1 ? 'mensagem hoje' : 'mensagens hoje'}</small></div>
+        <p class="card-txt"><b style="color:${cls === 'ok' ? 'var(--good)' : cls === 'bad' ? 'var(--red)' : cls === 'warn' ? 'var(--gold-ink)' : 'var(--muted)'}">${esc(txt)}</b>${st === 'nunca' ? '' : ' · último sinal ' + esc(idadeTxt(r.est.visto_em))}</p>
+      </a>`);
+    }
     if (m) {
       const itens = m.data || [];
+      info.mercado = [itens.length ? 'warn' : 'ok', itens.length ? `${itens.length} ${itens.length === 1 ? 'item' : 'itens'} para comprar` : 'Nada faltando'];
       cards.push(`<a class="card-link" href="#mercado">
         <div class="card-top"><span class="card-ico">${ICO.mercado}</span><span class="card-go">Abrir lista →</span></div>
         <h3>Lista do mercado</h3>
@@ -1014,7 +1401,8 @@ const inicio = {
       </a>`);
     }
     if (e) {
-      const tot = (e.data || []).reduce((t, r) => t + Number(r.qtd || 0), 0);
+      const tot = (e.data || []).reduce((t, x) => t + Number(x.qtd || 0), 0);
+      info.etiquetas = ['', `${int(tot)} ${tot === 1 ? 'etiqueta' : 'etiquetas'} hoje`];
       cards.push(`<a class="card-link" href="#etiquetas">
         <div class="card-top"><span class="card-ico">${ICO.etiquetas}</span><span class="card-go">Imprimir →</span></div>
         <h3>Etiquetas</h3>
@@ -1023,11 +1411,144 @@ const inicio = {
       </a>`);
     }
     $('inicioCards').innerHTML = cards.join('');
+    this.cena(info, fatHoje);
+  },
+  cena(info, fatHoje) {
+    $('cena').dataset.robo = pode('ifood') ? roboEstado(robo.est) : 'nunca';
+    const salas = SALAS.map((s) => {
+      const ok = pode(s.id), [cls, txt] = info[s.id] || ['', ''];
+      const conteudo = `<span class="sala-nome" style="--cor:${s.cor}">${s.nome}</span>`
+        + (ok ? (txt ? `<span class="sala-info ${cls}"><i></i>${esc(txt)}</span>` : '') : '<span class="sala-cad" aria-hidden="true">🔒</span>');
+      return ok
+        ? `<a class="sala-hit" href="#${s.id}" style="${posPct(s)}" aria-label="${esc(s.nome)}${txt ? ': ' + esc(txt) : ''}">${conteudo}</a>`
+        : `<span class="sala-hit trancada" style="${posPct(s)}" title="Sem acesso a esta sala">${conteudo}</span>`;
+    });
+    const futuras = FUTURAS.map((s) => `<span class="sala-hit" style="${posPct(s)};cursor:default" title="Sala nova chegando: é só pedir"></span>`);
+    const tv = pode('vendas') && fatHoje != null
+      ? `<span class="tv" style="left:17.4%;top:59.06%;width:21.8%;height:5.31%"><small>Faturamento hoje</small><b class="num">${brl0(fatHoje)}</b></span>` : '';
+    $('cenaCamada').innerHTML = salas.join('') + futuras.join('') + tv;
   },
 };
 
+// ================= SALA iFOOD (robô de mensagens) =================
+const ROBO_TXT = {
+  ok: ['Funcionando', 'O robô está mandando as mensagens de verdade para os clientes.'],
+  teste: ['Ligado em modo teste', 'O robô acompanha os pedidos, mas ainda não manda nada para os clientes. Quando quiser, troque para "Envio de verdade".'],
+  desligado: ['Desligado', 'O robô está parado porque foi desligado aqui no Painel. O PC da loja está conectado: é só ligar de novo.'],
+  semsinal: ['Parado: sem sinal', 'O PC da loja parou de dar notícia. Confira se o computador está ligado, com internet e com o Chrome aberto.'],
+  semaba: ['Ligado, mas sem a tela do iFood', 'O Chrome do PC da loja está aberto, mas a página do Gestor de Pedidos não. Abra o Gestor de Pedidos no Chrome.'],
+  nunca: ['Ainda não conectado', 'O robô do PC da loja ainda não deu sinal para o Painel. Assim que ele for atualizado, a situação aparece aqui.'],
+};
+function demoRobo() {
+  const agora = Date.now(), msgs = [];
+  const lojas = ['China in Box - Alphaville'];
+  for (let i = 0; i < 26; i++) {
+    const t = agora - i * 23 * 60e3 - 4 * 60e3;
+    msgs.push({ id: i, enviado_em: new Date(t).toISOString(), pedido: String(8000 - i * 7), loja: lojas[0], tipo: i % 2 ? 'avaliacao' : 'rota', modo: 'real', ok: i !== 5, erro: i === 5 ? 'Não achei o campo do chat' : null });
+  }
+  return { est: robo.est || { ligado: true, modo: 'real', visto_em: new Date(agora - 40e3).toISOString(), alterado_em: new Date(agora - 3 * 3600e3).toISOString(), alterado_por: 'Demonstração', info: { gestor: true, versao: '1.0' } }, msgs };
+}
+const robo = {
+  est: null, msgs: [], chave: null, canal: null, ocupado: false,
+  async buscar() {
+    if (DEMO) return demoRobo();
+    const [e, m] = await Promise.all([
+      sb.from('robo_ifood_estado').select('ligado,modo,alterado_em,alterado_por,visto_em,info').eq('id', 1).maybeSingle(),
+      sb.from('robo_ifood_msgs').select('id,enviado_em,pedido,loja,tipo,modo,ok,erro').gte('enviado_em', meiaNoiteISO()).order('enviado_em', { ascending: false }).limit(500),
+    ]);
+    if (e.error) console.error(e.error);
+    return { est: e.error ? null : e.data, msgs: m.error ? [] : (m.data || []) };
+  },
+  async carregar() {
+    Object.assign(this, await this.buscar());
+    this.render(); this.ouvir();
+    if (eu.admin && !DEMO && !this.chave) {
+      const r = await sb.from('robo_ifood_chave').select('chave').eq('id', 1).maybeSingle();
+      this.chave = r.data?.chave || null; this.render();
+    }
+  },
+  ouvir() {
+    if (this.canal || DEMO) return;
+    const mudou = () => { clearTimeout(this._t); this._t = setTimeout(() => this.recarregar(), 400); };
+    this.canal = sb.channel('robo-ifood')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'robo_ifood_estado' }, mudou)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'robo_ifood_msgs' }, mudou)
+      .subscribe();
+  },
+  parar() { if (this.canal) { sb.removeChannel(this.canal); this.canal = null; } },
+  async recarregar() {
+    Object.assign(this, await this.buscar());
+    if (abaAtual === 'ifood') this.render();
+    else if (abaAtual === 'inicio') { inicio.dados.r = { est: this.est, msgs: this.msgs }; inicio.render(); }
+  },
+  render() {
+    const e = this.est, s = roboEstado(e), [tit, desc] = ROBO_TXT[s];
+    $('rHero').dataset.e = s;
+    $('rEstado').textContent = tit;
+    let extra = '';
+    if (e?.visto_em) extra = ` Último sinal do PC da loja: ${idadeTxt(e.visto_em)} (${quando(e.visto_em)}).`;
+    $('rDesc').textContent = desc + extra;
+    const ligado = !!e?.ligado, podeMexer = (eu.admin || DEMO) && !!e && !this.ocupado;
+    $('rChave').setAttribute('aria-checked', String(ligado));
+    $('rChaveTxt').textContent = ligado ? 'Ligado' : 'Desligado';
+    $('rChave').disabled = !podeMexer;
+    document.querySelectorAll('#rHero [data-modo]').forEach((b) => { b.setAttribute('aria-pressed', String((e?.modo || 'teste') === b.dataset.modo)); b.disabled = !podeMexer; });
+    $('rNota').textContent = !e ? 'Falta preparar o banco de dados (passo do administrador).'
+      : !(eu.admin || DEMO) ? 'Só o administrador liga e desliga o robô.'
+      : e.alterado_em ? `Última mudança: ${e.alterado_por || 'alguém'}, ${quando(e.alterado_em)}.` : '';
+    const ok = this.msgs.filter((x) => x.ok);
+    $('rRota').textContent = int(ok.filter((x) => x.tipo === 'rota').length);
+    $('rAval').textContent = int(ok.filter((x) => x.tipo === 'avaliacao').length);
+    const erros = this.msgs.filter((x) => !x.ok).length;
+    $('rErros').textContent = int(erros);
+    $('rErrosBox').classList.toggle('erro', erros > 0);
+    $('rLista').innerHTML = this.msgs.length ? this.msgs.slice(0, 60).map((x) => {
+      const tipo = x.tipo === 'rota' ? 'Saiu para entrega' : 'Pedido de avaliação';
+      const tag = !x.ok ? '<span class="rtag falha">Erro</span>' : x.modo === 'teste' ? '<span class="rtag teste">Teste</span>' : `<span class="rtag ${x.tipo}">Enviada</span>`;
+      const det = [x.pedido ? 'Pedido #' + x.pedido : '', x.loja || '', !x.ok && x.erro ? x.erro : ''].filter(Boolean).join(' · ');
+      return `<li><time>${hhmm(x.enviado_em)}</time><div>${tipo}${det ? `<small>${esc(det)}</small>` : ''}</div>${tag}</li>`;
+    }).join('') : '<li><span></span><span class="empty">Nenhuma mensagem hoje ainda.</span><span></span></li>';
+    $('rCon').classList.toggle('hidden', !eu.admin || DEMO);
+    if (eu.admin && !DEMO) {
+      const i = e?.info || {};
+      $('rConDl').innerHTML = `
+        <dt>Último sinal</dt><dd>${e?.visto_em ? esc(quando(e.visto_em)) + ' (' + esc(idadeTxt(e.visto_em)) + ')' : 'nunca'}</dd>
+        <dt>Gestor de Pedidos aberto</dt><dd>${i.gestor === true ? 'Sim' : i.gestor === false ? 'Não' : '—'}</dd>
+        <dt>Versão do robô</dt><dd>${esc(i.versao || '—')}</dd>
+        <dt>Chave do robô</dt><dd>${this.chave ? `<code>${esc(this.chave)}</code>` : '—'}</dd>`;
+    }
+  },
+  async definir(ligado, modo) {
+    if (this.ocupado || !this.est) return;
+    const antes = { ...this.est };
+    this.est = { ...this.est, ligado, modo, alterado_em: new Date().toISOString(), alterado_por: eu.nome };
+    if (DEMO) { this.render(); aviso(ligado ? 'Robô ligado (demonstração)' : 'Robô desligado (demonstração)'); return; }
+    this.ocupado = true; this.render();
+    const { error } = await sb.rpc('robo_ifood_definir', { p_ligado: ligado, p_modo: modo });
+    this.ocupado = false;
+    if (error) { this.est = antes; aviso('Não consegui mudar: ' + error.message); console.error(error); }
+    else aviso(!ligado ? 'Robô desligado. Ele para em até 1 minuto.' : modo === 'real' ? 'Robô ligado, mandando de verdade. Começa em até 1 minuto.' : 'Robô ligado em modo teste. Começa em até 1 minuto.');
+    this.render();
+  },
+};
+$('rChave').addEventListener('click', () => {
+  const e = robo.est; if (!e) return;
+  robo.definir(!e.ligado, e.modo || 'teste');
+});
+document.querySelectorAll('#rHero [data-modo]').forEach((b) => b.addEventListener('click', () => {
+  const e = robo.est; if (!e || e.modo === b.dataset.modo) return;
+  if (b.dataset.modo === 'real' && !confirm('Os clientes vão começar a receber as mensagens de verdade. Confirmar?')) return;
+  robo.definir(e.ligado, b.dataset.modo);
+}));
+// A situação "há X min" muda com o tempo: redesenha a cada 30 segundos (sem buscar de novo)
+setInterval(() => {
+  if (!appAberto() || document.hidden) return;
+  if (abaAtual === 'ifood') robo.render();
+  else if (abaAtual === 'inicio' && inicio.dados.hoje) inicio.render();
+}, 30000);
+
 function mostrarLogin() {
-  merc.parar(); $('etqFrame').removeAttribute('src');
+  merc.parar(); robo.parar(); robo.chave = null; $('etqFrame').removeAttribute('src');
   $('app').classList.add('hidden'); $('login').classList.remove('hidden');
 }
 function mostrarApp() {
@@ -1036,7 +1557,7 @@ function mostrarApp() {
 }
 
 async function iniciar() {
-  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas'] }); return mostrarApp(); }
+  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas'] }); return mostrarApp(); }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return mostrarLogin();
   await carregarPerfil(session);
@@ -1216,12 +1737,14 @@ setInterval(() => {
   if (abaAtual === 'vendas') carregar().catch(console.error);
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
+  else if (abaAtual === 'ifood') robo.recarregar().catch(console.error);
 }, 120000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !appAberto()) return;
   if (abaAtual === 'vendas') carregar().catch(console.error);
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
+  else if (abaAtual === 'ifood') robo.recarregar().catch(console.error);
 });
 // ---------- Aplicativo instalável ----------
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

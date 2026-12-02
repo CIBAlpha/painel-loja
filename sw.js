@@ -1,6 +1,6 @@
 // Faz o painel funcionar como aplicativo instalável.
 // Guarda só a "casca" do app; os números sempre vêm da internet.
-const CACHE = 'painel-v2';
+const CACHE = 'painel-v3';
 const CASCA = ['./', './index.html', './manifest.webmanifest', './icones/icone-192.png', './icones/icone-512.png', './icones/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

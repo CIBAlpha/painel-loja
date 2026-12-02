@@ -4,7 +4,7 @@
 --
 -- Como funciona:
 --   * cada login tem uma linha em "usuarios" com as guias que pode abrir
---     (vendas, mercado, etiquetas) e se é administrador;
+--     (vendas, mercado, etiquetas, ifood) e se é administrador;
 --   * o administrador vê tudo e é o único que muda acessos (guia "Usuários" do Painel);
 --   * as regras ficam aqui no banco: quem não tem a guia não lê os dados,
 --     mesmo que tente fora do Painel.
@@ -77,7 +77,7 @@ begin
   end if;
   select coalesce(array_agg(distinct x), '{}') into g
   from unnest(coalesce(p_guias, '{}')) as x
-  where x in ('vendas','mercado','etiquetas');
+  where x in ('vendas','mercado','etiquetas','ifood');
 
   update public.usuarios
      set nome = coalesce(nullif(trim(p_nome), ''), nome), admin = p_admin, guias = g
@@ -155,3 +155,102 @@ drop policy if exists "admin pede" on public.robo_pedidos;
 create policy "admin pede" on public.robo_pedidos for insert to authenticated with check (public.sou_admin());
 drop policy if exists "admin ve" on public.robo_pedidos;
 create policy "admin ve" on public.robo_pedidos for select to authenticated using (public.sou_admin());
+
+-- 9) Sala iFood: robô de mensagens do iFood (extensão do Chrome no PC da loja)
+--    * o Painel liga/desliga o robô e escolhe "teste" ou "envio de verdade" (só admin);
+--    * a extensão dá "sinal de vida" a cada minuto e registra cada mensagem;
+--    * a extensão entra com uma chave própria (fica na tabela robo_ifood_chave,
+--      que só o admin enxerga). Ela não consegue ler mais nada do banco.
+create table if not exists public.robo_ifood_estado (
+  id           int primary key default 1 check (id = 1),
+  ligado       boolean not null default false,
+  modo         text    not null default 'teste' check (modo in ('teste','real')),
+  alterado_em  timestamptz,
+  alterado_por text,
+  visto_em     timestamptz,
+  info         jsonb
+);
+insert into public.robo_ifood_estado (id) values (1) on conflict (id) do nothing;
+
+create table if not exists public.robo_ifood_chave (
+  id    int primary key default 1 check (id = 1),
+  chave uuid not null default gen_random_uuid()
+);
+insert into public.robo_ifood_chave (id) values (1) on conflict (id) do nothing;
+
+create table if not exists public.robo_ifood_msgs (
+  id         bigserial primary key,
+  enviado_em timestamptz not null default now(),
+  pedido     text,
+  loja       text,
+  tipo       text not null check (tipo in ('rota','avaliacao')),
+  modo       text,
+  ok         boolean not null default true,
+  erro       text
+);
+create index if not exists robo_ifood_msgs_quando_idx on public.robo_ifood_msgs (enviado_em desc);
+
+alter table public.robo_ifood_estado enable row level security;
+alter table public.robo_ifood_chave  enable row level security;
+alter table public.robo_ifood_msgs   enable row level security;
+drop policy if exists "guia ifood" on public.robo_ifood_estado;
+create policy "guia ifood" on public.robo_ifood_estado for select to authenticated using (public.tenho_guia('ifood'));
+drop policy if exists "guia ifood" on public.robo_ifood_msgs;
+create policy "guia ifood" on public.robo_ifood_msgs for select to authenticated using (public.tenho_guia('ifood'));
+drop policy if exists "so admin" on public.robo_ifood_chave;
+create policy "so admin" on public.robo_ifood_chave for select to authenticated using (public.sou_admin());
+
+-- Botão ligar/desligar e modo (só admin)
+create or replace function public.robo_ifood_definir(p_ligado boolean, p_modo text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.sou_admin() then raise exception 'Só o administrador pode ligar ou desligar o robô'; end if;
+  if p_modo not in ('teste','real') then raise exception 'Modo inválido'; end if;
+  update public.robo_ifood_estado
+     set ligado = p_ligado, modo = p_modo, alterado_em = now(),
+         alterado_por = (select coalesce(nome, email) from public.usuarios where user_id = auth.uid())
+   where id = 1;
+end $$;
+revoke all on function public.robo_ifood_definir(boolean, text) from public, anon;
+grant execute on function public.robo_ifood_definir(boolean, text) to authenticated;
+
+-- Sinal de vida da extensão: responde se deve trabalhar e em qual modo
+create or replace function public.robo_ifood_ping(p_chave uuid, p_info jsonb default null)
+returns json language plpgsql security definer set search_path = public as $$
+declare e public.robo_ifood_estado;
+begin
+  if not exists (select 1 from public.robo_ifood_chave where id = 1 and chave = p_chave) then
+    raise exception 'Chave do robô inválida';
+  end if;
+  update public.robo_ifood_estado set visto_em = now(), info = p_info where id = 1 returning * into e;
+  delete from public.robo_ifood_msgs where enviado_em < now() - interval '60 days';
+  return json_build_object('ligado', e.ligado, 'modo', e.modo);
+end $$;
+revoke all on function public.robo_ifood_ping(uuid, jsonb) from public;
+grant execute on function public.robo_ifood_ping(uuid, jsonb) to anon, authenticated;
+
+-- Cada mensagem enviada (ou que deu erro) fica registrada
+create or replace function public.robo_ifood_registrar(p_chave uuid, p_pedido text, p_loja text, p_tipo text,
+  p_modo text default null, p_ok boolean default true, p_erro text default null)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.robo_ifood_chave where id = 1 and chave = p_chave) then
+    raise exception 'Chave do robô inválida';
+  end if;
+  insert into public.robo_ifood_msgs (pedido, loja, tipo, modo, ok, erro)
+  values (left(p_pedido, 40), left(p_loja, 80), p_tipo, left(p_modo, 10), coalesce(p_ok, true), left(p_erro, 300));
+end $$;
+revoke all on function public.robo_ifood_registrar(uuid, text, text, text, text, boolean, text) from public;
+grant execute on function public.robo_ifood_registrar(uuid, text, text, text, text, boolean, text) to anon, authenticated;
+
+-- A Sala iFood atualiza sozinha na tela
+do $$
+begin
+  alter publication supabase_realtime add table public.robo_ifood_estado;
+exception when duplicate_object then null; when undefined_object then null;
+end $$;
+do $$
+begin
+  alter publication supabase_realtime add table public.robo_ifood_msgs;
+exception when duplicate_object then null; when undefined_object then null;
+end $$;
