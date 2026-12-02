@@ -15,7 +15,7 @@
 <title>Painel Alphaville</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
   const SUPABASE_URL = 'https://vncwdtbpiwfnzdjpjnjb.supabase.co';
@@ -366,94 +366,33 @@
     .card-link{min-height:0}
   }
 
-  /* ---------- Escritório (cena) ---------- */
-  .cena{position:relative;width:100%;aspect-ratio:1000/640;container-type:inline-size;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:#3A2E2B;margin-bottom:18px}
-  .cena-svg{display:block;width:100%;height:100%}
-  .cena-camada{position:absolute;inset:0}
-  .sala-hit{position:absolute;display:block;text-decoration:none;color:inherit;border-radius:4px;outline-offset:-4px;transition:background .15s}
-  .sala-hit:hover{background:rgba(255,255,255,.12)}
-  .sala-hit.trancada{cursor:not-allowed;background:rgba(35,31,32,.45)}
-  .sala-hit.trancada:hover{background:rgba(35,31,32,.5)}
-  .sala-nome{position:absolute;left:3%;top:-1.2cqw;transform:translateY(0);display:inline-flex;align-items:center;gap:.5cqw;
-    background:var(--cor,#231F20);color:#fff;font:700 clamp(10px,1.6cqw,15px)/1 var(--display);letter-spacing:.04em;padding:.55cqw 1.1cqw;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-  .sala-info{position:absolute;right:3%;bottom:4%;display:inline-flex;align-items:center;gap:.6cqw;background:rgba(255,255,255,.94);color:#231F20;
-    font:600 clamp(10px,1.35cqw,14px)/1.1 var(--body);padding:.6cqw 1cqw;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
-  .sala-info.topo{top:2.6cqw;bottom:auto;left:3%;right:auto}
-  .sala-info i{flex:none;width:.95cqw;height:.95cqw;min-width:8px;min-height:8px;border-radius:50%;background:var(--bar2)}
-  .sala-info.ok i{background:#1E8A4F;box-shadow:0 0 0 3px rgba(30,138,79,.25)}
-  .sala-info.warn i{background:#E2A21F}
-  .sala-info.bad i{background:#C8102E;animation:pisca 1s steps(2) infinite}
-  .sala-cad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(16px,3cqw,30px)}
-  .tv{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;pointer-events:none;line-height:1}
-  .tv small{font:600 clamp(7px,1cqw,11px) var(--body);opacity:.85}
-  .tv b{font:700 clamp(11px,2cqw,22px) var(--display);letter-spacing:.01em}
-  @media (prefers-color-scheme:dark){.cena{background:#0C0A0A}}
-  @container (max-width:560px){.tv small{display:none}.sala-info{font-size:9px;padding:3px 6px}.sala-nome{font-size:9px;padding:3px 7px}}
-
-  /* robô: estados */
-  .robo-luz{fill:#6E6866}
-  .robo-antena{fill:#8B95A0}
-  .robo-olho{fill:#5C6570}
-  .bolhas,.zzz,.alerta{opacity:0}
-  .tela-msg{opacity:.25}
-  .cena[data-robo="ok"] .robo-luz,.cena[data-robo="ok"] .robo-antena{fill:#2ECC71}
-  .cena[data-robo="ok"] .robo-olho{fill:#7CFFB2}
-  .cena[data-robo="ok"] .bolhas{opacity:1}
-  .cena[data-robo="ok"] .tela-msg{opacity:1}
-  .cena[data-robo="teste"] .robo-luz,.cena[data-robo="teste"] .robo-antena{fill:#F2B33D}
-  .cena[data-robo="teste"] .robo-olho{fill:#FFE07A}
-  .cena[data-robo="teste"] .tela-msg{opacity:.6}
-  .cena[data-robo="desligado"] .zzz{opacity:1}
-  .cena[data-robo="semsinal"] .robo-luz,.cena[data-robo="semsinal"] .robo-antena,.cena[data-robo="semaba"] .robo-luz,.cena[data-robo="semaba"] .robo-antena{fill:#C8102E}
-  .cena[data-robo="semsinal"] .alerta,.cena[data-robo="semaba"] .alerta{opacity:1}
-  .cena[data-robo="semsinal"] .robo-olho,.cena[data-robo="semaba"] .robo-olho{fill:#FF8A8A}
-  @keyframes pisca{50%{opacity:.25}}
-  @keyframes sobeBolha{0%{transform:translateY(10px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(-18px);opacity:0}}
-  @keyframes respira{50%{opacity:.55}}
-  @keyframes zz{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-  @keyframes sai{0%,30%{transform:translateY(16px)}60%,100%{transform:translateY(0)}}
-  @keyframes digita{0%,100%{opacity:1}50%{opacity:.4}}
-  @media (prefers-reduced-motion:no-preference){
-    .cena[data-robo="ok"] .bolha{animation:sobeBolha 3.2s ease-in-out infinite}
-    .cena[data-robo="ok"] .bolha.b2{animation-delay:1.6s}
-    .cena[data-robo="ok"] .robo-luz{animation:respira 2s ease-in-out infinite}
-    .cena[data-robo="ok"] .m2{animation:digita 1.6s ease-in-out infinite}
-    .cena[data-robo="semsinal"] .alerta,.cena[data-robo="semsinal"] .robo-luz,.cena[data-robo="semaba"] .alerta,.cena[data-robo="semaba"] .robo-luz{animation:pisca 1s steps(2) infinite}
-    .cena[data-robo="desligado"] .zzz{animation:zz 2.4s ease-in-out infinite}
-    .etq-sai{animation:sai 4s ease-in-out infinite}
-    .bolha{transform-box:fill-box}
+  /* ---------- Escritório (pixel art) ---------- */
+  .px-area{position:relative;max-width:1024px;margin:0 auto}
+  .px-wrap{position:relative;width:100%;aspect-ratio:512/320;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:#1E1918;container-type:inline-size}
+  .px-canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+  .px-camada{position:absolute;inset:0;pointer-events:none}
+  .px-sala{position:absolute;pointer-events:auto;display:inline-flex;align-items:center;gap:.8cqw;border:0;cursor:pointer;background:var(--cor);color:#fff;
+    font:400 clamp(7px,1.2cqw,12px)/1 'Silkscreen',monospace;padding:.55cqw .8cqw;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap}
+  .px-st{display:inline-flex;align-items:center;gap:.5cqw;background:rgba(0,0,0,.3);padding:.3cqw .6cqw;border-radius:2px;font:600 clamp(7px,1.15cqw,12px)/1 var(--body)}
+  .px-st i{width:.65cqw;height:.65cqw;min-width:5px;min-height:5px;border-radius:1px;background:#bbb}
+  .px-st.ok i{background:#2ECC71}.px-st.warn i{background:#F2B33D}.px-st.bad i{background:#FF4D5E;animation:pxPisca 1s steps(2) infinite}
+  @keyframes pxPisca{50%{opacity:.2}}
+  .px-nome{position:absolute;transform:translate(-50%,-100%);background:rgba(20,16,15,.8);color:#fff;font:400 clamp(6px,.95cqw,10px)/1 'Silkscreen',monospace;padding:.3cqw .6cqw;border-radius:2px;white-space:nowrap}
+  .px-tv{position:absolute;display:grid;place-items:center;color:#fff;font:400 clamp(6px,1.1cqw,11px)/1 'Silkscreen',monospace}
+  .px-dialogo{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);width:min(92%,520px);background:#1E2433;color:#E9ECF2;border:3px solid #6B7FA8;
+    box-shadow:0 0 0 3px #1E2433,0 8px 24px rgba(0,0,0,.4);border-radius:4px;padding:12px 14px;font:15px/1.45 var(--body);z-index:2}
+  .px-dtop{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px dashed #4A587A;padding-bottom:6px;margin-bottom:8px}
+  .px-dtop b{font:400 14px 'Silkscreen',monospace;color:#9FD6F5}
+  .px-x{border:0;background:none;color:#E9ECF2;font-size:24px;cursor:pointer;line-height:1;padding:0 4px;min-width:32px;min-height:32px}
+  .px-dialogo p{margin:0 0 10px}
+  .px-entrar{border:0;background:#C8102E;color:#fff;font:400 13px 'Silkscreen',monospace;padding:9px 14px;border-radius:3px;cursor:pointer;box-shadow:0 3px 0 #9A0C23;min-height:40px}
+  .px-entrar:hover{background:#9A0C23}
+  .px-dica{color:var(--muted);font-size:13px;text-align:center;margin:12px 0 0}
+  @media (max-width:640px){
+    .px-canvas{image-rendering:auto}
+    .px-st,.px-nome{display:none}
+    .px-dialogo{position:static;transform:none;width:100%;margin-top:12px;font-size:14px}
   }
-  .etq-sai{transform-box:fill-box}
-
-
-  /* bonecos que andam: vão ao bebedouro quando a sala está parada */
-  .robo-anda,.func-anda,.passo,.gole,.braco,.olhos,.respira,.fumaca{transform-box:fill-box}
-  .gole{opacity:0}
-  .olhos{transform-origin:center}
-  .braco.be{transform-origin:100% 0}.braco.bd{transform-origin:0 0}
-  @keyframes rAnda{0%,8%{transform:translate(0,0)}14%{transform:translate(-70px,0)}24%{transform:translate(-70px,138px)}34%,62%{transform:translate(150px,138px)}72%{transform:translate(-70px,138px)}82%{transform:translate(-70px,0)}88%,100%{transform:translate(0,0)}}
-  @keyframes fAnda{0%,8%{transform:translate(0,0)}14%{transform:translate(51px,0)}24%{transform:translate(51px,140px)}34%,62%{transform:translate(-185px,140px)}72%{transform:translate(51px,140px)}82%{transform:translate(51px,0)}88%,100%{transform:translate(0,0)}}
-  @keyframes gole{0%,35%{opacity:0}38%,59%{opacity:1}62%,100%{opacity:0}}
-  @keyframes passo{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-  @keyframes digitaE{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
-  @keyframes digitaD{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
-  @keyframes piscaOlho{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-  @keyframes respiraK{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}
-  @keyframes fumacaK{0%{transform:translateY(4px);opacity:0}40%{opacity:.8}100%{transform:translateY(-8px);opacity:0}}
-  @media (prefers-reduced-motion:no-preference){
-    .olhos{animation:piscaOlho 4.5s infinite}
-    .respira{animation:respiraK 3.5s ease-in-out infinite}
-    .fumaca{animation:fumacaK 2.6s ease-out infinite}.fumaca.f2{animation-delay:1.3s}
-    .cena[data-robo="ok"]:not(.robo-ocioso) .braco.be{animation:digitaE .45s ease-in-out infinite}
-    .cena[data-robo="ok"]:not(.robo-ocioso) .braco.bd{animation:digitaD .45s ease-in-out infinite .2s}
-    .cena.robo-ocioso .robo-anda{animation:rAnda 24s linear infinite}
-    .cena.robo-ocioso .gole.gr,.cena.func-ocioso .gole.gf{animation:gole 24s linear infinite}
-    .cena.robo-ocioso .robo-anda .passo{animation:passo .5s ease-in-out infinite}
-    .cena.func-ocioso .func-anda{animation:fAnda 24s linear infinite}
-    .cena.func-ocioso .func-anda .passo{animation:passo .5s ease-in-out infinite}
-    .cena.func-ocioso .etq-sai{animation:none}
-  }
-  .cena.robo-ocioso .bolhas{opacity:0}.cena.robo-ocioso .tela-msg{opacity:.25}
 
   /* ---------- Sala iFood ---------- */
   .rhero{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
@@ -574,186 +513,6 @@
   <main class="wrap">
     <!-- ===== INÍCIO ===== -->
     <div id="tabInicio" class="hidden">
-      <div class="cena" id="cena" data-robo="nunca">
-        <svg class="cena-svg" viewBox="0 0 1000 640" role="img" aria-label="Escritório da loja com a sala do chefe, Sala iFood, Sala Etiqueta e Sala Mercado">
-          <defs>
-            <pattern id="pMadeira" width="60" height="18" patternUnits="userSpaceOnUse"><rect width="60" height="18" fill="#C99A66"/><path d="M0 17.5h60M30 0v18" stroke="#B5844F" stroke-width="1.2"/></pattern>
-            <pattern id="pPisoV" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#F7E6E2"/><path d="M0 27.5h28M27.5 0v28" stroke="#EBCFC9" stroke-width="1"/></pattern>
-            <pattern id="pPisoA" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#E9EEF4"/><path d="M0 27.5h28M27.5 0v28" stroke="#D6DEE8" stroke-width="1"/></pattern>
-            <pattern id="pPisoM" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#E5F1E4"/><path d="M0 27.5h28M27.5 0v28" stroke="#CFE3CD" stroke-width="1"/></pattern>
-            <pattern id="pPisoC" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#ECE8E3"/><path d="M0 21.5h22M21.5 0v22" stroke="#DED8D1" stroke-width="1"/></pattern>
-            <symbol id="planta" viewBox="0 0 40 56"><path d="M20 30C8 26 4 14 8 6c6 4 10 12 12 24zM20 30c12-4 16-16 12-24-6 4-10 12-12 24zM20 32C10 34 2 28 0 20c8 0 16 4 20 12zM20 32c10 2 18-4 20-12-8 0-16 4-20 12z" fill="#3E9A5B"/><path d="M20 30v8" stroke="#2C7444" stroke-width="2"/><path d="M10 38h20l-3 18H13z" fill="#C8102E"/><path d="M9 37h22v4H9z" fill="#9A0C23"/></symbol>
-            <symbol id="pessoa" viewBox="0 0 60 90"><path d="M8 90c0-22 9-36 22-36s22 14 22 36z" fill="currentColor"/><circle cx="30" cy="32" r="18" fill="#E8B48A"/><path d="M12 30c0-14 8-20 18-20s18 6 18 20c-4-6-10-9-18-9s-14 3-18 9z" fill="#2B211E"/><g class="olhos"><circle cx="23.5" cy="34" r="2.2" fill="#2B211E"/><circle cx="36.5" cy="34" r="2.2" fill="#2B211E"/></g><path d="M25 42q5 4 10 0" stroke="#2B211E" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
-          </defs>
-
-          <!-- prédio -->
-          <rect x="18" y="18" width="964" height="604" rx="20" fill="#3A2E2B"/>
-          <!-- corredor com tapete -->
-          <rect x="34" y="304" width="932" height="46" fill="#D8D1C9"/>
-          <rect x="60" y="311" width="880" height="32" rx="4" fill="#C8102E"/>
-          <rect x="66" y="316" width="868" height="22" rx="2" fill="none" stroke="#F2B33D" stroke-width="2"/>
-          <rect x="40" y="290" width="62" height="14" fill="#D9B98A"/><rect x="588" y="290" width="60" height="14" fill="#D9B98A"/>
-
-          <!-- ===== SALA iFOOD ===== -->
-          <g class="sala-ifood">
-            <rect x="34" y="34" width="296" height="256" fill="url(#pPisoV)"/>
-            <rect x="34" y="34" width="296" height="52" fill="#F3C9C2"/><rect x="34" y="84" width="296" height="5" fill="#D9A79F"/>
-            <!-- relógio -->
-            <circle cx="72" cy="58" r="13" fill="#fff" stroke="#3A2E2B" stroke-width="3"/><path d="M72 58V50M72 58l6 3" stroke="#3A2E2B" stroke-width="2.4" stroke-linecap="round"/>
-            <!-- placa -->
-            <rect x="104" y="44" width="110" height="28" rx="6" fill="#C8102E"/><text x="159" y="63" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="16" fill="#fff" letter-spacing="1">PEDIDOS</text>
-            <!-- luz de status -->
-            <rect x="272" y="42" width="40" height="34" rx="8" fill="#2B211E"/>
-            <circle class="robo-luz" cx="292" cy="59" r="10"/>
-            <!-- robô -->
-            <use href="#planta" x="292" y="230" width="32" height="46"/>
-            <g class="robo-anda"><g class="passo">
-            <g class="robo">
-              <circle cx="127" cy="199" r="7" fill="#4A4F57"/><circle cx="153" cy="199" r="7" fill="#4A4F57"/>
-              <line x1="140" y1="106" x2="140" y2="120" stroke="#6E6866" stroke-width="3"/>
-              <circle class="robo-antena" cx="140" cy="103" r="6"/>
-              <rect x="112" y="120" width="56" height="44" rx="12" fill="#D9DEE3" stroke="#8B95A0" stroke-width="2.5"/>
-              <rect x="120" y="130" width="40" height="22" rx="7" fill="#2B2F36"/>
-              <g class="olhos"><circle class="robo-olho" cx="132" cy="141" r="4.5"/><circle class="robo-olho" cx="148" cy="141" r="4.5"/></g>
-              <rect x="118" y="164" width="44" height="30" rx="8" fill="#C8102E"/>
-              <rect x="133" y="172" width="14" height="8" rx="2" fill="#F2B33D"/>
-              <path class="braco be" d="M118 172l-14 18" stroke="#8B95A0" stroke-width="6" stroke-linecap="round"/><path class="braco bd" d="M162 172l18 16" stroke="#8B95A0" stroke-width="6" stroke-linecap="round"/>
-            </g>
-            </g>
-            </g>
-            <!-- mesa, monitor e teclado -->
-            <rect x="200" y="140" width="76" height="50" rx="6" fill="#2B2F36"/><rect x="206" y="146" width="64" height="38" rx="3" fill="#F7F7F7"/>
-            <rect class="tela-msg m1" x="211" y="151" width="38" height="8" rx="4" fill="#C8102E"/>
-            <rect class="tela-msg m2" x="227" y="163" width="38" height="8" rx="4" fill="#3E9A5B"/>
-            <rect class="tela-msg m3" x="211" y="175" width="30" height="6" rx="3" fill="#C8102E"/>
-            <rect x="232" y="190" width="12" height="10" fill="#2B2F36"/>
-            <rect x="112" y="198" width="190" height="12" rx="3" fill="#A97A4D"/><rect x="118" y="210" width="178" height="44" fill="#8E6440"/>
-            <rect x="150" y="192" width="60" height="7" rx="2" fill="#4A4F57"/>
-            <!-- balões de mensagem saindo -->
-            <g class="bolhas">
-              <g class="bolha b1"><rect x="230" y="104" width="46" height="24" rx="10" fill="#fff" stroke="#C8102E" stroke-width="2"/><path d="M240 126l-4 8 10-6" fill="#fff" stroke="#C8102E" stroke-width="2" stroke-linejoin="round"/><text x="253" y="121" text-anchor="middle" font-size="13">🛵</text></g>
-              <g class="bolha b2"><rect x="258" y="96" width="46" height="24" rx="10" fill="#fff" stroke="#3E9A5B" stroke-width="2"/><text x="281" y="113" text-anchor="middle" font-size="13">⭐</text></g>
-            </g>
-            <!-- zzz e alerta -->
-            <text class="zzz" x="176" y="112" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="22" fill="#6E6866">z<tspan dy="-8" font-size="17">z</tspan><tspan dy="-8" font-size="13">z</tspan></text>
-            <g class="alerta"><circle cx="176" cy="104" r="13" fill="#C8102E"/><text x="176" y="110" text-anchor="middle" font-weight="700" font-size="17" fill="#fff">!</text></g>
-          </g>
-          
-          <!-- ===== SALA ETIQUETA ===== -->
-          <g>
-            <rect x="344" y="34" width="306" height="256" fill="url(#pPisoA)"/>
-            <rect x="344" y="34" width="306" height="52" fill="#CFDCEB"/><rect x="344" y="84" width="306" height="5" fill="#A9BCD2"/>
-            <!-- prateleira com potes -->
-            <rect x="364" y="66" width="130" height="5" fill="#8E6440"/>
-            <rect x="370" y="46" width="20" height="20" rx="3" fill="#F2B33D"/><rect x="372" y="53" width="16" height="6" fill="#fff"/>
-            <rect x="396" y="42" width="22" height="24" rx="3" fill="#3E9A5B"/><rect x="398" y="51" width="18" height="6" fill="#fff"/>
-            <rect x="424" y="48" width="20" height="18" rx="3" fill="#C8102E"/><rect x="426" y="54" width="16" height="6" fill="#fff"/>
-            <rect x="450" y="44" width="22" height="22" rx="3" fill="#8B95A0"/><rect x="452" y="52" width="18" height="6" fill="#fff"/>
-            <!-- cartaz validade -->
-            <rect x="540" y="42" width="92" height="34" rx="5" fill="#fff" stroke="#A9BCD2" stroke-width="2"/><text x="586" y="56" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="11" fill="#231F20">VALIDADE</text><path d="M552 64h68M552 70h48" stroke="#C8D3E0" stroke-width="3"/>
-            <!-- funcionário -->
-            <use href="#planta" x="350" y="232" width="32" height="46"/>
-            <g class="func-anda"><g class="passo"><use href="#pessoa" x="540" y="118" width="58" height="86" style="color:#3B6FB6"/></g></g>
-            <!-- balcão e impressora -->
-            <rect x="366" y="198" width="220" height="12" rx="3" fill="#B9C3CF"/><rect x="372" y="210" width="208" height="44" fill="#97A3B1"/>
-            <rect x="400" y="160" width="80" height="38" rx="7" fill="#4A4F57"/><rect x="408" y="168" width="64" height="7" rx="2" fill="#2B2F36"/><circle cx="466" cy="187" r="4" fill="#3E9A5B"/>
-            <g class="etq-sai"><rect x="420" y="146" width="40" height="24" rx="2" fill="#fff" stroke="#D6DEE8"/><path d="M426 154h28M426 161h18" stroke="#231F20" stroke-width="2.2"/></g>
-            <!-- potes etiquetados no balcão -->
-            <rect x="500" y="172" width="26" height="26" rx="4" fill="#F7F7F7" stroke="#C8D3E0" stroke-width="2"/><rect x="503" y="181" width="20" height="8" fill="#F2B33D"/>
-            <rect x="490" y="150" width="0" height="0"/>
-          </g>
-          
-          <!-- ===== SALA MERCADO ===== -->
-          <g>
-            <rect x="664" y="34" width="302" height="256" fill="url(#pPisoM)"/>
-            <rect x="664" y="34" width="302" height="52" fill="#CFE5CC"/><rect x="664" y="84" width="302" height="5" fill="#A6CBA1"/>
-            <!-- quadro da lista -->
-            <rect x="682" y="40" width="70" height="40" rx="4" fill="#fff" stroke="#8E6440" stroke-width="3"/>
-            <path d="M690 52h40M690 61h48M690 70h32" stroke="#C8102E" stroke-width="3" stroke-linecap="round"/>
-            <!-- prateleiras -->
-            <g>
-              <rect x="690" y="100" width="110" height="150" rx="4" fill="#8E6440"/>
-              <rect x="696" y="106" width="98" height="40" fill="#F6EDE2"/><rect x="696" y="150" width="98" height="40" fill="#F6EDE2"/><rect x="696" y="194" width="98" height="40" fill="#F6EDE2"/>
-              <rect x="700" y="118" width="18" height="28" fill="#C8102E"/><rect x="720" y="122" width="18" height="24" fill="#F2B33D"/><rect x="740" y="114" width="20" height="32" fill="#3E9A5B"/><rect x="762" y="120" width="26" height="26" fill="#8B95A0"/>
-              <rect x="700" y="166" width="28" height="24" fill="#F2B33D"/><rect x="730" y="160" width="16" height="30" fill="#C8102E"/><rect x="748" y="168" width="40" height="22" fill="#E8B48A"/>
-              <rect x="700" y="210" width="20" height="24" fill="#3E9A5B"/><rect x="722" y="206" width="22" height="28" fill="#fff" stroke="#ccc"/><rect x="746" y="212" width="42" height="22" fill="#C8102E"/>
-            </g>
-            <g>
-              <rect x="816" y="100" width="94" height="150" rx="4" fill="#8E6440"/>
-              <rect x="822" y="106" width="82" height="40" fill="#F6EDE2"/><rect x="822" y="150" width="82" height="40" fill="#F6EDE2"/><rect x="822" y="194" width="82" height="40" fill="#F6EDE2"/>
-              <rect x="826" y="120" width="24" height="26" fill="#E8B48A"/><rect x="852" y="114" width="16" height="32" fill="#3E9A5B"/><rect x="870" y="122" width="30" height="24" fill="#C8102E"/>
-              <rect x="826" y="164" width="36" height="26" fill="#fff" stroke="#ccc"/><rect x="864" y="160" width="36" height="30" fill="#F2B33D"/>
-              <rect x="826" y="208" width="22" height="26" fill="#C8102E"/><rect x="850" y="212" width="50" height="22" fill="#8B95A0"/>
-            </g>
-            <!-- carrinho -->
-            <g transform="translate(900 214)">
-              <path d="M0 6h8l8 30h30l6-22H12" fill="none" stroke="#4A4F57" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-              <rect x="14" y="2" width="12" height="14" fill="#F2B33D"/><rect x="28" y="0" width="12" height="16" fill="#3E9A5B"/>
-              <circle cx="20" cy="44" r="5" fill="#2B211E"/><circle cx="42" cy="44" r="5" fill="#2B211E"/>
-            </g>
-          </g>
-          <rect x="786" y="290" width="62" height="14" fill="#D9B98A"/>
-
-          <!-- ===== SALA DO CHEFE ===== -->
-          <g>
-            <rect x="34" y="364" width="526" height="242" fill="url(#pMadeira)"/>
-            <rect x="34" y="364" width="526" height="58" fill="#EADCC6"/><rect x="34" y="420" width="526" height="5" fill="#CDB896"/>
-            <!-- estante -->
-            <rect x="52" y="378" width="76" height="110" rx="3" fill="#7A5232"/>
-            <rect x="58" y="384" width="64" height="30" fill="#5E3E24"/><rect x="58" y="418" width="64" height="30" fill="#5E3E24"/><rect x="58" y="452" width="64" height="30" fill="#5E3E24"/>
-            <rect x="62" y="390" width="8" height="24" fill="#C8102E"/><rect x="72" y="388" width="8" height="26" fill="#F2B33D"/><rect x="82" y="392" width="8" height="22" fill="#3E9A5B"/><rect x="100" y="396" width="16" height="18" rx="2" fill="#F2B33D"/>
-            <rect x="62" y="426" width="22" height="22" rx="2" fill="#E9EEF4"/><rect x="90" y="424" width="8" height="24" fill="#3B6FB6"/><rect x="100" y="422" width="8" height="26" fill="#C8102E"/>
-            <rect x="64" y="460" width="50" height="22" fill="#B5844F"/>
-            <!-- TV do faturamento -->
-            <rect x="168" y="372" width="230" height="46" rx="6" fill="#231F20"/><rect x="174" y="378" width="218" height="34" rx="3" fill="#C8102E"/>
-            <!-- janela -->
-            <rect x="430" y="374" width="104" height="40" rx="4" fill="#BFE3F5" stroke="#fff" stroke-width="4"/><path d="M482 374v40" stroke="#fff" stroke-width="4"/><circle cx="508" cy="390" r="7" fill="#FFE07A"/>
-            <!-- tapete -->
-            <rect x="150" y="468" width="290" height="124" rx="16" fill="#9A0C23"/><rect x="160" y="478" width="270" height="104" rx="12" fill="none" stroke="#F2B33D" stroke-width="3"/>
-            <!-- cadeira e chefe -->
-            <rect x="256" y="436" width="76" height="80" rx="16" fill="#231F20"/>
-            <g class="respira"><use href="#pessoa" x="258" y="432" width="72" height="104" style="color:#231F20"/>
-            <path d="M291 488l3 6-3 18-3-18z" fill="#C8102E"/><path d="M286 482h10l-5 7z" fill="#fff"/>
-            <path d="M282 440l3-10 6 6 6-6 3 10z" fill="#F2B33D"/></g>
-            <!-- mesa -->
-            <rect x="186" y="520" width="216" height="14" rx="4" fill="#5E3E24"/><rect x="194" y="534" width="200" height="48" fill="#7A5232"/><rect x="270" y="546" width="48" height="16" rx="3" fill="#F2B33D"/><text x="294" y="558" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="10" fill="#231F20">CHEFE</text>
-            <rect x="210" y="504" width="44" height="16" rx="2" fill="#8B95A0"/><rect x="214" y="498" width="36" height="8" rx="1" fill="#4A4F57"/>
-            <rect x="350" y="508" width="20" height="12" rx="2" fill="#fff"/><path d="M370 512h5v5h-5" fill="none" stroke="#fff" stroke-width="2"/><path class="fumaca f1" d="M355 502c-4-5 4-8 0-13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/><path class="fumaca f2" d="M364 502c-4-5 4-8 0-13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>
-            <!-- sofá -->
-            <rect x="456" y="520" width="92" height="56" rx="12" fill="#3B6FB6"/><rect x="462" y="540" width="80" height="30" rx="8" fill="#5A8BD0"/>
-            <use href="#planta" x="46" y="540" width="40" height="56"/>
-          </g>
-          <rect x="268" y="350" width="62" height="14" fill="#D9B98A"/>
-
-          <!-- ===== SALAS FUTURAS ===== -->
-          <g class="futura">
-            <rect x="574" y="364" width="192" height="242" fill="url(#pPisoC)"/>
-            <rect x="590" y="384" width="160" height="206" rx="12" fill="none" stroke="#B9B1A9" stroke-width="3" stroke-dasharray="10 8"/>
-            <circle cx="670" cy="470" r="22" fill="#fff" stroke="#B9B1A9" stroke-width="3"/><path d="M670 459v22M659 470h22" stroke="#9C938B" stroke-width="4" stroke-linecap="round"/>
-            <text x="670" y="516" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="15" fill="#8A817A">Em breve</text>
-          </g>
-          <rect x="640" y="350" width="62" height="14" fill="#D9B98A"/>
-          <g class="futura">
-            <rect x="780" y="364" width="186" height="242" fill="url(#pPisoC)"/>
-            <rect x="796" y="384" width="154" height="206" rx="12" fill="none" stroke="#B9B1A9" stroke-width="3" stroke-dasharray="10 8"/>
-            <circle cx="873" cy="470" r="22" fill="#fff" stroke="#B9B1A9" stroke-width="3"/><path d="M873 459v22M862 470h22" stroke="#9C938B" stroke-width="4" stroke-linecap="round"/>
-            <text x="873" y="516" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="15" fill="#8A817A">Em breve</text>
-          </g>
-          <rect x="842" y="350" width="62" height="14" fill="#D9B98A"/>
-          <use href="#planta" x="36" y="300" width="26" height="40"/><use href="#planta" x="938" y="300" width="26" height="40"/>
-          <g class="bebedouro">
-            <rect x="325" y="270" width="24" height="28" rx="8" fill="#9FD6F5" stroke="#5FB3E3" stroke-width="2"/><rect x="331" y="266" width="12" height="6" rx="2" fill="#5FB3E3"/>
-            <path class="agua" d="M330 286h14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
-            <rect x="320" y="297" width="34" height="50" rx="5" fill="#F4F6F8" stroke="#B9C3CF" stroke-width="2"/>
-            <circle cx="331" cy="309" r="3.5" fill="#3B9BD9"/><circle cx="343" cy="309" r="3.5" fill="#C8102E"/><rect x="326" y="318" width="22" height="4" rx="2" fill="#B9C3CF"/>
-            <path d="M357 330h8l-1.5 14h-5z" fill="#fff" stroke="#B9C3CF"/>
-          </g>
-          <g class="gole gr"><rect x="266" y="224" width="40" height="26" rx="11" fill="#fff" stroke="#3B9BD9" stroke-width="2"/><text x="286" y="242" text-anchor="middle" font-size="14">💧</text></g>
-          <g class="gole gf"><rect x="366" y="236" width="40" height="26" rx="11" fill="#fff" stroke="#3B9BD9" stroke-width="2"/><text x="386" y="254" text-anchor="middle" font-size="14">💬</text></g>
-        </svg>
-        <!-- áreas clicáveis, nomes e números (preenchidos pelo script) -->
-        <div class="cena-camada" id="cenaCamada"></div>
-      </div>
       <div class="cards" id="inicioCards"></div>
     </div>
 
@@ -824,6 +583,12 @@
         <input class="prod-busca" id="prodBusca" type="search" placeholder="Buscar produto (ex.: bowl)" aria-label="Buscar produto">
         <div id="prodLista"></div>
       </section>
+    </div>
+
+    <!-- ===== ESCRITÓRIO (pixel art) ===== -->
+    <div id="tabEscritorio" class="hidden">
+      <div class="px-area" id="escCont"></div>
+      <p class="px-dica">Toque numa sala ou num boneco para ver o que está acontecendo lá.</p>
     </div>
 
     <!-- ===== SALA iFOOD (robô de mensagens) ===== -->
@@ -939,6 +704,7 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="escritorio.js"></script>
 <script>
 const DEMO = new URLSearchParams(location.search).has('demo');
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -1204,22 +970,23 @@ const GUIAS = [
   { id: 'etiquetas', nome: 'Etiqueta Fácil' },
   { id: 'ifood', nome: 'Sala iFood' },
 ];
-const NOMES = { inicio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
-const CURTOS = { inicio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
+const NOMES = { inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
+const CURTOS = { inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {
-  inicio: svg('<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-5h4v5"/><path d="M9 10h.01M15 10h.01M9 13h.01M15 13h.01"/>'),
+  inicio: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+  escritorio: svg('<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-5h4v5"/><path d="M9 10h.01M15 10h.01M9 13h.01M15 13h.01"/>'),
   ifood: svg('<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3.5" r=".8"/><path d="M9 13.5h.01M15 13.5h.01"/><path d="M9.5 17h5"/>'),
   vendas: svg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),
   mercado: svg('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="17" cy="20.5" r="1.2"/>'),
   etiquetas: svg('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
   usuarios: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
 };
-const ABAS = ['inicio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'usuarios'];
+const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'usuarios'];
 const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
 const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a));
-const pode = (a) => a === 'inicio' ? ['vendas', 'ifood', 'mercado', 'etiquetas'].filter(podeGuia).length >= 2 : podeGuia(a);
+const pode = (a) => a === 'escritorio' ? ['vendas', 'ifood', 'mercado', 'etiquetas'].some(podeGuia) : a === 'inicio' ? ['vendas', 'ifood', 'mercado', 'etiquetas'].filter(podeGuia).length >= 2 : podeGuia(a);
 const noMenu = (a) => a !== 'usuarios'; // Configurações fica separado, perto do nome
 const abasPermitidas = () => ABAS.filter(pode);
 const appAberto = () => !$('app').classList.contains('hidden');
@@ -1279,11 +1046,12 @@ function irAba() {
   $('btnAtualizar').classList.toggle('hidden', a !== 'vendas' || !eu.admin || DEMO);
   document.querySelectorAll('#tabs a, #bottomNav a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
   $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
-  $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · seu escritório' : dataHoje();
-  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Toque numa sala para entrar. Atualiza sozinho.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.' }[a] || '';
+  $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : a === 'escritorio' ? 'Sua loja ao vivo: os bonecos mostram o que está acontecendo' : dataHoje();
+  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.' }[a] || '';
   document.title = a && a !== 'inicio' ? NOMES[a] + ' · Painel Alphaville' : 'Painel Alphaville';
   if (a !== 'mercado') merc.parar();
-  if (a !== 'ifood' && a !== 'inicio') robo.parar();
+  if (a !== 'ifood' && a !== 'inicio' && a !== 'escritorio') robo.parar();
+  if (a !== 'escritorio') Escritorio.parar();
   window.scrollTo(0, 0);
   atualizarAba();
 }
@@ -1293,6 +1061,7 @@ function atualizarAba() {
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.carregar();
   else if (abaAtual === 'ifood') robo.carregar().catch(console.error);
+  else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
   else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
   else if (abaAtual === 'usuarios') usu.carregar();
 }
@@ -1346,14 +1115,6 @@ $('btnAtualizar').addEventListener('click', () => atual.pedir());
 
 // ================= ESCRITÓRIO (Início) =================
 // Cada sala da cena leva para uma guia. Salas sem permissão ficam trancadas.
-const SALAS = [
-  { id: 'ifood', nome: 'SALA iFOOD', cor: '#C8102E', x: 34, y: 34, w: 296, h: 256 },
-  { id: 'etiquetas', nome: 'SALA ETIQUETA', cor: '#3B6FB6', x: 344, y: 34, w: 306, h: 256 },
-  { id: 'mercado', nome: 'SALA MERCADO', cor: '#2E8B57', x: 664, y: 34, w: 302, h: 256 },
-  { id: 'vendas', nome: 'SALA DO CHEFE', cor: '#231F20', x: 34, y: 364, w: 526, h: 242 },
-];
-const FUTURAS = [{ x: 574, y: 364, w: 192, h: 242 }, { x: 780, y: 364, w: 186, h: 242 }];
-const posPct = (s) => `left:${s.x / 10}%;top:${s.y / 6.4}%;width:${s.w / 10}%;height:${s.h / 6.4}%`;
 const meiaNoiteISO = () => new Date(isoSP(new Date()) + 'T00:00:00-03:00').toISOString();
 const idadeTxt = (ts) => {
   const min = Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 60e3));
@@ -1390,18 +1151,79 @@ function roboOcioso(e, msgs) {
   const st = roboEstado(e);
   return (st === 'ok' || st === 'teste') && minDesde(ultimaMsg(msgs)) > PARADO_IFOOD_MIN;
 }
+// Busca de uma vez os números de todas as salas (Início e Escritório usam)
+async function buscarResumo() {
+  const agora = new Date(), hoje = isoSP(agora), meia = meiaNoiteISO();
+  const [v, m, e, r] = await Promise.all([
+    pode('vendas') ? (DEMO ? Promise.resolve({ data: dadosDemo(agora).ult }) : sb.from('vendas_snapshot').select('coletado_em,dia,dados').order('coletado_em', { ascending: false }).limit(1).maybeSingle()) : null,
+    pode('mercado') ? sb.from('mercado_itens').select('texto,qtd').is('pego_em', null).order('pedido_em') : null,
+    pode('etiquetas') ? sb.from('etq_impressoes').select('qtd,impresso_em').gte('impresso_em', meia).limit(5000) : null,
+    pode('ifood') ? robo.buscar() : null,
+  ]);
+  if (DEMO) return { v, r, hoje,
+    m: { data: [{ texto: 'Frango', qtd: '20 kg' }, { texto: 'Shoyu', qtd: '2 galões' }, { texto: 'Arroz', qtd: null }] },
+    e: { data: [{ qtd: 46, impresso_em: new Date(Date.now() - 50 * 60e3).toISOString() }] } };
+  return { v, m, e, r, hoje };
+}
+
+// ================= ESCRITÓRIO (pixel art) =================
+function estadoEscritorio({ v, m, e, hoje }) {
+  const st = roboEstado(robo.est), ocioso = roboOcioso(robo.est, robo.msgs);
+  const okMsgs = (robo.msgs || []).filter((x) => x.ok).length, um = ultimaMsg(robo.msgs);
+  let [rc, rt] = roboCurto(robo.est, okMsgs);
+  if (ocioso) { rc = 'warn'; rt = um ? 'iFood parado ' + idadeTxt(um) : 'Sem pedidos ainda hoje'; }
+  let fat = null, ped = null, pm = null;
+  if (v && v.data) {
+    const s = v.data, isHoje = s.dia === hoje, c = s.dados?.comparativo || [], d = isHoje ? c[0] || {} : {};
+    const meta = METAS_POR_MES[hoje.slice(0, 7)] || META_MENSAL;
+    fat = isHoje ? Number(d.vl_fat || 0) : 0; ped = isHoje ? Number(d.tc || 0) : 0; pm = meta ? Number(c[4]?.vl_fat || 0) / meta * 100 : 0;
+  }
+  const itens = m ? (m.data || []) : [];
+  const etqTot = e ? (e.data || []).reduce((t, x) => t + Number(x.qtd || 0), 0) : 0;
+  const etqUlt = e ? (e.data || []).reduce((a, x) => (!a || x.impresso_em > a ? x.impresso_em : a), null) : null;
+  const etqOcioso = minDesde(etqUlt) > PARADO_ETQ_MIN;
+  const falaRobo = {
+    ok: ocioso ? `Faz ${um ? idadeTxt(um).replace('há ', '') : 'um tempo'} que não sai pedido do iFood... aproveitei para beber uma água!` : `Mandando as mensagens para os clientes. Já foram ${okMsgs} hoje!`,
+    teste: ocioso ? 'Estou em modo teste e sem pedidos agora. Fui no bebedouro!' : 'Estou em modo teste: acompanho os pedidos, mas ainda não mando nada para os clientes.',
+    desligado: 'Zzz... Me desligaram pelo Painel. É só me ligar na Sala iFood.',
+    semsinal: 'Socorro! Perdi a ligação com o PC da loja. Confira se o computador está ligado, com internet e com o Chrome aberto.',
+    semaba: 'Estou ligado, mas a tela do Gestor de Pedidos não está aberta no Chrome do PC da loja.',
+    nunca: 'Ainda não me conectaram ao Painel. Assim que me atualizarem no PC da loja, começo a trabalhar aqui.',
+  }[st];
+  const listaTxt = itens.slice(0, 3).map((i) => i.texto.toLowerCase()).join(', ') + (itens.length > 3 ? '…' : '');
+  return {
+    pode: { ifood: pode('ifood'), etiquetas: pode('etiquetas'), mercado: pode('mercado'), vendas: pode('vendas') },
+    nome: primeiroNome() || 'Você',
+    robo: { estado: st, ocioso }, etq: { ocioso: etqOcioso }, merc: { itens: itens.length }, vendas: { fat, fatTxt: fat != null ? brl0(fat) : '' },
+    textos: {
+      ifood: { curto: rt, cls: rc, texto: `Robô de mensagens: ${ROBO_TXT[st][0].toLowerCase()}. ${okMsgs} ${okMsgs === 1 ? 'mensagem' : 'mensagens'} hoje${um ? ', a última ' + idadeTxt(um) : ''}.`, boneco: falaRobo },
+      etiquetas: { curto: `${int(etqTot)} hoje`, cls: etqOcioso ? '' : 'ok', texto: `${int(etqTot)} ${etqTot === 1 ? 'etiqueta impressa' : 'etiquetas impressas'} hoje${etqUlt ? ', a última ' + idadeTxt(etqUlt) : ''}.`,
+        boneco: etqOcioso ? 'Ninguém imprime etiqueta faz um tempinho. Fui beber uma água e já volto!' : `Imprimindo etiquetas! Já saíram ${int(etqTot)} hoje.` },
+      mercado: { curto: itens.length ? `${itens.length} para comprar` : 'Nada faltando', cls: itens.length ? 'warn' : 'ok',
+        texto: itens.length ? `Faltam ${itens.length} ${itens.length === 1 ? 'item' : 'itens'}: ${listaTxt}.` : 'Nada faltando na lista do mercado.',
+        boneco: itens.length ? `Estou conferindo as prateleiras. Faltam ${itens.length}: ${listaTxt}.` : 'Estoque em dia, nada faltando! Vou dar uma volta.' },
+      vendas: { curto: '', cls: 'ok', texto: fat != null ? `Faturamento de hoje: ${brl(fat)} em ${int(ped)} pedidos. Meta do mês: ${pm.toFixed(0)}%.` : 'Sua sala.',
+        boneco: fat != null ? `Sou eu, o chefe! Hoje já vendemos ${brl(fat)}.` : 'Sou eu, o chefe!' },
+    },
+  };
+}
+const escr = {
+  dados: null,
+  async carregar() {
+    this.dados = await buscarResumo();
+    if (this.dados.r) Object.assign(robo, this.dados.r);
+    this.aplicar();
+    Escritorio.iniciar($('escCont'), (id) => { location.hash = id; });
+    if (pode('ifood')) robo.ouvir();
+  },
+  aplicar() { if (this.dados) Escritorio.atualizar(estadoEscritorio(this.dados)); },
+};
+
 const inicio = {
   dados: {},
   async carregar() {
-    const agora = new Date(), hoje = isoSP(agora), meia = meiaNoiteISO();
-    const [v, m, e, r] = await Promise.all([
-      pode('vendas') ? (DEMO ? Promise.resolve({ data: dadosDemo(agora).ult }) : sb.from('vendas_snapshot').select('coletado_em,dia,dados').order('coletado_em', { ascending: false }).limit(1).maybeSingle()) : null,
-      pode('mercado') ? sb.from('mercado_itens').select('texto,qtd').is('pego_em', null).order('pedido_em') : null,
-      pode('etiquetas') ? sb.from('etq_impressoes').select('qtd,impresso_em').gte('impresso_em', meia).limit(5000) : null,
-      pode('ifood') ? robo.buscar() : null,
-    ]);
-    this.dados = { v, m, e, r, hoje };
-    if (r) Object.assign(robo, r);
+    this.dados = await buscarResumo();
+    if (this.dados.r) Object.assign(robo, this.dados.r);
     this.render();
     if (pode('ifood')) robo.ouvir();
   },
@@ -1463,25 +1285,7 @@ const inicio = {
       </a>`);
     }
     $('inicioCards').innerHTML = cards.join('');
-    this.cena(info, fatHoje);
-  },
-  cena(info, fatHoje) {
-    const c = $('cena');
-    c.dataset.robo = pode('ifood') ? roboEstado(robo.est) : 'nunca';
-    c.classList.toggle('robo-ocioso', pode('ifood') && roboOcioso(robo.est, robo.msgs));
-    c.classList.toggle('func-ocioso', minDesde(this.ultEtq) > PARADO_ETQ_MIN);
-    const salas = SALAS.map((s) => {
-      const ok = pode(s.id), [cls, txt] = info[s.id] || ['', ''];
-      const conteudo = `<span class="sala-nome" style="--cor:${s.cor}">${s.nome}</span>`
-        + (ok ? (txt ? `<span class="sala-info ${cls}${s.y < 300 ? ' topo' : ''}"><i></i>${esc(txt)}</span>` : '') : '<span class="sala-cad" aria-hidden="true">🔒</span>');
-      return ok
-        ? `<a class="sala-hit" href="#${s.id}" style="${posPct(s)}" aria-label="${esc(s.nome)}${txt ? ': ' + esc(txt) : ''}">${conteudo}</a>`
-        : `<span class="sala-hit trancada" style="${posPct(s)}" title="Sem acesso a esta sala">${conteudo}</span>`;
-    });
-    const futuras = FUTURAS.map((s) => `<span class="sala-hit" style="${posPct(s)};cursor:default" title="Sala nova chegando: é só pedir"></span>`);
-    const tv = pode('vendas') && fatHoje != null
-      ? `<span class="tv" style="left:17.4%;top:59.06%;width:21.8%;height:5.31%"><small>Faturamento hoje</small><b class="num">${brl0(fatHoje)}</b></span>` : '';
-    $('cenaCamada').innerHTML = salas.join('') + futuras.join('') + tv;
+    
   },
 };
 
@@ -1535,6 +1339,7 @@ const robo = {
     Object.assign(this, await this.buscar());
     if (abaAtual === 'ifood') this.render();
     else if (abaAtual === 'inicio') { inicio.dados.r = { est: this.est, msgs: this.msgs }; inicio.render(); }
+    else if (abaAtual === 'escritorio') escr.aplicar();
   },
   render() {
     const e = this.est, s = roboEstado(e), [tit, desc] = ROBO_TXT[s];
@@ -1600,10 +1405,11 @@ setInterval(() => {
   if (!appAberto() || document.hidden) return;
   if (abaAtual === 'ifood') robo.render();
   else if (abaAtual === 'inicio' && inicio.dados.hoje) inicio.render();
+  else if (abaAtual === 'escritorio' && escr.dados) escr.aplicar();
 }, 30000);
 
 function mostrarLogin() {
-  merc.parar(); robo.parar(); robo.chave = null; $('etqFrame').removeAttribute('src');
+  merc.parar(); robo.parar(); Escritorio.parar(); robo.chave = null; $('etqFrame').removeAttribute('src');
   $('app').classList.add('hidden'); $('login').classList.remove('hidden');
 }
 function mostrarApp() {
@@ -1793,6 +1599,7 @@ setInterval(() => {
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
   else if (abaAtual === 'ifood') robo.recarregar().catch(console.error);
+  else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
 }, 120000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !appAberto()) return;
@@ -1800,6 +1607,7 @@ document.addEventListener('visibilitychange', () => {
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
   else if (abaAtual === 'ifood') robo.recarregar().catch(console.error);
+  else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
 });
 // ---------- Aplicativo instalável ----------
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
