@@ -1120,7 +1120,7 @@ const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
 const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a) || (a === 'os' && eu.guias.includes('os_pagar')));
 const podePagarOS = () => DEMO || eu.admin || eu.guias.includes('os_pagar'); // gerente só lança; quem paga mexe
-const pode = (a) => a === 'escritorio' ? ['vendas', 'ifood', 'mercado', 'etiquetas'].some(podeGuia) : a === 'inicio' ? ['vendas', 'ifood', 'mercado', 'etiquetas'].filter(podeGuia).length >= 2 : podeGuia(a);
+const pode = (a) => a === 'escritorio' ? (eu.admin || DEMO) : a === 'inicio' ? ['vendas', 'ifood', 'mercado', 'etiquetas'].filter(podeGuia).length >= 2 : podeGuia(a);
 const noMenu = (a) => a !== 'usuarios'; // Configurações fica separado, perto do nome
 const abasPermitidas = () => ABAS.filter(pode);
 const appAberto = () => !$('app').classList.contains('hidden');
@@ -1734,12 +1734,12 @@ const os = {
     $('osPendSub').textContent = podePagarOS() ? 'Copie a chave Pix, faça o pagamento no banco e depois toque em “Marcar como pago”.' : 'OS lançadas que ainda vão ser pagas. Depois de lançada, só o administrador altera.';
     $('osTotPend').textContent = brl(this.pend.reduce((s, x) => s + Number(x.valor), 0));
     $('osPend').innerHTML = this.pend.length ? this.pend.map((x) => `<div class="os-card" data-id="${Number(x.id)}">
-        <div><p class="os-n">OS #${Number(x.id)} · ${dataBR(x.data)}</p>
+        <div><p class="os-n">OS #${Number(x.id)} · ${dataBR(x.data)}${x.criado_por ? ` · lançada por <b>${esc(x.criado_por)}</b>` : ''}</p>
           <p class="os-quem">${esc(x.nome || '—')}</p>
           <p class="os-desc">${esc(x.descricao)}</p></div>
         <div class="os-valor num">${brl(x.valor)}</div>
         ${this.pix(x)}
-        ${podePagarOS() ? '<div class="os-acoes"><button class="btn-pago" type="button" data-os="pagar">Marcar como pago</button><button class="btn-leve" type="button" data-os="cancelar">Cancelar OS</button></div>' : `<div class="os-acoes"><span class="os-st pendente">Aguardando pagamento</span>${x.criado_por ? `<small style="color:var(--muted)">lançada por ${esc(x.criado_por)}</small>` : ''}</div>`}
+        ${podePagarOS() ? '<div class="os-acoes"><button class="btn-pago" type="button" data-os="pagar">Marcar como pago</button><button class="btn-leve" type="button" data-os="cancelar">Cancelar OS</button></div>' : '<div class="os-acoes"><span class="os-st pendente">Aguardando pagamento</span></div>'}
       </div>`).join('') : '<div class="vazio">Nenhum Pix pendente. Tudo pago! 🎉</div>';
 
     // Filtro de pessoa: nomes que aparecem no mês
@@ -1760,7 +1760,7 @@ const os = {
     $('osHist').innerHTML = lista.length ? `<table class="os-tab">
       <thead><tr><th>Data</th><th>Quem recebe / despesa</th><th class="n">Valor</th><th>Situação</th><th></th></tr></thead>
       <tbody>${lista.map((x) => `<tr class="${x.status}" data-id="${Number(x.id)}">
-        <td class="c-dt num">${dataBR(x.data)}<small>OS #${Number(x.id)}</small></td>
+        <td class="c-dt num">${dataBR(x.data)}<small>OS #${Number(x.id)}</small>${x.criado_por ? `<small>por ${esc(x.criado_por)}</small>` : ''}</td>
         <td class="c-q"><b>${esc(x.nome || '—')}</b><small>${esc(x.descricao)}${x.chave_pix ? ' · Pix ' + esc(x.chave_pix) : ''}</small></td>
         <td class="c-v n num os-v">${brl(x.valor)}</td>
         <td class="c-st">${st(x)}${x.status === 'pago' && x.pago_em ? `<small>${new Date(x.pago_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' })}${x.pago_por ? ' · ' + esc(x.pago_por) : ''}</small>` : ''}</td>

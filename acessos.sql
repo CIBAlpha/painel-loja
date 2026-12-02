@@ -352,3 +352,25 @@ create policy "os comprovantes trocar" on storage.objects for update to authenti
   using (bucket_id = 'os-comprovantes' and public.tenho_guia('os_pagar')) with check (bucket_id = 'os-comprovantes' and public.tenho_guia('os_pagar'));
 create policy "os comprovantes apagar" on storage.objects for delete to authenticated
   using (bucket_id = 'os-comprovantes' and public.tenho_guia('os_pagar'));
+
+-- 10e) OS: o banco grava sozinho QUEM lançou e QUEM pagou (pelo login), sem dar para trocar
+alter table public.os_lancamentos add column if not exists criado_uid uuid;
+create or replace function public.os_quem_lancou() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare quem text := (select nullif(trim(nome), '') from public.usuarios where user_id = auth.uid());
+begin
+  if tg_op = 'INSERT' then
+    new.criado_uid := auth.uid();
+    new.criado_por := coalesce(quem, new.criado_por);
+    new.criado_em  := now();
+  else
+    new.criado_uid := old.criado_uid; new.criado_por := old.criado_por; new.criado_em := old.criado_em;
+    if new.status = 'pago' and old.status is distinct from 'pago' then
+      new.pago_por := coalesce(quem, new.pago_por); new.pago_em := now();
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists os_quem_lancou on public.os_lancamentos;
+create trigger os_quem_lancou before insert or update on public.os_lancamentos
+  for each row execute function public.os_quem_lancou();
