@@ -283,7 +283,8 @@
   .vazio{border:2px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted)}
 
   /* ---------- OS (pagamentos por Pix) ---------- */
-  .os-form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 140px 160px auto;gap:10px;align-items:end}
+  .os-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.3fr) 130px 160px;gap:10px;align-items:end}
+  .os-form .btn{grid-column:1/-1;justify-self:end}
   .os-form input,.os-form select,.os-filtros select,.os-filtros input,.os-pform input,.os-pform select{margin:0}
   select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px var(--body);margin:0 0 16px}
   .os-resumo{display:flex;gap:28px;flex-wrap:wrap;margin:0}
@@ -375,7 +376,8 @@
     .merc-add{grid-template-columns:minmax(0,1fr) 120px}
     .merc-add .btn{grid-column:1/-1;width:100%}
     .os-form,.os-pform{grid-template-columns:1fr 1fr}
-    .os-form > :nth-child(1),.os-form > :nth-child(2),.os-form .btn,.os-pform > :nth-child(4),.os-pform .btn{grid-column:1/-1}
+    .os-form > :nth-child(1),.os-form > :nth-child(2),.os-form > :nth-child(3),.os-form .btn{grid-column:1/-1}
+    .os-form .btn{justify-self:stretch}
     .os-form .btn,.os-pform .btn{width:100%}
     .os-filtros{grid-template-columns:1fr 1fr}
     .os-filtros > :nth-child(2){grid-column:1/-1;order:3}
@@ -725,8 +727,9 @@
         <h2>Nova OS</h2>
         <p class="sub">Lance aqui cada Pix que precisa pagar para o gerente ou um funcionário por alguma despesa.</p>
         <form class="os-form" id="fOs" autocomplete="off">
-          <div><label for="osPessoa">Quem recebe</label><select id="osPessoa" required></select></div>
-          <div><label for="osDesc">Despesa</label><input id="osDesc" maxlength="200" placeholder="Ex.: Gás, mercado, conserto da porta" required></div>
+          <div><label for="osNome">Nome</label><input id="osNome" list="osNomes" maxlength="60" placeholder="Ex.: Carlos" required><datalist id="osNomes"></datalist></div>
+          <div><label for="osChave">Chave Pix</label><input id="osChave" maxlength="120" placeholder="CPF, celular ou e-mail" required></div>
+          <div><label for="osDesc">Despesa</label><input id="osDesc" maxlength="200" placeholder="Ex.: Gás" required></div>
           <div><label for="osValor">Valor (R$)</label><input id="osValor" inputmode="decimal" placeholder="0,00" required></div>
           <div><label for="osData">Data</label><input id="osData" type="date" required></div>
           <button class="btn btn-sm" id="osBtn" type="submit">Lançar OS</button>
@@ -752,20 +755,6 @@
         </div>
         <div class="os-resumo" id="osResHist" style="margin-bottom:14px"></div>
         <div id="osHist"><p class="empty">Carregando…</p></div>
-      </section>
-
-      <section class="panel" style="margin-top:16px">
-        <h2>Pessoas e chaves Pix</h2>
-        <p class="sub">Cadastre quem recebe. A chave fica salva e aparece com o botão de copiar em cada OS.</p>
-        <form class="os-pform" id="fPessoa" autocomplete="off">
-          <div><label for="pNome">Nome</label><input id="pNome" maxlength="60" placeholder="Ex.: Carlos" required></div>
-          <div><label for="pFuncao">Função</label><input id="pFuncao" maxlength="40" placeholder="Ex.: Gerente"></div>
-          <div><label for="pTipo">Tipo de chave</label><select id="pTipo"><option value="cpf">CPF</option><option value="celular">Celular</option><option value="email">E-mail</option><option value="aleatoria">Aleatória</option><option value="cnpj">CNPJ</option></select></div>
-          <div><label for="pChave">Chave Pix</label><input id="pChave" maxlength="120" placeholder="Digite a chave" required></div>
-          <button class="btn btn-sm" id="pBtn" type="submit">Salvar pessoa</button>
-        </form>
-        <div class="err" id="pErr" role="alert" style="margin:-4px 0 6px"></div>
-        <ul class="os-plist" id="osPessoas"></ul>
       </section>
     </div>
 
@@ -1629,7 +1618,6 @@ $('tabMercado').addEventListener('click', async (e) => {
 
 // ================= OS: PAGAMENTOS POR PIX =================
 const COPIAR_ICO = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>');
-const TIPOS_CHAVE = { cpf: 'CPF', celular: 'Celular', email: 'E-mail', aleatoria: 'Aleatória', cnpj: 'CNPJ' };
 const lerValor = (t) => { const v = Number(String(t).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
 const mesSP = () => isoSP(new Date()).slice(0, 7);
 const dataBR = (d) => d ? d.split('-').reverse().join('/') : '';
@@ -1645,32 +1633,23 @@ const osDb = {
   demo: null,
   iniciarDemo() {
     if (this.demo) return;
-    const hoje = isoSP(new Date()), mes = hoje.slice(0, 7), d = (n) => `${mes}-${String(n).padStart(2, '0')}`;
-    const pessoas = [
-      { id: 1, nome: 'Carlos', funcao: 'Gerente', tipo_chave: 'celular', chave_pix: '(11) 98765-4321', ativo: true },
-      { id: 2, nome: 'Marina', funcao: 'Caixa', tipo_chave: 'email', chave_pix: 'marina.exemplo@email.com', ativo: true },
-      { id: 3, nome: 'Jânio', funcao: 'Motoboy', tipo_chave: 'cpf', chave_pix: '123.456.789-00', ativo: true },
-    ];
-    const l = (id, p, desc, valor, dia, status) => ({ id, pessoa_id: p, descricao: desc, valor, data: d(Math.min(dia, Number(hoje.slice(8)))), status, criado_por: 'Demonstração', pago_em: status === 'pago' ? new Date().toISOString() : null, pago_por: status === 'pago' ? 'Demonstração' : null });
-    this.demo = { seq: 20, pessoas, lanc: [l(1, 1, 'Compra de gás (2 botijões)', 260, 2, 'pago'), l(2, 3, 'Gasolina das entregas', 80, 5, 'pago'), l(3, 2, 'Mercado: guardanapo e sacolas', 47.9, 9, 'pago'), l(4, 1, 'Conserto da porta do freezer', 350, 14, 'pendente'), l(5, 3, 'Gasolina das entregas', 75, 18, 'pendente'), l(6, 2, 'Troco para o caixa', 100, 12, 'cancelado')] };
+    const hoje = isoSP(new Date()), mes = hoje.slice(0, 7), d = (n) => `${mes}-${String(Math.min(n, Number(hoje.slice(8)))).padStart(2, '0')}`;
+    const P = { Carlos: '(11) 98765-4321', Marina: 'marina.exemplo@email.com', 'Jânio': '123.456.789-00' };
+    const l = (id, nome, desc, valor, dia, status) => ({ id, nome, chave_pix: P[nome], descricao: desc, valor, data: d(dia), status, criado_por: 'Demonstração', pago_em: status === 'pago' ? new Date().toISOString() : null, pago_por: status === 'pago' ? 'Demonstração' : null, criado_em: new Date().toISOString() });
+    this.demo = { seq: 20, lanc: [l(1, 'Carlos', 'Compra de gás (2 botijões)', 260, 2, 'pago'), l(2, 'Jânio', 'Gasolina das entregas', 80, 5, 'pago'), l(3, 'Marina', 'Mercado: guardanapo e sacolas', 47.9, 9, 'pago'), l(4, 'Carlos', 'Conserto da porta do freezer', 350, 14, 'pendente'), l(5, 'Jânio', 'Gasolina das entregas', 75, 18, 'pendente'), l(6, 'Marina', 'Troco para o caixa', 100, 12, 'cancelado')] };
   },
-  junta(x) { return { ...x, os_pessoas: this.demo.pessoas.find((p) => p.id === x.pessoa_id) || null }; },
-  async pessoas() {
-    if (DEMO) { this.iniciarDemo(); return this.demo.pessoas.filter((p) => p.ativo).sort((a, b) => a.nome.localeCompare(b.nome)); }
-    const r = await sb.from('os_pessoas').select('*').eq('ativo', true).order('nome'); if (r.error) throw r.error; return r.data || [];
-  },
-  async salvarPessoa(dados, id) {
-    if (DEMO) { if (id) Object.assign(this.demo.pessoas.find((p) => p.id === id), dados); else this.demo.pessoas.push({ id: ++this.demo.seq, ativo: true, ...dados }); return; }
-    const r = id ? await sb.from('os_pessoas').update(dados).eq('id', id) : await sb.from('os_pessoas').insert(dados); if (r.error) throw r.error;
+  async recentes() { // nomes e chaves já usados (para sugerir)
+    if (DEMO) { this.iniciarDemo(); return [...this.demo.lanc].sort((a, b) => b.id - a.id); }
+    const r = await sb.from('os_lancamentos').select('nome,chave_pix').not('nome', 'is', null).order('id', { ascending: false }).limit(300); if (r.error) throw r.error; return r.data || [];
   },
   async pendentes() {
-    if (DEMO) return this.demo.lanc.filter((x) => x.status === 'pendente').map((x) => this.junta(x)).sort((a, b) => a.data.localeCompare(b.data) || a.id - b.id);
-    const r = await sb.from('os_lancamentos').select('*, os_pessoas(nome,funcao,tipo_chave,chave_pix)').eq('status', 'pendente').order('data').order('id'); if (r.error) throw r.error; return r.data || [];
+    if (DEMO) return this.demo.lanc.filter((x) => x.status === 'pendente').sort((a, b) => a.data.localeCompare(b.data) || a.id - b.id);
+    const r = await sb.from('os_lancamentos').select('*').eq('status', 'pendente').order('data').order('id'); if (r.error) throw r.error; return r.data || [];
   },
   async doMes(mes) {
     const [a, m] = mes.split('-').map(Number), ini = `${mes}-01`, fim = `${mes}-${String(new Date(a, m, 0).getDate()).padStart(2, '0')}`;
-    if (DEMO) return this.demo.lanc.filter((x) => x.data >= ini && x.data <= fim).map((x) => this.junta(x)).sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
-    const r = await sb.from('os_lancamentos').select('*, os_pessoas(nome,funcao,tipo_chave,chave_pix)').gte('data', ini).lte('data', fim).order('data', { ascending: false }).order('id', { ascending: false }); if (r.error) throw r.error; return r.data || [];
+    if (DEMO) return this.demo.lanc.filter((x) => x.data >= ini && x.data <= fim).sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
+    const r = await sb.from('os_lancamentos').select('*').gte('data', ini).lte('data', fim).order('data', { ascending: false }).order('id', { ascending: false }); if (r.error) throw r.error; return r.data || [];
   },
   async lancar(dados) {
     if (DEMO) { this.demo.lanc.push({ id: ++this.demo.seq, status: 'pendente', pago_em: null, pago_por: null, ...dados }); return; }
@@ -1683,101 +1662,89 @@ const osDb = {
 };
 
 const os = {
-  pessoasLista: [], pend: [], hist: [], editando: null, iniciado: false,
+  pend: [], hist: [], chaves: new Map(), iniciado: false,
   async carregar() {
     if (!this.iniciado) { $('osData').value = isoSP(new Date()); $('osMes').value = mesSP(); this.iniciado = true; }
+    let rec;
     try {
-      [this.pessoasLista, this.pend, this.hist] = await Promise.all([osDb.pessoas(), osDb.pendentes(), osDb.doMes($('osMes').value || mesSP())]);
+      [rec, this.pend, this.hist] = await Promise.all([osDb.recentes(), osDb.pendentes(), osDb.doMes($('osMes').value || mesSP())]);
     } catch (e) {
       console.error(e);
-      const msg = /relation|does not exist|schema cache/i.test(e.message || '') ? 'O banco ainda não tem as tabelas da OS (passo do administrador).' : 'Não consegui abrir as OS. Confira a internet e tente de novo.';
+      const msg = /relation|does not exist|schema cache|column/i.test(e.message || '') ? 'O banco ainda não está pronto para a OS (passo do administrador).' : 'Não consegui abrir as OS. Confira a internet e tente de novo.';
       $('osPend').innerHTML = `<p class="empty">${msg}</p>`; $('osHist').innerHTML = ''; return;
     }
+    // Último Pix usado por cada nome (sem precisar cadastrar ninguém)
+    this.chaves = new Map();
+    for (const x of rec) if (x.nome && x.chave_pix && !this.chaves.has(normal(x.nome))) this.chaves.set(normal(x.nome), { nome: x.nome, chave: x.chave_pix });
+    $('osNomes').innerHTML = [...this.chaves.values()].map((c) => `<option value="${esc(c.nome)}"></option>`).join('');
     this.render();
   },
-  pix(p) {
-    if (!p) return '';
-    return `<div class="os-pix"><span><em>Pix ${esc(TIPOS_CHAVE[p.tipo_chave] || '')}</em>${esc(p.chave_pix)}</span>
-      <button class="btn-copiar" type="button" data-os="copiar" data-chave="${esc(p.chave_pix)}" data-nome="${esc(p.nome)}">${COPIAR_ICO}Copiar Pix</button></div>`;
+  pix(x) {
+    if (!x.chave_pix) return '';
+    return `<div class="os-pix"><span><em>Chave Pix</em>${esc(x.chave_pix)}</span>
+      <button class="btn-copiar" type="button" data-os="copiar" data-chave="${esc(x.chave_pix)}" data-nome="${esc(x.nome || '')}">${COPIAR_ICO}Copiar Pix</button></div>`;
   },
   render() {
-    // Quem recebe (formulário e filtro)
-    const opts = this.pessoasLista.map((p) => `<option value="${p.id}">${esc(p.nome)}${p.funcao ? ' · ' + esc(p.funcao) : ''}</option>`).join('');
-    const sel = $('osPessoa'), atual = sel.value;
-    sel.innerHTML = (this.pessoasLista.length ? '<option value="" disabled selected>Escolha a pessoa</option>' + opts : '<option value="" disabled selected>Cadastre uma pessoa lá embaixo</option>');
-    if (atual && this.pessoasLista.some((p) => String(p.id) === atual)) sel.value = atual;
-    const f = $('osFPessoa'), fAtual = f.value;
-    f.innerHTML = '<option value="">Todas as pessoas</option>' + opts; f.value = fAtual;
-
     // A pagar
-    const totPend = this.pend.reduce((s, x) => s + Number(x.valor), 0);
-    $('osTotPend').textContent = brl(totPend);
-    $('osPend').innerHTML = this.pend.length ? this.pend.map((x) => {
-      const p = x.os_pessoas;
-      return `<div class="os-card" data-id="${Number(x.id)}">
+    $('osTotPend').textContent = brl(this.pend.reduce((s, x) => s + Number(x.valor), 0));
+    $('osPend').innerHTML = this.pend.length ? this.pend.map((x) => `<div class="os-card" data-id="${Number(x.id)}">
         <div><p class="os-n">OS #${Number(x.id)} · ${dataBR(x.data)}</p>
-          <p class="os-quem">${esc(p?.nome || 'Pessoa removida')}${p?.funcao ? `<small>${esc(p.funcao)}</small>` : ''}</p>
+          <p class="os-quem">${esc(x.nome || '—')}</p>
           <p class="os-desc">${esc(x.descricao)}</p></div>
         <div class="os-valor num">${brl(x.valor)}</div>
-        ${this.pix(p)}
+        ${this.pix(x)}
         <div class="os-acoes"><button class="btn-pago" type="button" data-os="pagar">Marcar como pago</button><button class="btn-leve" type="button" data-os="cancelar">Cancelar OS</button></div>
-      </div>`;
-    }).join('') : '<div class="vazio">Nenhum Pix pendente. Tudo pago! 🎉</div>';
+      </div>`).join('') : '<div class="vazio">Nenhum Pix pendente. Tudo pago! 🎉</div>';
+
+    // Filtro de pessoa: nomes que aparecem no mês
+    const f = $('osFPessoa'), fAtual = f.value;
+    const nomes = [...new Set(this.hist.map((x) => x.nome).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    f.innerHTML = '<option value="">Todas as pessoas</option>' + nomes.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    if (nomes.includes(fAtual)) f.value = fAtual;
 
     // Histórico
-    const fp = $('osFPessoa').value, fs = $('osFStatus').value;
-    const lista = this.hist.filter((x) => (!fp || String(x.pessoa_id) === fp) && (!fs || x.status === fs));
+    const fp = f.value, fs = $('osFStatus').value;
+    const lista = this.hist.filter((x) => (!fp || x.nome === fp) && (!fs || x.status === fs));
     const soma = (st) => lista.filter((x) => x.status === st).reduce((s, x) => s + Number(x.valor), 0);
     const nMes = new Date(($('osMes').value || mesSP()) + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
     $('osResHist').innerHTML = `<div><p>Pago em ${esc(nMes)}</p><b class="num" style="color:var(--good)">${brl(soma('pago'))}</b></div>
       <div class="pend"><p>Ainda a pagar</p><b class="num">${brl(soma('pendente'))}</b></div>
       <div><p>OS no mês</p><b class="num">${lista.filter((x) => x.status !== 'cancelado').length}</b></div>`;
-    const st = (x) => x.status === 'pago' ? `<span class="os-st pago">Pago</span>` : x.status === 'pendente' ? '<span class="os-st pendente">A pagar</span>' : '<span class="os-st cancelado">Cancelada</span>';
+    const st = (x) => x.status === 'pago' ? '<span class="os-st pago">Pago</span>' : x.status === 'pendente' ? '<span class="os-st pendente">A pagar</span>' : '<span class="os-st cancelado">Cancelada</span>';
     $('osHist').innerHTML = lista.length ? `<table class="os-tab">
       <thead><tr><th>Data</th><th>Quem recebe / despesa</th><th class="n">Valor</th><th>Situação</th><th></th></tr></thead>
       <tbody>${lista.map((x) => `<tr class="${x.status}" data-id="${Number(x.id)}">
         <td class="c-dt num">${dataBR(x.data)}<small>OS #${Number(x.id)}</small></td>
-        <td class="c-q"><b>${esc(x.os_pessoas?.nome || 'Pessoa removida')}</b><small>${esc(x.descricao)}</small></td>
+        <td class="c-q"><b>${esc(x.nome || '—')}</b><small>${esc(x.descricao)}${x.chave_pix ? ' · Pix ' + esc(x.chave_pix) : ''}</small></td>
         <td class="c-v n num os-v">${brl(x.valor)}</td>
         <td class="c-st">${st(x)}${x.status === 'pago' && x.pago_em ? `<small>${new Date(x.pago_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' })}${x.pago_por ? ' · ' + esc(x.pago_por) : ''}</small>` : ''}</td>
         <td class="c-a">${x.status === 'pago' ? '<button class="btn-leve" type="button" data-os="desfazer">Desfazer pagamento</button>' : x.status === 'cancelado' ? '<button class="btn-leve" type="button" data-os="reabrir">Reabrir</button>' : ''}</td>
       </tr>`).join('')}</tbody>
     </table>` : '<p class="empty">Nenhuma OS nesse mês com esses filtros.</p>';
-
-    // Pessoas
-    $('osPessoas').innerHTML = this.pessoasLista.length ? this.pessoasLista.map((p) => `<li data-pid="${Number(p.id)}">
-      <div><span class="pn">${esc(p.nome)}${p.funcao ? `<small>${esc(p.funcao)}</small>` : ''}</span><span class="pc">Pix ${esc(TIPOS_CHAVE[p.tipo_chave] || '')}: ${esc(p.chave_pix)}</span></div>
-      <div class="pa"><button class="btn-copiar" type="button" data-os="copiar" data-chave="${esc(p.chave_pix)}" data-nome="${esc(p.nome)}">${COPIAR_ICO}Copiar Pix</button>
-        <button class="btn-leve" type="button" data-os="editarP">Editar</button><button class="btn-leve" type="button" data-os="removerP">Remover</button></div>
-    </li>`).join('') : '<li><div class="vazio" style="width:100%">Ninguém cadastrado ainda. Comece pelo gerente.</div></li>';
   },
-  limparPessoa() { this.editando = null; $('fPessoa').reset(); $('pBtn').textContent = 'Salvar pessoa'; $('pErr').textContent = ''; },
 };
+
+// Ao escrever um nome que já recebeu antes, a chave Pix aparece sozinha
+$('osNome').addEventListener('input', () => {
+  const c = os.chaves.get(normal($('osNome').value.trim()));
+  if (c && (!$('osChave').value || $('osChave').dataset.auto === '1')) { $('osChave').value = c.chave; $('osChave').dataset.auto = '1'; }
+});
+$('osChave').addEventListener('input', () => { $('osChave').dataset.auto = ''; });
 
 $('fOs').addEventListener('submit', async (e) => {
   e.preventDefault(); $('osErr').textContent = '';
-  const pessoa_id = Number($('osPessoa').value), valor = lerValor($('osValor').value), descricao = $('osDesc').value.trim(), data = $('osData').value;
-  if (!pessoa_id) { $('osErr').textContent = 'Escolha quem vai receber.'; return; }
+  const nomeD = $('osNome').value.trim(), chave = $('osChave').value.trim(), descricao = $('osDesc').value.trim(), valor = lerValor($('osValor').value), data = $('osData').value;
+  if (!nomeD || !chave || !descricao) return;
+  if (chave.length < 3) { $('osErr').textContent = 'Confira a chave Pix.'; return; }
   if (!(valor > 0)) { $('osErr').textContent = 'Valor inválido. Use, por exemplo, 150,00.'; return; }
+  const conhecido = os.chaves.get(normal(nomeD)), nome = conhecido ? conhecido.nome : nomeD.charAt(0).toUpperCase() + nomeD.slice(1);
   $('osBtn').disabled = true;
-  try { await osDb.lancar({ pessoa_id, descricao: descricao.charAt(0).toUpperCase() + descricao.slice(1), valor, data, criado_por: eu.nome }); }
+  try { await osDb.lancar({ nome, chave_pix: chave, descricao: descricao.charAt(0).toUpperCase() + descricao.slice(1), valor, data, criado_por: eu.nome }); }
   catch (er) { console.error(er); $('osErr').textContent = 'Não consegui lançar. Tente de novo.'; $('osBtn').disabled = false; return; }
-  $('osBtn').disabled = false; $('osDesc').value = ''; $('osValor').value = '';
-  aviso(`OS lançada: ${brl(valor)} para ${os.pessoasLista.find((p) => p.id === pessoa_id)?.nome || ''}`);
-  os.carregar();
-});
-
-$('fPessoa').addEventListener('submit', async (e) => {
-  e.preventDefault(); $('pErr').textContent = '';
-  const nome = $('pNome').value.trim(), chave = $('pChave').value.trim();
-  if (!nome || !chave) return;
-  const dados = { nome: nome.charAt(0).toUpperCase() + nome.slice(1), funcao: $('pFuncao').value.trim() || null, tipo_chave: $('pTipo').value, chave_pix: chave };
-  $('pBtn').disabled = true;
-  try { await osDb.salvarPessoa(dados, os.editando); }
-  catch (er) { console.error(er); $('pErr').textContent = 'Não consegui salvar. Tente de novo.'; $('pBtn').disabled = false; return; }
-  $('pBtn').disabled = false;
-  aviso(os.editando ? 'Dados de ' + dados.nome + ' atualizados' : dados.nome + ' cadastrado(a)');
-  os.limparPessoa(); os.carregar();
+  $('osBtn').disabled = false;
+  ['osNome', 'osChave', 'osDesc', 'osValor'].forEach((k) => { $(k).value = ''; }); $('osChave').dataset.auto = '';
+  aviso(`OS lançada: ${brl(valor)} para ${nome}`);
+  $('osNome').focus(); os.carregar();
 });
 
 $('osMes').addEventListener('change', () => os.carregar());
@@ -1789,20 +1756,9 @@ $('tabOs').addEventListener('click', async (e) => {
   const acao = b.dataset.os;
   if (acao === 'copiar') {
     const ok = await copiarTexto(b.dataset.chave);
-    aviso(ok ? `Chave Pix de ${b.dataset.nome} copiada` : 'Não consegui copiar. Selecione a chave e copie à mão.');
+    aviso(ok ? `Chave Pix${b.dataset.nome ? ' de ' + b.dataset.nome : ''} copiada` : 'Não consegui copiar. Selecione a chave e copie à mão.');
     if (ok) { const t = b.innerHTML; b.innerHTML = '✓ Copiado'; setTimeout(() => { b.innerHTML = t; }, 1600); }
     return;
-  }
-  if (acao === 'editarP' || acao === 'removerP') {
-    const p = os.pessoasLista.find((x) => x.id === Number(b.closest('li')?.dataset.pid)); if (!p) return;
-    if (acao === 'editarP') {
-      os.editando = p.id; $('pNome').value = p.nome; $('pFuncao').value = p.funcao || ''; $('pTipo').value = p.tipo_chave || 'cpf'; $('pChave').value = p.chave_pix;
-      $('pBtn').textContent = 'Salvar alterações'; $('pNome').focus(); $('fPessoa').scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
-    }
-    if (!confirm(`Remover ${p.nome} da lista? As OS antigas dele(a) continuam no histórico.`)) return;
-    try { await osDb.salvarPessoa({ ativo: false }, p.id); aviso(p.nome + ' removido(a) da lista'); } catch (er) { console.error(er); aviso('Não consegui remover. Tente de novo.'); }
-    if (os.editando === p.id) os.limparPessoa();
-    return os.carregar();
   }
   const id = Number(b.closest('[data-id]')?.dataset.id); if (!id) return;
   let campos, msg;
