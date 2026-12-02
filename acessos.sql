@@ -309,3 +309,13 @@ create policy "guia os" on public.os_lancamentos for all to authenticated
 alter table public.os_lancamentos alter column pessoa_id drop not null;
 alter table public.os_lancamentos add column if not exists nome text check (nome is null or char_length(nome) between 1 and 60);
 alter table public.os_lancamentos add column if not exists chave_pix text check (chave_pix is null or char_length(chave_pix) between 3 and 120);
+
+-- 10c) Comprovantes das OS (fotos/PDF do Pix), guardados num cofre privado
+alter table public.os_lancamentos add column if not exists comprovante text;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('os-comprovantes', 'os-comprovantes', false, 15728640, array['image/jpeg','image/png','image/webp','image/heic','image/heif','application/pdf'])
+on conflict (id) do nothing;
+drop policy if exists "os comprovantes" on storage.objects;
+create policy "os comprovantes" on storage.objects for all to authenticated
+  using (bucket_id = 'os-comprovantes' and public.tenho_guia('os'))
+  with check (bucket_id = 'os-comprovantes' and public.tenho_guia('os'));
