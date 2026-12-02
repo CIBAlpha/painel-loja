@@ -77,7 +77,8 @@ begin
   end if;
   select coalesce(array_agg(distinct x), '{}') into g
   from unnest(coalesce(p_guias, '{}')) as x
-  where x in ('vendas','mercado','etiquetas','ifood','os');
+  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar');
+  if 'os_pagar' = any(g) and not 'os' = any(g) then g := g || 'os'::text; end if; -- quem paga também vê
 
   update public.usuarios
      set nome = coalesce(nullif(trim(p_nome), ''), nome), admin = p_admin, guias = g
@@ -319,3 +320,35 @@ drop policy if exists "os comprovantes" on storage.objects;
 create policy "os comprovantes" on storage.objects for all to authenticated
   using (bucket_id = 'os-comprovantes' and public.tenho_guia('os'))
   with check (bucket_id = 'os-comprovantes' and public.tenho_guia('os'));
+
+-- 10d) Papéis da OS:
+--   guia "os"       = lança OS e vê tudo (ex.: gerente). Depois de lançada, não altera.
+--   guia "os_pagar" = paga, cancela, desfaz e anexa comprovante (admin sempre pode).
+drop policy if exists "guia os" on public.os_lancamentos;
+drop policy if exists "os ver" on public.os_lancamentos;
+drop policy if exists "os lancar" on public.os_lancamentos;
+drop policy if exists "os alterar" on public.os_lancamentos;
+drop policy if exists "os apagar" on public.os_lancamentos;
+create policy "os ver" on public.os_lancamentos for select to authenticated
+  using (public.tenho_guia('os') or public.tenho_guia('os_pagar'));
+create policy "os lancar" on public.os_lancamentos for insert to authenticated
+  with check ((public.tenho_guia('os') or public.tenho_guia('os_pagar'))
+              and (public.tenho_guia('os_pagar') or (status = 'pendente' and pago_em is null and comprovante is null)));
+create policy "os alterar" on public.os_lancamentos for update to authenticated
+  using (public.tenho_guia('os_pagar')) with check (public.tenho_guia('os_pagar'));
+create policy "os apagar" on public.os_lancamentos for delete to authenticated
+  using (public.tenho_guia('os_pagar'));
+
+drop policy if exists "os comprovantes" on storage.objects;
+drop policy if exists "os comprovantes ver" on storage.objects;
+drop policy if exists "os comprovantes enviar" on storage.objects;
+drop policy if exists "os comprovantes trocar" on storage.objects;
+drop policy if exists "os comprovantes apagar" on storage.objects;
+create policy "os comprovantes ver" on storage.objects for select to authenticated
+  using (bucket_id = 'os-comprovantes' and (public.tenho_guia('os') or public.tenho_guia('os_pagar')));
+create policy "os comprovantes enviar" on storage.objects for insert to authenticated
+  with check (bucket_id = 'os-comprovantes' and public.tenho_guia('os_pagar'));
+create policy "os comprovantes trocar" on storage.objects for update to authenticated
+  using (bucket_id = 'os-comprovantes' and public.tenho_guia('os_pagar')) with check (bucket_id = 'os-comprovantes' and public.tenho_guia('os_pagar'));
+create policy "os comprovantes apagar" on storage.objects for delete to authenticated
+  using (bucket_id = 'os-comprovantes' and public.tenho_guia('os_pagar'));
