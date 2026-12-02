@@ -304,3 +304,8 @@ create policy "guia os" on public.os_pessoas for all to authenticated
 drop policy if exists "guia os" on public.os_lancamentos;
 create policy "guia os" on public.os_lancamentos for all to authenticated
   using (public.tenho_guia('os')) with check (public.tenho_guia('os'));
+
+-- 10b) OS simplificada: nome e chave Pix vão direto em cada OS (sem cadastro de pessoas)
+alter table public.os_lancamentos alter column pessoa_id drop not null;
+alter table public.os_lancamentos add column if not exists nome text check (nome is null or char_length(nome) between 1 and 60);
+alter table public.os_lancamentos add column if not exists chave_pix text check (chave_pix is null or char_length(chave_pix) between 3 and 120);
