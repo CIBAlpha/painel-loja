@@ -183,11 +183,13 @@ create table if not exists public.robo_ifood_msgs (
   enviado_em timestamptz not null default now(),
   pedido     text,
   loja       text,
-  tipo       text not null check (tipo in ('rota','avaliacao')),
+  tipo       text not null,
   modo       text,
   ok         boolean not null default true,
   erro       text
 );
+alter table public.robo_ifood_msgs drop constraint if exists robo_ifood_msgs_tipo_check;
+alter table public.robo_ifood_msgs add constraint robo_ifood_msgs_tipo_check check (tipo in ('rota','avaliacao','quase'));
 create index if not exists robo_ifood_msgs_quando_idx on public.robo_ifood_msgs (enviado_em desc);
 
 alter table public.robo_ifood_estado enable row level security;
@@ -224,10 +226,25 @@ begin
   end if;
   update public.robo_ifood_estado set visto_em = now(), info = p_info where id = 1 returning * into e;
   delete from public.robo_ifood_msgs where enviado_em < now() - interval '60 days';
-  return json_build_object('ligado', e.ligado, 'modo', e.modo);
+  return json_build_object('ligado', e.ligado, 'modo', e.modo, 'definido', e.alterado_em is not null);
 end $$;
 revoke all on function public.robo_ifood_ping(uuid, jsonb) from public;
 grant execute on function public.robo_ifood_ping(uuid, jsonb) to anon, authenticated;
+
+-- Mudança feita pela caixinha do robô no PC da loja (o Painel acompanha)
+create or replace function public.robo_ifood_definir_pc(p_chave uuid, p_ligado boolean, p_modo text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.robo_ifood_chave where id = 1 and chave = p_chave) then
+    raise exception 'Chave do robô inválida';
+  end if;
+  if p_modo not in ('teste','real') then raise exception 'Modo inválido'; end if;
+  update public.robo_ifood_estado
+     set ligado = p_ligado, modo = p_modo, alterado_em = now(), alterado_por = 'PC da loja'
+   where id = 1;
+end $$;
+revoke all on function public.robo_ifood_definir_pc(uuid, boolean, text) from public;
+grant execute on function public.robo_ifood_definir_pc(uuid, boolean, text) to anon, authenticated;
 
 -- Cada mensagem enviada (ou que deu erro) fica registrada
 create or replace function public.robo_ifood_registrar(p_chave uuid, p_pedido text, p_loja text, p_tipo text,
