@@ -1363,7 +1363,7 @@ const robo = {
     $('rErros').textContent = int(erros);
     $('rErrosBox').classList.toggle('erro', erros > 0);
     $('rLista').innerHTML = this.msgs.length ? this.msgs.slice(0, 60).map((x) => {
-      const tipo = x.tipo === 'rota' ? 'Saiu para entrega' : 'Pedido de avaliação';
+      const tipo = x.tipo === 'rota' ? 'Saiu para entrega' : x.tipo === 'quase' ? 'Pedido quase pronto' : 'Pedido de avaliação';
       const tag = !x.ok ? '<span class="rtag falha">Erro</span>' : x.modo === 'teste' ? '<span class="rtag teste">Teste</span>' : `<span class="rtag ${x.tipo}">Enviada</span>`;
       const det = [x.pedido ? 'Pedido #' + x.pedido : '', x.loja || '', !x.ok && x.erro ? x.erro : ''].filter(Boolean).join(' · ');
       return `<li><time>${hhmm(x.enviado_em)}</time><div>${tipo}${det ? `<small>${esc(det)}</small>` : ''}</div>${tag}</li>`;
