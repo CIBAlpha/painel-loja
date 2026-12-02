@@ -378,6 +378,7 @@
     background:var(--cor,#231F20);color:#fff;font:700 clamp(10px,1.6cqw,15px)/1 var(--display);letter-spacing:.04em;padding:.55cqw 1.1cqw;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
   .sala-info{position:absolute;right:3%;bottom:4%;display:inline-flex;align-items:center;gap:.6cqw;background:rgba(255,255,255,.94);color:#231F20;
     font:600 clamp(10px,1.35cqw,14px)/1.1 var(--body);padding:.6cqw 1cqw;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+  .sala-info.topo{top:2.6cqw;bottom:auto;left:3%;right:auto}
   .sala-info i{flex:none;width:.95cqw;height:.95cqw;min-width:8px;min-height:8px;border-radius:50%;background:var(--bar2)}
   .sala-info.ok i{background:#1E8A4F;box-shadow:0 0 0 3px rgba(30,138,79,.25)}
   .sala-info.warn i{background:#E2A21F}
@@ -423,6 +424,36 @@
     .bolha{transform-box:fill-box}
   }
   .etq-sai{transform-box:fill-box}
+
+
+  /* bonecos que andam: vão ao bebedouro quando a sala está parada */
+  .robo-anda,.func-anda,.passo,.gole,.braco,.olhos,.respira,.fumaca{transform-box:fill-box}
+  .gole{opacity:0}
+  .olhos{transform-origin:center}
+  .braco.be{transform-origin:100% 0}.braco.bd{transform-origin:0 0}
+  @keyframes rAnda{0%,8%{transform:translate(0,0)}14%{transform:translate(-70px,0)}24%{transform:translate(-70px,138px)}34%,62%{transform:translate(150px,138px)}72%{transform:translate(-70px,138px)}82%{transform:translate(-70px,0)}88%,100%{transform:translate(0,0)}}
+  @keyframes fAnda{0%,8%{transform:translate(0,0)}14%{transform:translate(51px,0)}24%{transform:translate(51px,140px)}34%,62%{transform:translate(-185px,140px)}72%{transform:translate(51px,140px)}82%{transform:translate(51px,0)}88%,100%{transform:translate(0,0)}}
+  @keyframes gole{0%,35%{opacity:0}38%,59%{opacity:1}62%,100%{opacity:0}}
+  @keyframes passo{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes digitaE{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+  @keyframes digitaD{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
+  @keyframes piscaOlho{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+  @keyframes respiraK{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}
+  @keyframes fumacaK{0%{transform:translateY(4px);opacity:0}40%{opacity:.8}100%{transform:translateY(-8px);opacity:0}}
+  @media (prefers-reduced-motion:no-preference){
+    .olhos{animation:piscaOlho 4.5s infinite}
+    .respira{animation:respiraK 3.5s ease-in-out infinite}
+    .fumaca{animation:fumacaK 2.6s ease-out infinite}.fumaca.f2{animation-delay:1.3s}
+    .cena[data-robo="ok"]:not(.robo-ocioso) .braco.be{animation:digitaE .45s ease-in-out infinite}
+    .cena[data-robo="ok"]:not(.robo-ocioso) .braco.bd{animation:digitaD .45s ease-in-out infinite .2s}
+    .cena.robo-ocioso .robo-anda{animation:rAnda 24s linear infinite}
+    .cena.robo-ocioso .gole.gr,.cena.func-ocioso .gole.gf{animation:gole 24s linear infinite}
+    .cena.robo-ocioso .robo-anda .passo{animation:passo .5s ease-in-out infinite}
+    .cena.func-ocioso .func-anda{animation:fAnda 24s linear infinite}
+    .cena.func-ocioso .func-anda .passo{animation:passo .5s ease-in-out infinite}
+    .cena.func-ocioso .etq-sai{animation:none}
+  }
+  .cena.robo-ocioso .bolhas{opacity:0}.cena.robo-ocioso .tela-msg{opacity:.25}
 
   /* ---------- Sala iFood ---------- */
   .rhero{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
@@ -552,7 +583,7 @@
             <pattern id="pPisoM" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#E5F1E4"/><path d="M0 27.5h28M27.5 0v28" stroke="#CFE3CD" stroke-width="1"/></pattern>
             <pattern id="pPisoC" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#ECE8E3"/><path d="M0 21.5h22M21.5 0v22" stroke="#DED8D1" stroke-width="1"/></pattern>
             <symbol id="planta" viewBox="0 0 40 56"><path d="M20 30C8 26 4 14 8 6c6 4 10 12 12 24zM20 30c12-4 16-16 12-24-6 4-10 12-12 24zM20 32C10 34 2 28 0 20c8 0 16 4 20 12zM20 32c10 2 18-4 20-12-8 0-16 4-20 12z" fill="#3E9A5B"/><path d="M20 30v8" stroke="#2C7444" stroke-width="2"/><path d="M10 38h20l-3 18H13z" fill="#C8102E"/><path d="M9 37h22v4H9z" fill="#9A0C23"/></symbol>
-            <symbol id="pessoa" viewBox="0 0 60 90"><path d="M8 90c0-22 9-36 22-36s22 14 22 36z" fill="currentColor"/><circle cx="30" cy="32" r="18" fill="#E8B48A"/><path d="M12 30c0-14 8-20 18-20s18 6 18 20c-4-6-10-9-18-9s-14 3-18 9z" fill="#2B211E"/><circle cx="23.5" cy="34" r="2.2" fill="#2B211E"/><circle cx="36.5" cy="34" r="2.2" fill="#2B211E"/><path d="M25 42q5 4 10 0" stroke="#2B211E" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+            <symbol id="pessoa" viewBox="0 0 60 90"><path d="M8 90c0-22 9-36 22-36s22 14 22 36z" fill="currentColor"/><circle cx="30" cy="32" r="18" fill="#E8B48A"/><path d="M12 30c0-14 8-20 18-20s18 6 18 20c-4-6-10-9-18-9s-14 3-18 9z" fill="#2B211E"/><g class="olhos"><circle cx="23.5" cy="34" r="2.2" fill="#2B211E"/><circle cx="36.5" cy="34" r="2.2" fill="#2B211E"/></g><path d="M25 42q5 4 10 0" stroke="#2B211E" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
           </defs>
 
           <!-- prédio -->
@@ -561,6 +592,7 @@
           <rect x="34" y="304" width="932" height="46" fill="#D8D1C9"/>
           <rect x="60" y="311" width="880" height="32" rx="4" fill="#C8102E"/>
           <rect x="66" y="316" width="868" height="22" rx="2" fill="none" stroke="#F2B33D" stroke-width="2"/>
+          <rect x="40" y="290" width="62" height="14" fill="#D9B98A"/><rect x="588" y="290" width="60" height="14" fill="#D9B98A"/>
 
           <!-- ===== SALA iFOOD ===== -->
           <g class="sala-ifood">
@@ -574,15 +606,20 @@
             <rect x="272" y="42" width="40" height="34" rx="8" fill="#2B211E"/>
             <circle class="robo-luz" cx="292" cy="59" r="10"/>
             <!-- robô -->
+            <use href="#planta" x="292" y="230" width="32" height="46"/>
+            <g class="robo-anda"><g class="passo">
             <g class="robo">
+              <circle cx="127" cy="199" r="7" fill="#4A4F57"/><circle cx="153" cy="199" r="7" fill="#4A4F57"/>
               <line x1="140" y1="106" x2="140" y2="120" stroke="#6E6866" stroke-width="3"/>
               <circle class="robo-antena" cx="140" cy="103" r="6"/>
               <rect x="112" y="120" width="56" height="44" rx="12" fill="#D9DEE3" stroke="#8B95A0" stroke-width="2.5"/>
               <rect x="120" y="130" width="40" height="22" rx="7" fill="#2B2F36"/>
-              <circle class="robo-olho" cx="132" cy="141" r="4.5"/><circle class="robo-olho" cx="148" cy="141" r="4.5"/>
+              <g class="olhos"><circle class="robo-olho" cx="132" cy="141" r="4.5"/><circle class="robo-olho" cx="148" cy="141" r="4.5"/></g>
               <rect x="118" y="164" width="44" height="30" rx="8" fill="#C8102E"/>
               <rect x="133" y="172" width="14" height="8" rx="2" fill="#F2B33D"/>
-              <path d="M118 172l-14 18M162 172l18 16" stroke="#8B95A0" stroke-width="6" stroke-linecap="round"/>
+              <path class="braco be" d="M118 172l-14 18" stroke="#8B95A0" stroke-width="6" stroke-linecap="round"/><path class="braco bd" d="M162 172l18 16" stroke="#8B95A0" stroke-width="6" stroke-linecap="round"/>
+            </g>
+            </g>
             </g>
             <!-- mesa, monitor e teclado -->
             <rect x="200" y="140" width="76" height="50" rx="6" fill="#2B2F36"/><rect x="206" y="146" width="64" height="38" rx="3" fill="#F7F7F7"/>
@@ -590,7 +627,7 @@
             <rect class="tela-msg m2" x="227" y="163" width="38" height="8" rx="4" fill="#3E9A5B"/>
             <rect class="tela-msg m3" x="211" y="175" width="30" height="6" rx="3" fill="#C8102E"/>
             <rect x="232" y="190" width="12" height="10" fill="#2B2F36"/>
-            <rect x="86" y="198" width="210" height="12" rx="3" fill="#A97A4D"/><rect x="92" y="210" width="198" height="44" fill="#8E6440"/>
+            <rect x="112" y="198" width="190" height="12" rx="3" fill="#A97A4D"/><rect x="118" y="210" width="178" height="44" fill="#8E6440"/>
             <rect x="150" y="192" width="60" height="7" rx="2" fill="#4A4F57"/>
             <!-- balões de mensagem saindo -->
             <g class="bolhas">
@@ -600,12 +637,8 @@
             <!-- zzz e alerta -->
             <text class="zzz" x="176" y="112" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="22" fill="#6E6866">z<tspan dy="-8" font-size="17">z</tspan><tspan dy="-8" font-size="13">z</tspan></text>
             <g class="alerta"><circle cx="176" cy="104" r="13" fill="#C8102E"/><text x="176" y="110" text-anchor="middle" font-weight="700" font-size="17" fill="#fff">!</text></g>
-            <!-- bag de entrega -->
-            <rect x="44" y="222" width="40" height="36" rx="5" fill="#C8102E"/><rect x="44" y="222" width="40" height="9" fill="#9A0C23"/><path d="M54 222c0-9 20-9 20 0" fill="none" stroke="#3A2E2B" stroke-width="3"/>
-            <use href="#planta" x="292" y="230" width="32" height="46"/>
           </g>
-          <rect x="150" y="290" width="62" height="14" fill="#D9B98A"/>
-
+          
           <!-- ===== SALA ETIQUETA ===== -->
           <g>
             <rect x="344" y="34" width="306" height="256" fill="url(#pPisoA)"/>
@@ -619,18 +652,17 @@
             <!-- cartaz validade -->
             <rect x="540" y="42" width="92" height="34" rx="5" fill="#fff" stroke="#A9BCD2" stroke-width="2"/><text x="586" y="56" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="11" fill="#231F20">VALIDADE</text><path d="M552 64h68M552 70h48" stroke="#C8D3E0" stroke-width="3"/>
             <!-- funcionário -->
-            <use href="#pessoa" x="540" y="118" width="58" height="86" style="color:#3B6FB6"/>
+            <use href="#planta" x="350" y="232" width="32" height="46"/>
+            <g class="func-anda"><g class="passo"><use href="#pessoa" x="540" y="118" width="58" height="86" style="color:#3B6FB6"/></g></g>
             <!-- balcão e impressora -->
-            <rect x="370" y="198" width="260" height="12" rx="3" fill="#B9C3CF"/><rect x="376" y="210" width="248" height="44" fill="#97A3B1"/>
+            <rect x="366" y="198" width="220" height="12" rx="3" fill="#B9C3CF"/><rect x="372" y="210" width="208" height="44" fill="#97A3B1"/>
             <rect x="400" y="160" width="80" height="38" rx="7" fill="#4A4F57"/><rect x="408" y="168" width="64" height="7" rx="2" fill="#2B2F36"/><circle cx="466" cy="187" r="4" fill="#3E9A5B"/>
             <g class="etq-sai"><rect x="420" y="146" width="40" height="24" rx="2" fill="#fff" stroke="#D6DEE8"/><path d="M426 154h28M426 161h18" stroke="#231F20" stroke-width="2.2"/></g>
             <!-- potes etiquetados no balcão -->
             <rect x="500" y="172" width="26" height="26" rx="4" fill="#F7F7F7" stroke="#C8D3E0" stroke-width="2"/><rect x="503" y="181" width="20" height="8" fill="#F2B33D"/>
             <rect x="490" y="150" width="0" height="0"/>
-            <use href="#planta" x="606" y="230" width="32" height="46"/>
           </g>
-          <rect x="468" y="290" width="62" height="14" fill="#D9B98A"/>
-
+          
           <!-- ===== SALA MERCADO ===== -->
           <g>
             <rect x="664" y="34" width="302" height="256" fill="url(#pPisoM)"/>
@@ -680,13 +712,13 @@
             <rect x="150" y="468" width="290" height="124" rx="16" fill="#9A0C23"/><rect x="160" y="478" width="270" height="104" rx="12" fill="none" stroke="#F2B33D" stroke-width="3"/>
             <!-- cadeira e chefe -->
             <rect x="256" y="436" width="76" height="80" rx="16" fill="#231F20"/>
-            <use href="#pessoa" x="258" y="432" width="72" height="104" style="color:#231F20"/>
+            <g class="respira"><use href="#pessoa" x="258" y="432" width="72" height="104" style="color:#231F20"/>
             <path d="M291 488l3 6-3 18-3-18z" fill="#C8102E"/><path d="M286 482h10l-5 7z" fill="#fff"/>
-            <path d="M282 440l3-10 6 6 6-6 3 10z" fill="#F2B33D"/>
+            <path d="M282 440l3-10 6 6 6-6 3 10z" fill="#F2B33D"/></g>
             <!-- mesa -->
             <rect x="186" y="520" width="216" height="14" rx="4" fill="#5E3E24"/><rect x="194" y="534" width="200" height="48" fill="#7A5232"/><rect x="270" y="546" width="48" height="16" rx="3" fill="#F2B33D"/><text x="294" y="558" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="10" fill="#231F20">CHEFE</text>
             <rect x="210" y="504" width="44" height="16" rx="2" fill="#8B95A0"/><rect x="214" y="498" width="36" height="8" rx="1" fill="#4A4F57"/>
-            <rect x="350" y="508" width="20" height="12" rx="2" fill="#fff"/><path d="M370 512h5v5h-5" fill="none" stroke="#fff" stroke-width="2"/>
+            <rect x="350" y="508" width="20" height="12" rx="2" fill="#fff"/><path d="M370 512h5v5h-5" fill="none" stroke="#fff" stroke-width="2"/><path class="fumaca f1" d="M355 502c-4-5 4-8 0-13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/><path class="fumaca f2" d="M364 502c-4-5 4-8 0-13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>
             <!-- sofá -->
             <rect x="456" y="520" width="92" height="56" rx="12" fill="#3B6FB6"/><rect x="462" y="540" width="80" height="30" rx="8" fill="#5A8BD0"/>
             <use href="#planta" x="46" y="540" width="40" height="56"/>
@@ -709,6 +741,15 @@
           </g>
           <rect x="842" y="350" width="62" height="14" fill="#D9B98A"/>
           <use href="#planta" x="36" y="300" width="26" height="40"/><use href="#planta" x="938" y="300" width="26" height="40"/>
+          <g class="bebedouro">
+            <rect x="325" y="270" width="24" height="28" rx="8" fill="#9FD6F5" stroke="#5FB3E3" stroke-width="2"/><rect x="331" y="266" width="12" height="6" rx="2" fill="#5FB3E3"/>
+            <path class="agua" d="M330 286h14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+            <rect x="320" y="297" width="34" height="50" rx="5" fill="#F4F6F8" stroke="#B9C3CF" stroke-width="2"/>
+            <circle cx="331" cy="309" r="3.5" fill="#3B9BD9"/><circle cx="343" cy="309" r="3.5" fill="#C8102E"/><rect x="326" y="318" width="22" height="4" rx="2" fill="#B9C3CF"/>
+            <path d="M357 330h8l-1.5 14h-5z" fill="#fff" stroke="#B9C3CF"/>
+          </g>
+          <g class="gole gr"><rect x="266" y="224" width="40" height="26" rx="11" fill="#fff" stroke="#3B9BD9" stroke-width="2"/><text x="286" y="242" text-anchor="middle" font-size="14">💧</text></g>
+          <g class="gole gf"><rect x="366" y="236" width="40" height="26" rx="11" fill="#fff" stroke="#3B9BD9" stroke-width="2"/><text x="386" y="254" text-anchor="middle" font-size="14">💬</text></g>
         </svg>
         <!-- áreas clicáveis, nomes e números (preenchidos pelo script) -->
         <div class="cena-camada" id="cenaCamada"></div>
@@ -1341,6 +1382,14 @@ function roboCurto(e, msgsHoje) {
   return [c, s === 'ok' ? `${t} · ${int(msgsHoje)} hoje` : t];
 }
 
+// Quanto tempo sem movimento para o boneco ir ao bebedouro
+const PARADO_IFOOD_MIN = 20, PARADO_ETQ_MIN = 30;
+const minDesde = (ts) => ts ? (Date.now() - new Date(ts).getTime()) / 60e3 : Infinity;
+const ultimaMsg = (msgs) => (msgs || []).reduce((m, x) => (!m || x.enviado_em > m ? x.enviado_em : m), null);
+function roboOcioso(e, msgs) {
+  const st = roboEstado(e);
+  return (st === 'ok' || st === 'teste') && minDesde(ultimaMsg(msgs)) > PARADO_IFOOD_MIN;
+}
 const inicio = {
   dados: {},
   async carregar() {
@@ -1348,7 +1397,7 @@ const inicio = {
     const [v, m, e, r] = await Promise.all([
       pode('vendas') ? (DEMO ? Promise.resolve({ data: dadosDemo(agora).ult }) : sb.from('vendas_snapshot').select('coletado_em,dia,dados').order('coletado_em', { ascending: false }).limit(1).maybeSingle()) : null,
       pode('mercado') ? sb.from('mercado_itens').select('texto,qtd').is('pego_em', null).order('pedido_em') : null,
-      pode('etiquetas') ? sb.from('etq_impressoes').select('qtd').gte('impresso_em', meia).limit(5000) : null,
+      pode('etiquetas') ? sb.from('etq_impressoes').select('qtd,impresso_em').gte('impresso_em', meia).limit(5000) : null,
       pode('ifood') ? robo.buscar() : null,
     ]);
     this.dados = { v, m, e, r, hoje };
@@ -1379,7 +1428,9 @@ const inicio = {
       </a>`);
     }
     if (r) {
-      const msgs = (r.msgs || []).filter((x) => x.ok), [cls, txt] = roboCurto(r.est, msgs.length);
+      const msgs = (r.msgs || []).filter((x) => x.ok);
+      let [cls, txt] = roboCurto(r.est, msgs.length);
+      if (roboOcioso(r.est, r.msgs)) { const u = ultimaMsg(r.msgs); txt = u ? 'iFood parado ' + idadeTxt(u) : 'Nenhum pedido ainda hoje'; cls = 'warn'; }
       info.ifood = [cls, txt];
       const st = roboEstado(r.est);
       cards.push(`<a class="card-link" href="#ifood">
@@ -1402,6 +1453,7 @@ const inicio = {
     }
     if (e) {
       const tot = (e.data || []).reduce((t, x) => t + Number(x.qtd || 0), 0);
+      this.ultEtq = (e.data || []).reduce((m, x) => (!m || x.impresso_em > m ? x.impresso_em : m), null);
       info.etiquetas = ['', `${int(tot)} ${tot === 1 ? 'etiqueta' : 'etiquetas'} hoje`];
       cards.push(`<a class="card-link" href="#etiquetas">
         <div class="card-top"><span class="card-ico">${ICO.etiquetas}</span><span class="card-go">Imprimir →</span></div>
@@ -1414,11 +1466,14 @@ const inicio = {
     this.cena(info, fatHoje);
   },
   cena(info, fatHoje) {
-    $('cena').dataset.robo = pode('ifood') ? roboEstado(robo.est) : 'nunca';
+    const c = $('cena');
+    c.dataset.robo = pode('ifood') ? roboEstado(robo.est) : 'nunca';
+    c.classList.toggle('robo-ocioso', pode('ifood') && roboOcioso(robo.est, robo.msgs));
+    c.classList.toggle('func-ocioso', minDesde(this.ultEtq) > PARADO_ETQ_MIN);
     const salas = SALAS.map((s) => {
       const ok = pode(s.id), [cls, txt] = info[s.id] || ['', ''];
       const conteudo = `<span class="sala-nome" style="--cor:${s.cor}">${s.nome}</span>`
-        + (ok ? (txt ? `<span class="sala-info ${cls}"><i></i>${esc(txt)}</span>` : '') : '<span class="sala-cad" aria-hidden="true">🔒</span>');
+        + (ok ? (txt ? `<span class="sala-info ${cls}${s.y < 300 ? ' topo' : ''}"><i></i>${esc(txt)}</span>` : '') : '<span class="sala-cad" aria-hidden="true">🔒</span>');
       return ok
         ? `<a class="sala-hit" href="#${s.id}" style="${posPct(s)}" aria-label="${esc(s.nome)}${txt ? ': ' + esc(txt) : ''}">${conteudo}</a>`
         : `<span class="sala-hit trancada" style="${posPct(s)}" title="Sem acesso a esta sala">${conteudo}</span>`;
@@ -1443,7 +1498,7 @@ function demoRobo() {
   const agora = Date.now(), msgs = [];
   const lojas = ['China in Box - Alphaville'];
   for (let i = 0; i < 26; i++) {
-    const t = agora - i * 23 * 60e3 - 4 * 60e3;
+    const t = agora - i * 23 * 60e3 - (new URLSearchParams(location.search).has('parado') ? 35 : 4) * 60e3;
     msgs.push({ id: i, enviado_em: new Date(t).toISOString(), pedido: String(8000 - i * 7), loja: lojas[0], tipo: i % 2 ? 'avaliacao' : 'rota', modo: 'real', ok: i !== 5, erro: i === 5 ? 'Não achei o campo do chat' : null });
   }
   return { est: robo.est || { ligado: true, modo: 'real', visto_em: new Date(agora - 40e3).toISOString(), alterado_em: new Date(agora - 3 * 3600e3).toISOString(), alterado_por: 'Demonstração', info: { gestor: true, versao: '1.0' } }, msgs };
