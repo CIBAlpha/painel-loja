@@ -15,7 +15,7 @@
 <title>Painel Alphaville</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
   const SUPABASE_URL = 'https://vncwdtbpiwfnzdjpjnjb.supabase.co';
@@ -365,6 +365,91 @@
     .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     .card-link{min-height:0}
   }
+
+  /* ---------- Escritório (pixel art) ---------- */
+  .px-area{position:relative;max-width:1024px;margin:0 auto}
+  .px-wrap{position:relative;width:100%;aspect-ratio:512/320;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:#1E1918;container-type:inline-size}
+  .px-canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+  .px-camada{position:absolute;inset:0;pointer-events:none}
+  .px-sala{position:absolute;pointer-events:auto;display:inline-flex;align-items:center;gap:.8cqw;border:0;cursor:pointer;background:var(--cor);color:#fff;
+    font:400 clamp(7px,1.2cqw,12px)/1 'Silkscreen',monospace;padding:.55cqw .8cqw;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap}
+  .px-st{display:inline-flex;align-items:center;gap:.5cqw;background:rgba(0,0,0,.3);padding:.3cqw .6cqw;border-radius:2px;font:600 clamp(7px,1.15cqw,12px)/1 var(--body)}
+  .px-st i{width:.65cqw;height:.65cqw;min-width:5px;min-height:5px;border-radius:1px;background:#bbb}
+  .px-st.ok i{background:#2ECC71}.px-st.warn i{background:#F2B33D}.px-st.bad i{background:#FF4D5E;animation:pxPisca 1s steps(2) infinite}
+  @keyframes pxPisca{50%{opacity:.2}}
+  .px-nome{position:absolute;transform:translate(-50%,-100%);background:rgba(20,16,15,.8);color:#fff;font:400 clamp(6px,.95cqw,10px)/1 'Silkscreen',monospace;padding:.3cqw .6cqw;border-radius:2px;white-space:nowrap}
+  .px-tv{position:absolute;display:grid;place-items:center;color:#fff;font:400 clamp(6px,1.1cqw,11px)/1 'Silkscreen',monospace}
+  .px-dialogo{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);width:min(92%,520px);background:#1E2433;color:#E9ECF2;border:3px solid #6B7FA8;
+    box-shadow:0 0 0 3px #1E2433,0 8px 24px rgba(0,0,0,.4);border-radius:4px;padding:12px 14px;font:15px/1.45 var(--body);z-index:2}
+  .px-dtop{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px dashed #4A587A;padding-bottom:6px;margin-bottom:8px}
+  .px-dtop b{font:400 14px 'Silkscreen',monospace;color:#9FD6F5}
+  .px-x{border:0;background:none;color:#E9ECF2;font-size:24px;cursor:pointer;line-height:1;padding:0 4px;min-width:32px;min-height:32px}
+  .px-dialogo p{margin:0 0 10px}
+  .px-entrar{border:0;background:#C8102E;color:#fff;font:400 13px 'Silkscreen',monospace;padding:9px 14px;border-radius:3px;cursor:pointer;box-shadow:0 3px 0 #9A0C23;min-height:40px}
+  .px-entrar:hover{background:#9A0C23}
+  .px-dica{color:var(--muted);font-size:13px;text-align:center;margin:12px 0 0}
+  @media (max-width:640px){
+    .px-canvas{image-rendering:auto}
+    .px-st,.px-nome{display:none}
+    .px-dialogo{position:static;transform:none;width:100%;margin-top:12px;font-size:14px}
+  }
+
+  /* ---------- Sala iFood ---------- */
+  .rhero{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+  .rbot{width:96px;height:96px;border-radius:22px;display:grid;place-items:center;background:var(--neutral)}
+  .rbot svg{width:70px;height:70px}
+  .rhero[data-e="ok"] .rbot{background:var(--good-soft)}
+  .rhero[data-e="teste"] .rbot{background:#FCF1D8}
+  .rhero[data-e="semsinal"] .rbot,.rhero[data-e="semaba"] .rbot{background:var(--soft)}
+  @media (prefers-color-scheme:dark){.rhero[data-e="teste"] .rbot{background:#3A2F17}}
+  .rbot .luz{fill:#8B95A0} .rbot .olho{fill:#5C6570}
+  .rhero[data-e="ok"] .rbot .luz{fill:#2ECC71} .rhero[data-e="ok"] .rbot .olho{fill:#7CFFB2}
+  .rhero[data-e="teste"] .rbot .luz{fill:#F2B33D} .rhero[data-e="teste"] .rbot .olho{fill:#FFE07A}
+  .rhero[data-e="semsinal"] .rbot .luz,.rhero[data-e="semaba"] .rbot .luz{fill:#C8102E}
+  .restado{font:700 34px/1 var(--display);margin:0}
+  .rhero[data-e="ok"] .restado{color:var(--good)}
+  .rhero[data-e="teste"] .restado{color:var(--gold-ink)}
+  .rhero[data-e="semsinal"] .restado,.rhero[data-e="semaba"] .restado{color:var(--red)}
+  .rhero[data-e="desligado"] .restado,.rhero[data-e="nunca"] .restado{color:var(--muted)}
+  .rdesc{margin:6px 0 0;color:var(--muted);font-size:15px;max-width:52ch}
+  .rcontrole{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+  .chave-lg{display:inline-flex;align-items:center;gap:12px;border:0;background:none;cursor:pointer;font:700 20px var(--display);color:var(--ink);padding:4px}
+  .chave-lg .trilho{width:76px;height:42px;border-radius:999px;background:var(--bar);position:relative;transition:background .2s;flex:none}
+  .chave-lg .trilho::after{content:"";position:absolute;top:4px;left:4px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
+  .chave-lg[aria-checked="true"] .trilho{background:var(--good)}
+  .chave-lg[aria-checked="true"] .trilho::after{transform:translateX(34px)}
+  .chave-lg:disabled{cursor:not-allowed;opacity:.6}
+  .rnota{font-size:13px;color:var(--muted);margin:0;text-align:right}
+  .rnums{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+  .rnums .panel p{margin:0;color:var(--muted);font-size:14px}
+  .rnums .panel strong{display:block;font:700 44px/1.05 var(--display);margin:4px 0 0}
+  .rnums .panel.erro strong{color:var(--red)}
+  .rlist{list-style:none;margin:0;padding:0}
+  .rlist li{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+  .rlist li:first-child{border-top:0}
+  .rlist time{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
+  .rlist small{display:block;color:var(--muted);font-size:13px}
+  .rtag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--neutral);color:var(--muted)}
+  .rtag.rota{background:var(--soft);color:var(--soft-ink)}
+  .rtag.avaliacao{background:var(--good-soft);color:var(--good)}
+  .rtag.falha{background:var(--red);color:#fff}
+  .rtag.teste{background:#FCF1D8;color:#9A6A10}
+  .rcon dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:15px}
+  .rcon dt{color:var(--muted)} .rcon dd{margin:0;font-weight:600}
+  .rcon code{font-size:13px;background:var(--neutral);padding:3px 6px;border-radius:6px;word-break:break-all}
+  @media (max-width:900px){
+    .rhero{grid-template-columns:auto 1fr}
+    .rcontrole{grid-column:1/-1;align-items:stretch}
+    .rcontrole .seg{align-self:flex-start}
+    .rnota{text-align:left}
+    .rnums{grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .rnums .panel{padding:14px}
+    .rnums .panel strong{font-size:34px}
+    .rnums .panel p{font-size:13px}
+    .rbot{width:72px;height:72px;border-radius:18px}
+    .rbot svg{width:54px;height:54px}
+    .restado{font-size:28px}
+  }
   @media (prefers-reduced-motion:no-preference){
     .fat{animation:sobe .5s ease-out both}
     @keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -382,7 +467,7 @@
     </svg>
     <div>
       <h1>Tudo da loja num lugar só.</h1>
-      <p>Vendas ao vivo, lista do mercado e etiquetas da unidade Alphaville. Cada pessoa vê só o que precisa.</p>
+      <p>Vendas ao vivo, robô do iFood, lista do mercado e etiquetas da unidade Alphaville. Cada pessoa vê só o que precisa.</p>
     </div>
   </section>
   <section class="login-form">
@@ -500,6 +585,49 @@
       </section>
     </div>
 
+    <!-- ===== ESCRITÓRIO (pixel art) ===== -->
+    <div id="tabEscritorio" class="hidden">
+      <div class="px-area" id="escCont"></div>
+      <p class="px-dica">Toque numa sala ou num boneco para ver o que está acontecendo lá.</p>
+    </div>
+
+    <!-- ===== SALA iFOOD (robô de mensagens) ===== -->
+    <div id="tabIfood" class="hidden">
+      <section class="panel rhero" id="rHero" data-e="nunca">
+        <div class="rbot" aria-hidden="true"><svg viewBox="0 0 70 70"><line x1="35" y1="6" x2="35" y2="16" stroke="#6E6866" stroke-width="3"/><circle class="luz" cx="35" cy="6" r="5"/><rect x="12" y="16" width="46" height="36" rx="10" fill="#D9DEE3" stroke="#8B95A0" stroke-width="2.5"/><rect x="18" y="24" width="34" height="18" rx="6" fill="#2B2F36"/><circle class="olho" cx="28" cy="33" r="4"/><circle class="olho" cx="42" cy="33" r="4"/><rect x="20" y="52" width="30" height="16" rx="5" fill="#C8102E"/></svg></div>
+        <div>
+          <p class="restado" id="rEstado">Carregando…</p>
+          <p class="rdesc" id="rDesc"></p>
+        </div>
+        <div class="rcontrole">
+          <button class="chave-lg" id="rChave" type="button" role="switch" aria-checked="false" aria-label="Robô ligado"><span class="trilho"></span><span id="rChaveTxt">Desligado</span></button>
+          <div class="seg" role="group" aria-label="Modo do robô">
+            <button type="button" aria-pressed="true" data-modo="teste">Modo teste</button>
+            <button type="button" aria-pressed="false" data-modo="real">Envio de verdade</button>
+          </div>
+          <p class="rnota" id="rNota"></p>
+        </div>
+      </section>
+
+      <div class="rnums">
+        <div class="panel"><p>Saiu para entrega</p><strong class="num" id="rRota">—</strong></div>
+        <div class="panel"><p>Pedido de avaliação</p><strong class="num" id="rAval">—</strong></div>
+        <div class="panel" id="rErrosBox"><p>Erros</p><strong class="num" id="rErros">—</strong></div>
+      </div>
+
+      <section class="panel" style="margin-top:16px">
+        <h2>Mensagens de hoje</h2>
+        <p class="sub">As mais recentes primeiro. Atualiza sozinho.</p>
+        <ul class="rlist" id="rLista"><li><span></span><span class="empty">Carregando…</span><span></span></li></ul>
+      </section>
+
+      <section class="panel rcon hidden" style="margin-top:16px" id="rCon">
+        <h2>Ligação com o PC da loja</h2>
+        <p class="sub">Informações para conferir se o robô está conversando com o Painel.</p>
+        <dl id="rConDl"></dl>
+      </section>
+    </div>
+
     <!-- ===== MERCADO ===== -->
     <div id="tabMercado" class="hidden">
       <section class="panel">
@@ -576,6 +704,7 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="escritorio.js"></script>
 <script>
 const DEMO = new URLSearchParams(location.search).has('demo');
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -839,22 +968,25 @@ const GUIAS = [
   { id: 'vendas', nome: 'Vendas' },
   { id: 'mercado', nome: 'Mercado' },
   { id: 'etiquetas', nome: 'Etiqueta Fácil' },
+  { id: 'ifood', nome: 'Sala iFood' },
 ];
-const NOMES = { inicio: 'Início', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
-const CURTOS = { inicio: 'Início', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
+const NOMES = { inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
+const CURTOS = { inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {
   inicio: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+  escritorio: svg('<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-5h4v5"/><path d="M9 10h.01M15 10h.01M9 13h.01M15 13h.01"/>'),
+  ifood: svg('<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3.5" r=".8"/><path d="M9 13.5h.01M15 13.5h.01"/><path d="M9.5 17h5"/>'),
   vendas: svg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),
   mercado: svg('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="17" cy="20.5" r="1.2"/>'),
   etiquetas: svg('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
   usuarios: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
 };
-const ABAS = ['inicio', 'vendas', 'mercado', 'etiquetas', 'usuarios'];
+const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'usuarios'];
 const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
 const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a));
-const pode = (a) => a === 'inicio' ? ['vendas', 'mercado', 'etiquetas'].filter(podeGuia).length >= 2 : podeGuia(a);
+const pode = (a) => a === 'escritorio' ? ['vendas', 'ifood', 'mercado', 'etiquetas'].some(podeGuia) : a === 'inicio' ? ['vendas', 'ifood', 'mercado', 'etiquetas'].filter(podeGuia).length >= 2 : podeGuia(a);
 const noMenu = (a) => a !== 'usuarios'; // Configurações fica separado, perto do nome
 const abasPermitidas = () => ABAS.filter(pode);
 const appAberto = () => !$('app').classList.contains('hidden');
@@ -914,10 +1046,12 @@ function irAba() {
   $('btnAtualizar').classList.toggle('hidden', a !== 'vendas' || !eu.admin || DEMO);
   document.querySelectorAll('#tabs a, #bottomNav a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
   $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
-  $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : dataHoje();
-  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.' }[a] || '';
+  $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : a === 'escritorio' ? 'Sua loja ao vivo: os bonecos mostram o que está acontecendo' : dataHoje();
+  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.' }[a] || '';
   document.title = a && a !== 'inicio' ? NOMES[a] + ' · Painel Alphaville' : 'Painel Alphaville';
   if (a !== 'mercado') merc.parar();
+  if (a !== 'ifood' && a !== 'inicio' && a !== 'escritorio') robo.parar();
+  if (a !== 'escritorio') Escritorio.parar();
   window.scrollTo(0, 0);
   atualizarAba();
 }
@@ -926,6 +1060,8 @@ function atualizarAba() {
   if (abaAtual === 'vendas') carregar().catch((e) => { setStatus('bad', 'Não foi possível carregar os dados'); console.error(e); });
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.carregar();
+  else if (abaAtual === 'ifood') robo.carregar().catch(console.error);
+  else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
   else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
   else if (abaAtual === 'usuarios') usu.carregar();
 }
@@ -977,24 +1113,134 @@ const atual = {
 };
 $('btnAtualizar').addEventListener('click', () => atual.pedir());
 
-// ================= INÍCIO (resumo) =================
-const inicio = {
+// ================= ESCRITÓRIO (Início) =================
+// Cada sala da cena leva para uma guia. Salas sem permissão ficam trancadas.
+const meiaNoiteISO = () => new Date(isoSP(new Date()) + 'T00:00:00-03:00').toISOString();
+const idadeTxt = (ts) => {
+  const min = Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 60e3));
+  if (min < 1) return 'agora há pouco';
+  if (min < 60) return `há ${min} min`;
+  if (min < 24 * 60) return `há ${Math.floor(min / 60)} h${min % 60 ? ' ' + (min % 60) + ' min' : ''}`;
+  return 'desde ' + new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+};
+
+// ----- Situação do robô do iFood -----
+function roboEstado(e) {
+  if (!e || !e.visto_em) return 'nunca';
+  if (Date.now() - new Date(e.visto_em).getTime() > 3 * 60e3) return 'semsinal';
+  if (!e.ligado) return 'desligado';
+  if (e.info && e.info.gestor === false) return 'semaba';
+  return e.modo === 'real' ? 'ok' : 'teste';
+}
+const ROBO_CURTO = {
+  ok: ['ok', 'Funcionando'], teste: ['warn', 'Ligado em modo teste'], desligado: ['', 'Desligado'],
+  semaba: ['bad', 'Sem a tela do iFood'], nunca: ['', 'Aguardando conexão'],
+};
+function roboCurto(e, msgsHoje) {
+  const s = roboEstado(e);
+  if (s === 'semsinal') return ['bad', 'Parado ' + idadeTxt(e.visto_em)];
+  const [c, t] = ROBO_CURTO[s];
+  return [c, s === 'ok' ? `${t} · ${int(msgsHoje)} hoje` : t];
+}
+
+// Quanto tempo sem movimento para o boneco ir ao bebedouro
+const PARADO_IFOOD_MIN = 20, PARADO_ETQ_MIN = 30;
+const minDesde = (ts) => ts ? (Date.now() - new Date(ts).getTime()) / 60e3 : Infinity;
+const ultimaMsg = (msgs) => (msgs || []).reduce((m, x) => (!m || x.enviado_em > m ? x.enviado_em : m), null);
+function roboOcioso(e, msgs) {
+  const st = roboEstado(e);
+  return (st === 'ok' || st === 'teste') && minDesde(ultimaMsg(msgs)) > PARADO_IFOOD_MIN;
+}
+// Busca de uma vez os números de todas as salas (Início e Escritório usam)
+async function buscarResumo() {
+  const agora = new Date(), hoje = isoSP(agora), meia = meiaNoiteISO();
+  const [v, m, e, r] = await Promise.all([
+    pode('vendas') ? (DEMO ? Promise.resolve({ data: dadosDemo(agora).ult }) : sb.from('vendas_snapshot').select('coletado_em,dia,dados').order('coletado_em', { ascending: false }).limit(1).maybeSingle()) : null,
+    pode('mercado') ? sb.from('mercado_itens').select('texto,qtd').is('pego_em', null).order('pedido_em') : null,
+    pode('etiquetas') ? sb.from('etq_impressoes').select('qtd,impresso_em').gte('impresso_em', meia).limit(5000) : null,
+    pode('ifood') ? robo.buscar() : null,
+  ]);
+  if (DEMO) return { v, r, hoje,
+    m: { data: [{ texto: 'Frango', qtd: '20 kg' }, { texto: 'Shoyu', qtd: '2 galões' }, { texto: 'Arroz', qtd: null }] },
+    e: { data: [{ qtd: 46, impresso_em: new Date(Date.now() - 50 * 60e3).toISOString() }] } };
+  return { v, m, e, r, hoje };
+}
+
+// ================= ESCRITÓRIO (pixel art) =================
+function estadoEscritorio({ v, m, e, hoje }) {
+  const st = roboEstado(robo.est), ocioso = roboOcioso(robo.est, robo.msgs);
+  const okMsgs = (robo.msgs || []).filter((x) => x.ok).length, um = ultimaMsg(robo.msgs);
+  let [rc, rt] = roboCurto(robo.est, okMsgs);
+  if (ocioso) { rc = 'warn'; rt = um ? 'iFood parado ' + idadeTxt(um) : 'Sem pedidos ainda hoje'; }
+  let fat = null, ped = null, pm = null;
+  if (v && v.data) {
+    const s = v.data, isHoje = s.dia === hoje, c = s.dados?.comparativo || [], d = isHoje ? c[0] || {} : {};
+    const meta = METAS_POR_MES[hoje.slice(0, 7)] || META_MENSAL;
+    fat = isHoje ? Number(d.vl_fat || 0) : 0; ped = isHoje ? Number(d.tc || 0) : 0; pm = meta ? Number(c[4]?.vl_fat || 0) / meta * 100 : 0;
+  }
+  const itens = m ? (m.data || []) : [];
+  const etqTot = e ? (e.data || []).reduce((t, x) => t + Number(x.qtd || 0), 0) : 0;
+  const etqUlt = e ? (e.data || []).reduce((a, x) => (!a || x.impresso_em > a ? x.impresso_em : a), null) : null;
+  const etqOcioso = minDesde(etqUlt) > PARADO_ETQ_MIN;
+  const falaRobo = {
+    ok: ocioso ? `Faz ${um ? idadeTxt(um).replace('há ', '') : 'um tempo'} que não sai pedido do iFood... aproveitei para beber uma água!` : `Mandando as mensagens para os clientes. Já foram ${okMsgs} hoje!`,
+    teste: ocioso ? 'Estou em modo teste e sem pedidos agora. Fui no bebedouro!' : 'Estou em modo teste: acompanho os pedidos, mas ainda não mando nada para os clientes.',
+    desligado: 'Zzz... Me desligaram pelo Painel. É só me ligar na Sala iFood.',
+    semsinal: 'Socorro! Perdi a ligação com o PC da loja. Confira se o computador está ligado, com internet e com o Chrome aberto.',
+    semaba: 'Estou ligado, mas a tela do Gestor de Pedidos não está aberta no Chrome do PC da loja.',
+    nunca: 'Ainda não me conectaram ao Painel. Assim que me atualizarem no PC da loja, começo a trabalhar aqui.',
+  }[st];
+  const listaTxt = itens.slice(0, 3).map((i) => i.texto.toLowerCase()).join(', ') + (itens.length > 3 ? '…' : '');
+  return {
+    pode: { ifood: pode('ifood'), etiquetas: pode('etiquetas'), mercado: pode('mercado'), vendas: pode('vendas') },
+    nome: primeiroNome() || 'Você',
+    robo: { estado: st, ocioso }, etq: { ocioso: etqOcioso }, merc: { itens: itens.length }, vendas: { fat, fatTxt: fat != null ? brl0(fat) : '' },
+    textos: {
+      ifood: { curto: rt, cls: rc, texto: `Robô de mensagens: ${ROBO_TXT[st][0].toLowerCase()}. ${okMsgs} ${okMsgs === 1 ? 'mensagem' : 'mensagens'} hoje${um ? ', a última ' + idadeTxt(um) : ''}.`, boneco: falaRobo },
+      etiquetas: { curto: `${int(etqTot)} hoje`, cls: etqOcioso ? '' : 'ok', texto: `${int(etqTot)} ${etqTot === 1 ? 'etiqueta impressa' : 'etiquetas impressas'} hoje${etqUlt ? ', a última ' + idadeTxt(etqUlt) : ''}.`,
+        boneco: etqOcioso ? 'Ninguém imprime etiqueta faz um tempinho. Fui beber uma água e já volto!' : `Imprimindo etiquetas! Já saíram ${int(etqTot)} hoje.` },
+      mercado: { curto: itens.length ? `${itens.length} para comprar` : 'Nada faltando', cls: itens.length ? 'warn' : 'ok',
+        texto: itens.length ? `Faltam ${itens.length} ${itens.length === 1 ? 'item' : 'itens'}: ${listaTxt}.` : 'Nada faltando na lista do mercado.',
+        boneco: itens.length ? `Estou conferindo as prateleiras. Faltam ${itens.length}: ${listaTxt}.` : 'Estoque em dia, nada faltando! Vou dar uma volta.' },
+      vendas: { curto: '', cls: 'ok', texto: fat != null ? `Faturamento de hoje: ${brl(fat)} em ${int(ped)} pedidos. Meta do mês: ${pm.toFixed(0)}%.` : 'Sua sala.',
+        boneco: fat != null ? `Sou eu, o chefe! Hoje já vendemos ${brl(fat)}.` : 'Sou eu, o chefe!' },
+    },
+  };
+}
+const escr = {
+  dados: null,
   async carregar() {
-    const agora = new Date(), hoje = isoSP(agora);
-    const meiaNoite = new Date(hoje + 'T00:00:00-03:00').toISOString();
-    const [v, m, e] = await Promise.all([
-      pode('vendas') ? (DEMO ? Promise.resolve({ data: dadosDemo(agora).ult }) : sb.from('vendas_snapshot').select('coletado_em,dia,dados').order('coletado_em', { ascending: false }).limit(1).maybeSingle()) : null,
-      pode('mercado') ? sb.from('mercado_itens').select('texto,qtd').is('pego_em', null).order('pedido_em') : null,
-      pode('etiquetas') ? sb.from('etq_impressoes').select('qtd').gte('impresso_em', meiaNoite).limit(5000) : null,
-    ]);
+    this.dados = await buscarResumo();
+    if (this.dados.r) Object.assign(robo, this.dados.r);
+    this.aplicar();
+    Escritorio.iniciar($('escCont'), (id) => { location.hash = id; });
+    if (pode('ifood')) robo.ouvir();
+  },
+  aplicar() { if (this.dados) Escritorio.atualizar(estadoEscritorio(this.dados)); },
+};
+
+const inicio = {
+  dados: {},
+  async carregar() {
+    this.dados = await buscarResumo();
+    if (this.dados.r) Object.assign(robo, this.dados.r);
+    this.render();
+    if (pode('ifood')) robo.ouvir();
+  },
+  render() {
+    const { v, m, e, r, hoje } = this.dados;
+    const info = {};
     const cards = [];
+    let fatHoje = null;
     if (v) {
       const s = v.data, isHoje = s && s.dia === hoje, c = s?.dados?.comparativo || [], d = isHoje ? c[0] || {} : {};
       const meta = METAS_POR_MES[hoje.slice(0, 7)] || META_MENSAL, mes = Number(c[4]?.vl_fat || 0), pm = meta ? mes / meta * 100 : 0;
+      fatHoje = isHoje ? d.vl_fat : 0;
+      info.vendas = ['ok', `Meta do mês: ${pm.toFixed(0)}%`];
       cards.push(`<a class="card-link card-feat" href="#vendas">
         <div class="card-top"><span class="card-ico">${ICO.vendas}</span><span class="card-go">${s ? 'Atualizado às ' + hhmm(s.coletado_em) : 'Aguardando o robô'} →</span></div>
         <h3>Faturamento de hoje</h3>
-        <div class="card-big num">${brl(isHoje ? d.vl_fat : 0)}</div>
+        <div class="card-big num">${brl(fatHoje)}</div>
         <div class="feat-row">
           <div><p>Pedidos</p><strong class="num">${isHoje ? int(d.tc) : '0'}</strong></div>
           <div><p>Ticket médio</p><strong class="num">${isHoje ? brl(d.tm) : '—'}</strong></div>
@@ -1003,8 +1249,22 @@ const inicio = {
         <div class="mini-meta" aria-hidden="true"><div style="width:${Math.min(100, pm)}%"></div></div>
       </a>`);
     }
+    if (r) {
+      const msgs = (r.msgs || []).filter((x) => x.ok);
+      let [cls, txt] = roboCurto(r.est, msgs.length);
+      if (roboOcioso(r.est, r.msgs)) { const u = ultimaMsg(r.msgs); txt = u ? 'iFood parado ' + idadeTxt(u) : 'Nenhum pedido ainda hoje'; cls = 'warn'; }
+      info.ifood = [cls, txt];
+      const st = roboEstado(r.est);
+      cards.push(`<a class="card-link" href="#ifood">
+        <div class="card-top"><span class="card-ico">${ICO.ifood}</span><span class="card-go">Abrir sala →</span></div>
+        <h3>Robô de mensagens do iFood</h3>
+        <div class="card-big num">${int(msgs.length)}<small>${msgs.length === 1 ? 'mensagem hoje' : 'mensagens hoje'}</small></div>
+        <p class="card-txt"><b style="color:${cls === 'ok' ? 'var(--good)' : cls === 'bad' ? 'var(--red)' : cls === 'warn' ? 'var(--gold-ink)' : 'var(--muted)'}">${esc(txt)}</b>${st === 'nunca' ? '' : ' · último sinal ' + esc(idadeTxt(r.est.visto_em))}</p>
+      </a>`);
+    }
     if (m) {
       const itens = m.data || [];
+      info.mercado = [itens.length ? 'warn' : 'ok', itens.length ? `${itens.length} ${itens.length === 1 ? 'item' : 'itens'} para comprar` : 'Nada faltando'];
       cards.push(`<a class="card-link" href="#mercado">
         <div class="card-top"><span class="card-ico">${ICO.mercado}</span><span class="card-go">Abrir lista →</span></div>
         <h3>Lista do mercado</h3>
@@ -1014,7 +1274,9 @@ const inicio = {
       </a>`);
     }
     if (e) {
-      const tot = (e.data || []).reduce((t, r) => t + Number(r.qtd || 0), 0);
+      const tot = (e.data || []).reduce((t, x) => t + Number(x.qtd || 0), 0);
+      this.ultEtq = (e.data || []).reduce((m, x) => (!m || x.impresso_em > m ? x.impresso_em : m), null);
+      info.etiquetas = ['', `${int(tot)} ${tot === 1 ? 'etiqueta' : 'etiquetas'} hoje`];
       cards.push(`<a class="card-link" href="#etiquetas">
         <div class="card-top"><span class="card-ico">${ICO.etiquetas}</span><span class="card-go">Imprimir →</span></div>
         <h3>Etiquetas</h3>
@@ -1023,11 +1285,131 @@ const inicio = {
       </a>`);
     }
     $('inicioCards').innerHTML = cards.join('');
+    
   },
 };
 
+// ================= SALA iFOOD (robô de mensagens) =================
+const ROBO_TXT = {
+  ok: ['Funcionando', 'O robô está mandando as mensagens de verdade para os clientes.'],
+  teste: ['Ligado em modo teste', 'O robô acompanha os pedidos, mas ainda não manda nada para os clientes. Quando quiser, troque para "Envio de verdade".'],
+  desligado: ['Desligado', 'O robô está parado porque foi desligado aqui no Painel. O PC da loja está conectado: é só ligar de novo.'],
+  semsinal: ['Parado: sem sinal', 'O PC da loja parou de dar notícia. Confira se o computador está ligado, com internet e com o Chrome aberto.'],
+  semaba: ['Ligado, mas sem a tela do iFood', 'O Chrome do PC da loja está aberto, mas a página do Gestor de Pedidos não. Abra o Gestor de Pedidos no Chrome.'],
+  nunca: ['Ainda não conectado', 'O robô do PC da loja ainda não deu sinal para o Painel. Assim que ele for atualizado, a situação aparece aqui.'],
+};
+function demoRobo() {
+  const agora = Date.now(), msgs = [];
+  const lojas = ['China in Box - Alphaville'];
+  for (let i = 0; i < 26; i++) {
+    const t = agora - i * 23 * 60e3 - (new URLSearchParams(location.search).has('parado') ? 35 : 4) * 60e3;
+    msgs.push({ id: i, enviado_em: new Date(t).toISOString(), pedido: String(8000 - i * 7), loja: lojas[0], tipo: i % 2 ? 'avaliacao' : 'rota', modo: 'real', ok: i !== 5, erro: i === 5 ? 'Não achei o campo do chat' : null });
+  }
+  return { est: robo.est || { ligado: true, modo: 'real', visto_em: new Date(agora - 40e3).toISOString(), alterado_em: new Date(agora - 3 * 3600e3).toISOString(), alterado_por: 'Demonstração', info: { gestor: true, versao: '1.0' } }, msgs };
+}
+const robo = {
+  est: null, msgs: [], chave: null, canal: null, ocupado: false,
+  async buscar() {
+    if (DEMO) return demoRobo();
+    const [e, m] = await Promise.all([
+      sb.from('robo_ifood_estado').select('ligado,modo,alterado_em,alterado_por,visto_em,info').eq('id', 1).maybeSingle(),
+      sb.from('robo_ifood_msgs').select('id,enviado_em,pedido,loja,tipo,modo,ok,erro').gte('enviado_em', meiaNoiteISO()).order('enviado_em', { ascending: false }).limit(500),
+    ]);
+    if (e.error) console.error(e.error);
+    return { est: e.error ? null : e.data, msgs: m.error ? [] : (m.data || []) };
+  },
+  async carregar() {
+    Object.assign(this, await this.buscar());
+    this.render(); this.ouvir();
+    if (eu.admin && !DEMO && !this.chave) {
+      const r = await sb.from('robo_ifood_chave').select('chave').eq('id', 1).maybeSingle();
+      this.chave = r.data?.chave || null; this.render();
+    }
+  },
+  ouvir() {
+    if (this.canal || DEMO) return;
+    const mudou = () => { clearTimeout(this._t); this._t = setTimeout(() => this.recarregar(), 400); };
+    this.canal = sb.channel('robo-ifood')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'robo_ifood_estado' }, mudou)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'robo_ifood_msgs' }, mudou)
+      .subscribe();
+  },
+  parar() { if (this.canal) { sb.removeChannel(this.canal); this.canal = null; } },
+  async recarregar() {
+    Object.assign(this, await this.buscar());
+    if (abaAtual === 'ifood') this.render();
+    else if (abaAtual === 'inicio') { inicio.dados.r = { est: this.est, msgs: this.msgs }; inicio.render(); }
+    else if (abaAtual === 'escritorio') escr.aplicar();
+  },
+  render() {
+    const e = this.est, s = roboEstado(e), [tit, desc] = ROBO_TXT[s];
+    $('rHero').dataset.e = s;
+    $('rEstado').textContent = tit;
+    let extra = '';
+    if (e?.visto_em) extra = ` Último sinal do PC da loja: ${idadeTxt(e.visto_em)} (${quando(e.visto_em)}).`;
+    $('rDesc').textContent = desc + extra;
+    const ligado = !!e?.ligado, podeMexer = (eu.admin || DEMO) && !!e && !this.ocupado;
+    $('rChave').setAttribute('aria-checked', String(ligado));
+    $('rChaveTxt').textContent = ligado ? 'Ligado' : 'Desligado';
+    $('rChave').disabled = !podeMexer;
+    document.querySelectorAll('#rHero [data-modo]').forEach((b) => { b.setAttribute('aria-pressed', String((e?.modo || 'teste') === b.dataset.modo)); b.disabled = !podeMexer; });
+    $('rNota').textContent = !e ? 'Falta preparar o banco de dados (passo do administrador).'
+      : !(eu.admin || DEMO) ? 'Só o administrador liga e desliga o robô.'
+      : e.alterado_em ? `Última mudança: ${e.alterado_por || 'alguém'}, ${quando(e.alterado_em)}.` : '';
+    const ok = this.msgs.filter((x) => x.ok);
+    $('rRota').textContent = int(ok.filter((x) => x.tipo === 'rota').length);
+    $('rAval').textContent = int(ok.filter((x) => x.tipo === 'avaliacao').length);
+    const erros = this.msgs.filter((x) => !x.ok).length;
+    $('rErros').textContent = int(erros);
+    $('rErrosBox').classList.toggle('erro', erros > 0);
+    $('rLista').innerHTML = this.msgs.length ? this.msgs.slice(0, 60).map((x) => {
+      const tipo = x.tipo === 'rota' ? 'Saiu para entrega' : 'Pedido de avaliação';
+      const tag = !x.ok ? '<span class="rtag falha">Erro</span>' : x.modo === 'teste' ? '<span class="rtag teste">Teste</span>' : `<span class="rtag ${x.tipo}">Enviada</span>`;
+      const det = [x.pedido ? 'Pedido #' + x.pedido : '', x.loja || '', !x.ok && x.erro ? x.erro : ''].filter(Boolean).join(' · ');
+      return `<li><time>${hhmm(x.enviado_em)}</time><div>${tipo}${det ? `<small>${esc(det)}</small>` : ''}</div>${tag}</li>`;
+    }).join('') : '<li><span></span><span class="empty">Nenhuma mensagem hoje ainda.</span><span></span></li>';
+    $('rCon').classList.toggle('hidden', !eu.admin || DEMO);
+    if (eu.admin && !DEMO) {
+      const i = e?.info || {};
+      $('rConDl').innerHTML = `
+        <dt>Último sinal</dt><dd>${e?.visto_em ? esc(quando(e.visto_em)) + ' (' + esc(idadeTxt(e.visto_em)) + ')' : 'nunca'}</dd>
+        <dt>Gestor de Pedidos aberto</dt><dd>${i.gestor === true ? 'Sim' : i.gestor === false ? 'Não' : '—'}</dd>
+        <dt>Versão do robô</dt><dd>${esc(i.versao || '—')}</dd>
+        <dt>Chave do robô</dt><dd>${this.chave ? `<code>${esc(this.chave)}</code>` : '—'}</dd>`;
+    }
+  },
+  async definir(ligado, modo) {
+    if (this.ocupado || !this.est) return;
+    const antes = { ...this.est };
+    this.est = { ...this.est, ligado, modo, alterado_em: new Date().toISOString(), alterado_por: eu.nome };
+    if (DEMO) { this.render(); aviso(ligado ? 'Robô ligado (demonstração)' : 'Robô desligado (demonstração)'); return; }
+    this.ocupado = true; this.render();
+    const { error } = await sb.rpc('robo_ifood_definir', { p_ligado: ligado, p_modo: modo });
+    this.ocupado = false;
+    if (error) { this.est = antes; aviso('Não consegui mudar: ' + error.message); console.error(error); }
+    else aviso(!ligado ? 'Robô desligado. Ele para em até 1 minuto.' : modo === 'real' ? 'Robô ligado, mandando de verdade. Começa em até 1 minuto.' : 'Robô ligado em modo teste. Começa em até 1 minuto.');
+    this.render();
+  },
+};
+$('rChave').addEventListener('click', () => {
+  const e = robo.est; if (!e) return;
+  robo.definir(!e.ligado, e.modo || 'teste');
+});
+document.querySelectorAll('#rHero [data-modo]').forEach((b) => b.addEventListener('click', () => {
+  const e = robo.est; if (!e || e.modo === b.dataset.modo) return;
+  if (b.dataset.modo === 'real' && !confirm('Os clientes vão começar a receber as mensagens de verdade. Confirmar?')) return;
+  robo.definir(e.ligado, b.dataset.modo);
+}));
+// A situação "há X min" muda com o tempo: redesenha a cada 30 segundos (sem buscar de novo)
+setInterval(() => {
+  if (!appAberto() || document.hidden) return;
+  if (abaAtual === 'ifood') robo.render();
+  else if (abaAtual === 'inicio' && inicio.dados.hoje) inicio.render();
+  else if (abaAtual === 'escritorio' && escr.dados) escr.aplicar();
+}, 30000);
+
 function mostrarLogin() {
-  merc.parar(); $('etqFrame').removeAttribute('src');
+  merc.parar(); robo.parar(); Escritorio.parar(); robo.chave = null; $('etqFrame').removeAttribute('src');
   $('app').classList.add('hidden'); $('login').classList.remove('hidden');
 }
 function mostrarApp() {
@@ -1036,7 +1418,7 @@ function mostrarApp() {
 }
 
 async function iniciar() {
-  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas'] }); return mostrarApp(); }
+  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas'] }); return mostrarApp(); }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return mostrarLogin();
   await carregarPerfil(session);
@@ -1216,12 +1598,16 @@ setInterval(() => {
   if (abaAtual === 'vendas') carregar().catch(console.error);
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
+  else if (abaAtual === 'ifood') robo.recarregar().catch(console.error);
+  else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
 }, 120000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !appAberto()) return;
   if (abaAtual === 'vendas') carregar().catch(console.error);
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
+  else if (abaAtual === 'ifood') robo.recarregar().catch(console.error);
+  else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
 });
 // ---------- Aplicativo instalável ----------
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
