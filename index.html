@@ -280,6 +280,63 @@
   .pegos .mqtd{background:var(--neutral);color:var(--muted)}
   .btn-ok{background:var(--good);margin-top:12px}
   .btn-ok:hover{background:#166B3C}
+  /* ---------- Mercado v2 ---------- */
+  .mc-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--ink);color:var(--paper);border-radius:16px;padding:18px 20px;margin:0 0 16px;position:relative;overflow:hidden}
+  .mc-banner::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:var(--red);opacity:.9}
+  .mc-banner > *{position:relative;z-index:1}
+  .mc-banner p{margin:0;font-size:14px;opacity:.8}
+  .mc-banner h2{font:700 30px/1.05 var(--display);margin:2px 0 0}
+  .mc-banner h2 span{color:var(--gold)}
+  .mc-bstats{display:flex;gap:22px;align-items:flex-end}
+  .mc-bstats div{text-align:right}
+  .mc-bstats b{display:block;font:700 34px/1 var(--display)}
+  .mc-bstats small{font-size:13px;opacity:.8}
+  .btn-merc{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;background:var(--gold);color:#231F20;font:700 18px var(--display);padding:13px 20px;cursor:pointer;min-height:48px;letter-spacing:.01em}
+  .btn-merc:hover{filter:brightness(1.05)}
+  .mc-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+  .mc-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:12px 6px;min-height:92px;cursor:pointer;font:600 14px var(--body);color:var(--ink);text-align:center;line-height:1.15;transition:transform .08s}
+  .mc-tile:active{transform:scale(.96)}
+  .mc-tile .e{font-size:30px;line-height:1}
+  .mc-tile:hover{border-color:var(--red)}
+  .mc-tile.na{background:var(--soft);border-color:var(--red);color:var(--soft-ink)}
+  .mc-tile.na::after{content:"✓ na lista";position:absolute;top:6px;right:6px;font-size:10px;font-weight:700;background:var(--red);color:#fff;border-radius:6px;padding:1px 5px}
+  .mc-add{display:grid;grid-template-columns:minmax(0,1fr) 150px auto auto;gap:10px;align-items:end;margin-top:14px}
+  .mc-add input{margin:0}
+  .mc-urg{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;min-height:50px;font:600 15px var(--body);cursor:pointer;margin:0;white-space:nowrap}
+  .mc-urg input{width:20px;height:20px;margin:0;accent-color:var(--red)}
+  .mc-urg:has(input:checked){border-color:var(--red);background:var(--soft);color:var(--soft-ink)}
+  .mc-secao{margin:14px 0 2px;font:600 13px var(--body);color:var(--muted);display:flex;align-items:center;gap:6px}
+  .mc-secao:first-child{margin-top:0}
+  .mc-secao span{font-size:16px}
+  .mlist .urg .mtxt::before{content:"URGENTE";display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;background:var(--red);color:#fff;border-radius:5px;padding:2px 6px;margin-right:6px;vertical-align:2px}
+  .mqtd.vazia{background:none;border:1.5px dashed var(--line);color:var(--muted);font-weight:500;cursor:pointer}
+  .mqtd{cursor:pointer;border:0;font:600 14px var(--body)}
+  .mc-hist{list-style:none;margin:0;padding:0}
+  .mc-hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .mc-hist li:first-child{border-top:0}
+  .mc-hist b{font-weight:600}
+  .mc-hist small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+  .mc-hist .v{text-align:right;font:700 22px var(--display);white-space:nowrap}
+  /* Modo mercado (tela cheia) */
+  .mc-modo{position:fixed;inset:0;z-index:60;background:var(--paper);display:flex;flex-direction:column}
+  .mc-modo.hidden{display:none}
+  .mc-mtop{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 18px 14px;display:grid;gap:10px}
+  .mc-mtop .l1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .mc-mtop h2{font:700 26px/1 var(--display);margin:0}
+  .mc-mtop button{border:0;background:rgba(0,0,0,.2);color:#fff;font:600 15px var(--body);border-radius:10px;padding:9px 14px;cursor:pointer;min-height:42px}
+  .mc-prog{height:12px;background:rgba(0,0,0,.25);border-radius:8px;overflow:hidden}
+  .mc-prog div{height:100%;background:var(--gold);border-radius:8px;transition:width .25s}
+  .mc-mtop p{margin:0;font-size:15px}
+  .mc-mcorpo{flex:1;overflow:auto;padding:12px 18px 120px}
+  .mc-mcorpo .mlist li{padding:14px 0}
+  .mc-mcorpo .mtxt{font-size:21px}
+  .mc-mcorpo .tick{width:52px;height:52px}
+  .mc-mcorpo li.ok{opacity:.55}
+  .mc-mcorpo li.ok .tick{background:var(--good);border-color:var(--good)}
+  .mc-mcorpo li.ok .tick svg{opacity:1}
+  .mc-mcorpo li.ok .mtxt{text-decoration:line-through;font-weight:500}
+  .mc-mfim{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(transparent,var(--paper) 30%)}
+  .mc-mfim .btn{box-shadow:0 8px 24px rgba(0,0,0,.18)}
   .vazio{border:2px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted)}
 
   /* ---------- OS (pagamentos por Pix) — v2 ---------- */
@@ -436,6 +493,19 @@
     .login-art{min-height:220px;padding:28px 24px 36px}
     .merc-add{grid-template-columns:minmax(0,1fr) 120px}
     .merc-add .btn{grid-column:1/-1;width:100%}
+    .mc-banner{padding:16px}
+    .mc-banner h2{font-size:26px}
+    .mc-bstats{width:100%;flex-wrap:wrap;justify-content:flex-start;gap:10px 26px;align-items:baseline}
+    .mc-bstats div{text-align:left;display:flex;align-items:baseline;gap:6px}
+    .mc-bstats b{font-size:30px}
+    .btn-merc{flex-basis:100%;justify-content:center}
+    .mc-tiles{grid-template-columns:repeat(4,1fr);gap:6px}
+    .mc-tile{min-height:78px;padding:8px 3px;font-size:12px;border-radius:12px}
+    .mc-tile .e{font-size:26px}
+    .mc-tile.na::after{content:"✓";top:4px;right:4px}
+    .mc-add{grid-template-columns:minmax(0,1fr) 110px}
+    .mc-add .mc-urg{justify-content:center}
+    .mc-add .btn{width:100%}
     .os-top{flex-direction:column;align-items:stretch}
     .os-abas{display:grid;grid-template-columns:repeat(3,1fr)}
     .os-abas button{justify-content:center;padding:9px 6px}
@@ -751,34 +821,44 @@
       </section>
     </div>
 
-    <!-- ===== MERCADO ===== -->
+    <!-- ===== MERCADO (v2) ===== -->
     <div id="tabMercado" class="hidden">
+      <div class="mc-banner">
+        <div><p id="mcDia">Compra de domingo</p><h2 id="mcFalta">—</h2></div>
+        <div class="mc-bstats">
+          <div><b class="num" id="mcQtd">—</b><small>na lista</small></div>
+          <div><b class="num" id="mcUrg" style="color:var(--gold)">—</b><small id="mcUrgL">urgentes</small></div>
+          <button class="btn-merc" type="button" id="mcModoBtn">🛒 Estou no mercado</button>
+        </div>
+      </div>
+
       <section class="panel">
-        <h2>O que está faltando?</h2>
-        <p class="sub">Acabou alguma coisa na loja? Coloque aqui. As compras são no domingo e chegam na segunda.</p>
-        <form class="merc-add" id="fMerc" autocomplete="off">
-          <div><label for="mTexto">Item</label><input id="mTexto" maxlength="80" placeholder="Ex.: Frango" required></div>
-          <div><label for="mQtd">Quantidade</label><input id="mQtd" maxlength="30" placeholder="Ex.: 20 kg"></div>
+        <h2>O que acabou?</h2>
+        <p class="sub">Toque no que está faltando na loja. Não achou? Escreva embaixo.</p>
+        <div class="mc-tiles" id="mcTiles"></div>
+        <form class="mc-add" id="fMerc" autocomplete="off">
+          <div><label for="mTexto">Outro item</label><input id="mTexto" maxlength="80" placeholder="Ex.: Gergelim" required></div>
+          <div><label for="mQtd">Quantidade</label><input id="mQtd" maxlength="30" placeholder="Ex.: 2 kg"></div>
+          <label class="mc-urg"><input type="checkbox" id="mUrg"> Urgente</label>
           <button class="btn btn-sm" id="mBtn" type="submit">Adicionar</button>
         </form>
-        <div class="atalhos" id="mAtalhos" aria-label="Atalhos"></div>
       </section>
+
       <section class="panel" style="margin-top:16px">
         <div class="meta-top" style="align-items:center;margin-bottom:6px">
-          <h2 style="margin:0">Para comprar</h2>
+          <h2 style="margin:0">Lista de compras</h2>
           <p class="m-conta" id="mConta"></p>
         </div>
-        <p class="sub">No mercado, toque no círculo de cada item que pegar.</p>
+        <p class="sub">Separada por corredor do mercado. Toque na quantidade para mudar; no × para tirar.</p>
         <div id="mLista"><p class="empty">Carregando…</p></div>
       </section>
-      <section class="panel hidden" style="margin-top:16px" id="mPegosBox">
-        <div class="meta-top" style="align-items:center;margin-bottom:6px">
-          <h2 style="margin:0">Já peguei</h2>
-          <p class="m-conta" id="mPegosConta"></p>
+
+      <section class="panel hidden" style="margin-top:16px" id="mcHistBox">
+        <div class="meta-top" style="align-items:flex-end;margin-bottom:10px">
+          <div><h2 style="margin:0">Compras anteriores</h2><p class="sub" style="margin:4px 0 0">Só você vê. Quanto foi gasto em cada compra.</p></div>
+          <div class="os-resumo" style="margin:0"><div><p>Gasto no mês</p><b class="num" id="mcMes">—</b></div></div>
         </div>
-        <p class="sub">Tocou sem querer? Toque de novo e o item volta para a lista. Somem sozinhos depois de 12 horas.</p>
-        <ul class="mlist pegos" id="mPegos"></ul>
-        <button class="btn btn-ok" type="button" data-m="limpa">Terminei as compras — limpar</button>
+        <ul class="mc-hist" id="mcHist"></ul>
       </section>
     </div>
 
@@ -879,6 +959,27 @@
   </div>
   <nav class="bottomnav" id="bottomNav" aria-label="Guias"></nav>
 </div>
+<div class="mc-modo hidden" id="mcModo" role="dialog" aria-modal="true" aria-labelledby="mcModoTit">
+  <div class="mc-mtop">
+    <div class="l1"><h2 id="mcModoTit">🛒 No mercado</h2><button type="button" id="mcSair">Sair</button></div>
+    <div class="mc-prog"><div id="mcProg" style="width:0"></div></div>
+    <p id="mcProgTxt">—</p>
+  </div>
+  <div class="mc-mcorpo" id="mcModoLista"></div>
+  <div class="mc-mfim"><button class="btn btn-ok" type="button" id="mcFinalizar" style="margin:0">Finalizar compra</button></div>
+</div>
+<dialog class="dlg" id="dlgFim" aria-labelledby="dlgFimTit">
+  <form id="fFim" class="dlg-c" autocomplete="off">
+    <h3 id="dlgFimTit">Finalizar compra</h3>
+    <p class="sub" id="fimSub"></p>
+    <label for="fimTotal">Quanto deu a compra? <span style="font-weight:400;color:var(--muted)">(opcional)</span></label>
+    <input id="fimTotal" inputmode="decimal" placeholder="R$ 0,00">
+    <div class="dlg-acoes">
+      <button class="btn btn-ok" type="submit" id="fimBtn" style="margin:0">Finalizar</button>
+      <button class="btn-leve" type="button" data-fechar="dlgFim">Voltar às compras</button>
+    </div>
+  </form>
+</dialog>
 <dialog class="dlg lg" id="dlgNova" aria-labelledby="dlgNovaTit">
   <form id="fOs" autocomplete="off" novalidate>
     <h3 id="dlgNovaTit">Nova OS</h3>
@@ -1653,94 +1754,210 @@ async function iniciar() {
   mostrarApp();
 }
 
-// ================= MERCADO =================
-const ATALHOS = ['Frango', 'Arroz', 'Feijão', 'Óleo', 'Shoyu', 'Açúcar', 'Sal', 'Alho', 'Cebola', 'Ovos', 'Detergente', 'Papel toalha'];
+// ================= MERCADO (v2) =================
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const quando = (ts) => {
   const d = new Date(ts);
   return isoSP(d) === isoSP(new Date()) ? 'hoje ' + hhmm(d)
     : d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }).replace('.', '');
 };
+// Corredores, na ordem em que se anda no mercado
+const MC_SECOES = [
+  { id: 'horti', nome: 'Hortifrúti', ico: '🥬', p: 'cebola alho limao tomate batata cenoura pimentao repolho brocolis gengibre cebolinha coentro salsinha alface pepino abobrinha banana laranja fruta verdura legume cogumelo shimeji shitake champignon broto acelga couve abacaxi manga maca' },
+  { id: 'carnes', nome: 'Carnes e peixes', ico: '🥩', p: 'frango carne peito coxa sobrecoxa asa porco lombo bacon linguica camarao peixe salmao file patinho alcatra costela' },
+  { id: 'frios', nome: 'Frios e ovos', ico: '🥚', p: 'ovo queijo presunto manteiga margarina leite creme requeijao iogurte mussarela calabresa' },
+  { id: 'mercearia', nome: 'Mercearia', ico: '🍚', p: 'arroz feijao oleo azeite shoyu acucar sal farinha amido maisena macarrao yakisoba molho vinagre tempero pimenta gergelim saque mirin ketchup maionese mostarda cafe extrato fuba aveia panko trigo caldo' },
+  { id: 'bebidas', nome: 'Bebidas', ico: '🥤', p: 'refrigerante coca guarana agua suco cerveja cha energetico' },
+  { id: 'limpeza', nome: 'Limpeza', ico: '🧽', p: 'detergente sabao desinfetante sanitaria cloro esponja alcool multiuso lixo vassoura rodo pano desengordurante limpa' },
+  { id: 'desc', nome: 'Descartáveis', ico: '🥡', p: 'papel guardanapo copo pote embalagem sacola filme plastico aluminio palito hashi marmita canudo luva touca talher' },
+  { id: 'outros', nome: 'Outros', ico: '📦', p: '' },
+];
+const mcSecao = (t) => { const n = ' ' + normal(t).replace(/[^a-z0-9 ]/g, ' ') + ' '; return MC_SECOES.find((s) => s.p && s.p.split(' ').some((w) => n.includes(' ' + w))) || MC_SECOES[MC_SECOES.length - 1]; };
+const MC_CATALOGO = [
+  ['Frango', '🍗'], ['Carne', '🥩'], ['Ovos', '🥚'], ['Arroz', '🍚'], ['Óleo', '🫗'], ['Shoyu', '🍶'], ['Açúcar', '🍬'], ['Sal', '🧂'],
+  ['Farinha de trigo', '🌾'], ['Macarrão yakisoba', '🍜'], ['Alho', '🧄'], ['Cebola', '🧅'], ['Limão', '🍋'], ['Tomate', '🍅'], ['Cenoura', '🥕'],
+  ['Pimentão', '🫑'], ['Brócolis', '🥦'], ['Gengibre', '🫚'], ['Refrigerante', '🥤'], ['Água', '💧'], ['Detergente', '🧴'], ['Esponja', '🧽'],
+  ['Saco de lixo', '🗑️'], ['Papel toalha', '🧻'], ['Guardanapo', '🧻'], ['Sacolas', '🛍️'], ['Luvas', '🧤'], ['Embalagens', '🥡'],
+];
+
+// Dados: banco de verdade, ou memória na demonstração
+const mdb = {
+  demo: null,
+  iniciarDemo() {
+    if (this.demo) return;
+    const h = (n) => new Date(Date.now() - n * 3600e3).toISOString();
+    let id = 0; const i = (texto, qtd, horas, por, urgente = false) => ({ id: ++id, texto, qtd, pedido_em: h(horas), pedido_por: por, pego_em: null, pego_por: null, urgente });
+    this.demo = {
+      itens: [i('Frango', '20 kg', 50, 'Givanildo'), i('Cebola', '5 kg', 30, 'Givanildo'), i('Shoyu', '2 galões', 28, 'Givanildo'), i('Detergente', '6 un.', 26, 'Rayanna'),
+        i('Gergelim', '1 kg', 20, 'Givanildo'), i('Papel toalha', '2 fardos', 10, 'Givanildo', true), i('Limão', null, 6, 'Givanildo'), i('Ovos', '3 bandejas', 3, 'Givanildo'), i('Refrigerante', '2 fardos', 1, 'Rayanna')],
+      compras: [[2, 612.4, 'Gustavo', 18], [9, 548.9, 'Gustavo', 15], [16, 701.15, 'Gustavo', 21], [23, 590, 'Rayanna', 17]].map(([d, total, por, n], k) => ({ id: k + 1, feita_em: new Date(Date.now() - d * 864e5).toISOString(), total, feita_por: por, itens: MC_CATALOGO.slice(0, n).map(([t]) => ({ texto: t })), auto: false })),
+    };
+  },
+  async itens() { if (DEMO) { this.iniciarDemo(); return this.demo.itens.map((x) => ({ ...x })); } const r = await sb.from('mercado_itens').select('*').order('pedido_em'); if (r.error) throw r.error; return r.data || []; },
+  async inserir(linhas) { if (DEMO) { for (const l of linhas) this.demo.itens.push({ id: Date.now() + Math.random(), pedido_em: new Date().toISOString(), pego_em: null, pego_por: null, urgente: false, ...l }); return; } const r = await sb.from('mercado_itens').insert(linhas); if (r.error) throw r.error; },
+  async mudar(ids, campos) { if (DEMO) { for (const x of this.demo.itens) if (ids.includes(x.id)) Object.assign(x, campos); return; } const r = await sb.from('mercado_itens').update(campos).in('id', ids); if (r.error) throw r.error; },
+  async apagar(ids) { if (DEMO) { this.demo.itens = this.demo.itens.filter((x) => !ids.includes(x.id)); return; } const r = await sb.from('mercado_itens').delete().in('id', ids); if (r.error) throw r.error; },
+  async registrarCompra(dados) { if (DEMO) { this.demo.compras.push({ id: Date.now(), feita_em: new Date().toISOString(), ...dados }); return; } const r = await sb.from('mercado_compras').insert(dados); if (r.error) throw r.error; },
+  async compras() { if (DEMO) return [...this.demo.compras].sort((a, b) => b.feita_em.localeCompare(a.feita_em)); const r = await sb.from('mercado_compras').select('*').order('feita_em', { ascending: false }).limit(20); if (r.error) throw r.error; return r.data || []; },
+};
+
+function proximoDomingo() {
+  const hoje = new Date(isoSP(new Date()) + 'T12:00:00'), dw = hoje.getDay(), n = dw === 0 ? 0 : 7 - dw;
+  return { n, data: new Date(hoje.getTime() + n * 864e5) };
+}
+
 const merc = {
-  itens: [], canal: null,
+  itens: [], compras: [], canal: null, wake: null,
   async carregar() {
-    const limite = new Date(Date.now() - 12 * 3600e3).toISOString();
-    await sb.from('mercado_itens').delete().lt('pego_em', limite); // itens pegos há mais de 12h somem
+    try { await this.arquivarAntigos(); } catch (e) { console.error(e); }
     await this.recarregar(true);
     this.ouvir();
   },
+  async arquivarAntigos() { // pegos há mais de 12h viram uma "compra" no histórico e saem da lista
+    const it = await mdb.itens(), lim = Date.now() - 12 * 3600e3;
+    const velhos = it.filter((x) => x.pego_em && new Date(x.pego_em).getTime() < lim);
+    if (!velhos.length) return;
+    await mdb.registrarCompra({ itens: velhos.map((x) => ({ texto: x.texto, qtd: x.qtd })), total: null, feita_por: velhos[0].pego_por || eu.nome, auto: true });
+    await mdb.apagar(velhos.map((x) => x.id));
+  },
   async recarregar(mostrarErro) {
-    const r = await sb.from('mercado_itens').select('*').order('pedido_em');
-    if (r.error) { if (mostrarErro) $('mLista').innerHTML = '<p class="empty">Não consegui abrir a lista. Confira a internet e tente de novo.</p>'; console.error(r.error); return; }
-    this.itens = r.data || []; this.render();
+    try {
+      this.itens = await mdb.itens();
+      this.compras = eu.admin || DEMO ? await mdb.compras().catch(() => []) : [];
+    } catch (e) { console.error(e); if (mostrarErro) $('mLista').innerHTML = '<p class="empty">Não consegui abrir a lista. Confira a internet e tente de novo.</p>'; return; }
+    this.render();
   },
   ouvir() {
-    if (this.canal) return;
+    if (this.canal || DEMO) return;
     this.canal = sb.channel('mercado')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'mercado_itens' }, () => {
-        clearTimeout(this._t); this._t = setTimeout(() => this.recarregar(), 400);
-      }).subscribe();
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'mercado_itens' }, () => { clearTimeout(this._t); this._t = setTimeout(() => this.recarregar(), 400); })
+      .subscribe();
   },
-  parar() { if (this.canal) { sb.removeChannel(this.canal); this.canal = null; } },
-  linha(i, pego) {
-    const info = pego ? 'pego ' + quando(i.pego_em) + (i.pego_por ? ' por ' + i.pego_por : '')
-                      : 'pedido ' + quando(i.pedido_em) + (i.pedido_por ? ' por ' + i.pedido_por : '');
-    return `<li data-id="${Number(i.id)}">
+  parar() { if (this.canal) { sb.removeChannel(this.canal); this.canal = null; } this.sairModo(); },
+  falta() { return this.itens.filter((i) => !i.pego_em); },
+  porSecao(lista) {
+    const g = new Map(MC_SECOES.map((s) => [s.id, []]));
+    for (const i of lista) g.get(mcSecao(i.texto).id).push(i);
+    for (const a of g.values()) a.sort((x, y) => (y.urgente ? 1 : 0) - (x.urgente ? 1 : 0) || String(x.pedido_em).localeCompare(String(y.pedido_em)));
+    return MC_SECOES.map((s) => ({ s, itens: g.get(s.id) })).filter((x) => x.itens.length);
+  },
+  linha(i, modo) {
+    const pego = !!i.pego_em;
+    const info = pego ? 'pego ' + quando(i.pego_em) + (i.pego_por ? ' por ' + i.pego_por : '') : 'pedido ' + quando(i.pedido_em) + (i.pedido_por ? ' por ' + i.pedido_por : '');
+    return `<li data-id="${i.id}" class="${i.urgente ? 'urg' : ''} ${pego ? 'ok' : ''}">
       <button class="tick" type="button" data-m="${pego ? 'volta' : 'pega'}" aria-label="${pego ? 'Desmarcar' : 'Marcar como pego'}: ${esc(i.texto)}">${CHECK}</button>
       <div class="mtxt">${esc(i.texto)}<small>${esc(info)}</small></div>
-      ${i.qtd ? `<span class="mqtd">${esc(i.qtd)}</span>` : ''}
-      ${pego ? '' : `<button class="mdel" type="button" data-m="apaga" aria-label="Remover ${esc(i.texto)}">×</button>`}
+      ${modo ? (i.qtd ? `<span class="mqtd">${esc(i.qtd)}</span>` : '') : `<button class="mqtd ${i.qtd ? '' : 'vazia'}" type="button" data-m="qtd">${i.qtd ? esc(i.qtd) : '+ qtd'}</button>`}
+      ${modo ? '' : `<button class="mdel" type="button" data-m="apaga" aria-label="Tirar ${esc(i.texto)} da lista">×</button>`}
     </li>`;
   },
   render() {
-    const todo = this.itens.filter((i) => !i.pego_em);
-    const pegos = this.itens.filter((i) => i.pego_em).sort((a, b) => String(b.pego_em).localeCompare(String(a.pego_em)));
-    $('mConta').innerHTML = `<b class="num">${todo.length}</b>${todo.length === 1 ? 'item' : 'itens'}`;
-    $('mLista').innerHTML = todo.length ? `<ul class="mlist">${todo.map((i) => this.linha(i, false)).join('')}</ul>`
-      : '<div class="vazio">Nada faltando por enquanto.<br>Quando acabar alguma coisa, é só adicionar aqui em cima.</div>';
-    $('mPegosBox').classList.toggle('hidden', !pegos.length);
-    $('mPegosConta').innerHTML = `<b class="num" style="color:var(--good)">${pegos.length}</b>no carrinho`;
-    $('mPegos').innerHTML = pegos.map((i) => this.linha(i, true)).join('');
+    const falta = this.falta(), urg = falta.filter((i) => i.urgente).length, dom = proximoDomingo();
+    $('mcDia').textContent = 'Compra de domingo, ' + dom.data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    $('mcFalta').innerHTML = dom.n === 0 ? '<span>Hoje é dia de compra!</span>' : dom.n === 1 ? 'Falta <span>1 dia</span>' : `Faltam <span>${dom.n} dias</span>`;
+    $('mcQtd').textContent = falta.length; $('mcUrg').textContent = urg; $('mcUrgL').textContent = urg === 1 ? 'urgente' : 'urgentes';
+    $('mConta').innerHTML = `<b class="num">${falta.length}</b>${falta.length === 1 ? 'item' : 'itens'}`;
+    const nomes = new Set(falta.map((i) => normal(i.texto)));
+    $('mcTiles').innerHTML = MC_CATALOGO.map(([t, e]) => `<button type="button" class="mc-tile ${nomes.has(normal(t)) ? 'na' : ''}" data-tile="${esc(t)}" aria-pressed="${nomes.has(normal(t))}"><span class="e">${e}</span>${esc(t)}</button>`).join('');
+    const grupos = this.porSecao(falta);
+    $('mLista').innerHTML = grupos.length ? grupos.map((g) => `<p class="mc-secao"><span>${g.s.ico}</span>${esc(g.s.nome)}</p><ul class="mlist">${g.itens.map((i) => this.linha(i, false)).join('')}</ul>`).join('')
+      : '<div class="vazio">Nada faltando por enquanto. 👏<br>Quando acabar alguma coisa, é só tocar lá em cima.</div>';
+    // histórico (só admin)
+    const hist = (eu.admin || DEMO) && this.compras.length;
+    $('mcHistBox').classList.toggle('hidden', !hist);
+    if (hist) {
+      const mes = mesSP(), noMes = this.compras.filter((c) => isoSP(new Date(c.feita_em)).startsWith(mes));
+      $('mcMes').textContent = brl(noMes.reduce((s, c) => s + Number(c.total || 0), 0));
+      $('mcHist').innerHTML = this.compras.slice(0, 8).map((c) => { const it = Array.isArray(c.itens) ? c.itens : [];
+        return `<li data-cid="${c.id}"><div><b>${new Date(c.feita_em).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' })}</b>
+          <small>${it.length} ${it.length === 1 ? 'item' : 'itens'}${c.feita_por ? ' · ' + esc(c.feita_por) : ''}${c.auto ? ' · fechada sozinha' : ''}</small>
+          <small>${esc(it.slice(0, 6).map((x) => x.texto).join(', '))}${it.length > 6 ? '…' : ''}</small>
+          <button class="btn-leve" type="button" data-m="repetir" style="padding:4px 0">Repetir esta lista</button></div>
+          <div class="v num">${c.total != null ? brl(c.total) : '<span style="font:500 14px var(--body);color:var(--muted)">sem valor</span>'}</div></li>`; }).join('');
+    }
+    if (!$('mcModo').classList.contains('hidden')) this.renderModo();
+  },
+  // ---- Modo mercado ----
+  async entrarModo() {
+    $('mcModo').classList.remove('hidden'); document.body.style.overflow = 'hidden'; this.renderModo();
+    try { if ('wakeLock' in navigator) this.wake = await navigator.wakeLock.request('screen'); } catch {}
+  },
+  sairModo() {
+    if ($('mcModo').classList.contains('hidden')) return;
+    $('mcModo').classList.add('hidden'); document.body.style.overflow = '';
+    try { this.wake?.release(); } catch {} this.wake = null;
+  },
+  renderModo() {
+    const todos = this.itens, ok = todos.filter((i) => i.pego_em).length, n = todos.length;
+    $('mcProg').style.width = (n ? ok / n * 100 : 0) + '%';
+    $('mcProgTxt').textContent = n ? `${ok} de ${n} no carrinho${ok === n ? ' — tudo pego! 🎉' : ''}` : 'A lista está vazia';
+    const grupos = this.porSecao(todos);
+    $('mcModoLista').innerHTML = grupos.length ? grupos.map((g) => `<p class="mc-secao"><span>${g.s.ico}</span>${esc(g.s.nome)}</p><ul class="mlist">${g.itens.sort((a, b) => (a.pego_em ? 1 : 0) - (b.pego_em ? 1 : 0)).map((i) => this.linha(i, true)).join('')}</ul>`).join('')
+      : '<div class="vazio" style="margin-top:20px">Nada para comprar.</div>';
   },
 };
-$('mAtalhos').innerHTML = ATALHOS.map((t) => `<button type="button" data-at="${esc(t)}">+ ${esc(t)}</button>`).join('');
-$('mAtalhos').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-at]'); if (!b) return;
-  $('mTexto').value = b.dataset.at; $('mQtd').focus();
-});
+
+async function mcAdicionar(texto, qtd, urgente) {
+  const t = texto.trim(); if (!t) return;
+  if (merc.falta().some((i) => normal(i.texto) === normal(t))) { aviso(`${t} já está na lista`); return; }
+  try { await mdb.inserir([{ texto: t.charAt(0).toUpperCase() + t.slice(1), qtd: qtd || null, urgente: !!urgente, pedido_por: eu.nome }]); }
+  catch (e) { console.error(e); aviso('Não consegui adicionar. Tente de novo.'); return; }
+  aviso(`${urgente ? '🔴 Urgente: ' : 'Adicionado: '}${t}`); merc.recarregar();
+}
+$('mcTiles').addEventListener('click', (e) => { const b = e.target.closest('[data-tile]'); if (b) mcAdicionar(b.dataset.tile, null, false); });
 $('fMerc').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const t = $('mTexto').value.trim(), q = $('mQtd').value.trim();
-  if (!t) return;
-  $('mBtn').disabled = true;
-  const { error } = await sb.from('mercado_itens').insert({ texto: t.charAt(0).toUpperCase() + t.slice(1), qtd: q || null, pedido_por: eu.nome });
-  $('mBtn').disabled = false;
-  if (error) { aviso('Não consegui adicionar. Tente de novo.'); console.error(error); return; }
-  $('mTexto').value = ''; $('mQtd').value = ''; $('mTexto').focus();
-  aviso('Adicionado: ' + t); merc.recarregar();
+  e.preventDefault(); $('mBtn').disabled = true;
+  await mcAdicionar($('mTexto').value, $('mQtd').value.trim(), $('mUrg').checked);
+  $('mBtn').disabled = false; $('mTexto').value = ''; $('mQtd').value = ''; $('mUrg').checked = false; $('mTexto').focus();
 });
-$('tabMercado').addEventListener('click', async (e) => {
+async function mcAcao(e) {
   const b = e.target.closest('[data-m]'); if (!b || b.disabled) return;
   const acao = b.dataset.m;
-  let req;
-  if (acao === 'limpa') {
-    const ids = merc.itens.filter((i) => i.pego_em).map((i) => i.id);
-    if (!ids.length) return;
-    merc.itens = merc.itens.filter((i) => !i.pego_em);
-    req = sb.from('mercado_itens').delete().in('id', ids);
-  } else {
-    const id = Number(b.closest('li')?.dataset.id), it = merc.itens.find((i) => i.id === id);
-    if (!it) return;
-    if (acao === 'pega') { it.pego_em = new Date().toISOString(); it.pego_por = eu.nome; req = sb.from('mercado_itens').update({ pego_em: it.pego_em, pego_por: eu.nome }).eq('id', id); }
-    else if (acao === 'volta') { it.pego_em = null; it.pego_por = null; req = sb.from('mercado_itens').update({ pego_em: null, pego_por: null }).eq('id', id); }
-    else if (acao === 'apaga') { merc.itens = merc.itens.filter((i) => i !== it); req = sb.from('mercado_itens').delete().eq('id', id); }
-  }
-  merc.render(); // a tela muda na hora; o banco confirma em seguida
-  const { error } = await req;
-  if (error) { aviso('Não consegui salvar. Tente de novo.'); console.error(error); }
-  else if (acao === 'limpa') aviso('Lista limpa. Boas compras!');
+  try {
+    if (acao === 'repetir') {
+      const c = merc.compras.find((x) => String(x.id) === b.closest('[data-cid]').dataset.cid); if (!c) return;
+      const ja = new Set(merc.falta().map((i) => normal(i.texto)));
+      const novos = (c.itens || []).filter((x) => !ja.has(normal(x.texto))).map((x) => ({ texto: x.texto, qtd: x.qtd || null, pedido_por: eu.nome, urgente: false }));
+      if (!novos.length) return aviso('Todos esses itens já estão na lista.');
+      await mdb.inserir(novos); aviso(`${novos.length} ${novos.length === 1 ? 'item voltou' : 'itens voltaram'} para a lista`);
+      return merc.recarregar();
+    }
+    const id = b.closest('li')?.dataset.id, it = merc.itens.find((i) => String(i.id) === id); if (!it) return;
+    if (acao === 'pega') { it.pego_em = new Date().toISOString(); it.pego_por = eu.nome; merc.render(); await mdb.mudar([it.id], { pego_em: it.pego_em, pego_por: eu.nome }); }
+    else if (acao === 'volta') { it.pego_em = null; it.pego_por = null; merc.render(); await mdb.mudar([it.id], { pego_em: null, pego_por: null }); }
+    else if (acao === 'apaga') { merc.itens = merc.itens.filter((i) => i !== it); merc.render(); await mdb.apagar([it.id]); aviso(`${it.texto} saiu da lista`); }
+    else if (acao === 'qtd') {
+      const q = prompt(`Quantidade de ${it.texto}:`, it.qtd || ''); if (q === null) return;
+      it.qtd = q.trim().slice(0, 30) || null; merc.render(); await mdb.mudar([it.id], { qtd: it.qtd });
+    }
+  } catch (er) { console.error(er); aviso('Não consegui salvar. Tente de novo.'); }
   merc.recarregar();
+}
+$('tabMercado').addEventListener('click', mcAcao);
+$('mcModoLista').addEventListener('click', mcAcao);
+$('mcModoBtn').addEventListener('click', () => merc.entrarModo());
+$('mcSair').addEventListener('click', () => merc.sairModo());
+document.addEventListener('visibilitychange', async () => { if (!document.hidden && merc.wake === null && !$('mcModo').classList.contains('hidden')) { try { merc.wake = await navigator.wakeLock.request('screen'); } catch {} } });
+$('mcFinalizar').addEventListener('click', () => {
+  const ok = merc.itens.filter((i) => i.pego_em).length, resto = merc.falta().length;
+  if (!ok) return aviso('Marque o que você pegou antes de finalizar.');
+  $('fimSub').textContent = `${ok} ${ok === 1 ? 'item pego' : 'itens pegos'}.` + (resto ? ` ${resto} ${resto === 1 ? 'item fica' : 'itens ficam'} na lista para a próxima.` : ' Pegou tudo! 🎉');
+  $('fimTotal').value = ''; $('dlgFim').showModal(); setTimeout(() => $('fimTotal').focus(), 50);
 });
+$('fFim').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pegos = merc.itens.filter((i) => i.pego_em), v = $('fimTotal').value.trim() ? lerValor($('fimTotal').value) : null;
+  if (v !== null && !(v >= 0)) { aviso('Valor inválido. Use, por exemplo, 612,40.'); return; }
+  $('fimBtn').disabled = true;
+  try {
+    await mdb.registrarCompra({ itens: pegos.map((x) => ({ texto: x.texto, qtd: x.qtd })), total: v, feita_por: eu.nome, auto: false });
+    await mdb.apagar(pegos.map((x) => x.id));
+    $('dlgFim').close(); merc.sairModo(); aviso('Compra finalizada. Boa semana! 🛒'); merc.recarregar();
+  } catch (er) { console.error(er); aviso('Não consegui finalizar. Confira a internet e tente de novo.'); }
+  finally { $('fimBtn').disabled = false; }
+});
+$('dlgFim').addEventListener('click', (e) => { if (e.target === $('dlgFim')) $('dlgFim').close(); });
+document.querySelectorAll('#dlgFim [data-fechar]').forEach((b) => b.addEventListener('click', () => $('dlgFim').close()));
 
 // ================= OS: PAGAMENTOS POR PIX (v2) =================
 const COPIAR_ICO = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>');
