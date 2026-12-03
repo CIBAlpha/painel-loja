@@ -387,3 +387,21 @@ do $$ begin
     alter publication supabase_realtime add table public.os_lancamentos;
   end if;
 end $$;
+
+-- 11) Mercado v2: item urgente + histórico de compras (valor só o admin vê)
+alter table public.mercado_itens add column if not exists urgente boolean not null default false;
+create table if not exists public.mercado_compras (
+  id        bigserial primary key,
+  feita_em  timestamptz not null default now(),
+  feita_por text,
+  total     numeric(12,2) check (total is null or total >= 0),
+  itens     jsonb not null default '[]'::jsonb,
+  auto      boolean not null default false
+);
+alter table public.mercado_compras enable row level security;
+drop policy if exists "mercado compras registrar" on public.mercado_compras;
+drop policy if exists "mercado compras ver" on public.mercado_compras;
+drop policy if exists "mercado compras apagar" on public.mercado_compras;
+create policy "mercado compras registrar" on public.mercado_compras for insert to authenticated with check (public.tenho_guia('mercado'));
+create policy "mercado compras ver" on public.mercado_compras for select to authenticated using (public.sou_admin());
+create policy "mercado compras apagar" on public.mercado_compras for delete to authenticated using (public.sou_admin());
