@@ -282,66 +282,111 @@
   .btn-ok:hover{background:#166B3C}
   .vazio{border:2px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted)}
 
-  /* ---------- OS (pagamentos por Pix) ---------- */
-  .os-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.3fr) 130px 160px;gap:10px;align-items:end}
-  .os-form .btn{grid-column:1/-1;justify-self:end}
-  .os-form input,.os-form select,.os-filtros select,.os-filtros input,.os-pform input,.os-pform select{margin:0}
+  /* ---------- OS (pagamentos por Pix) — v2 ---------- */
   select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px var(--body);margin:0 0 16px}
-  .os-resumo{display:flex;gap:28px;flex-wrap:wrap;margin:0}
-  .os-resumo p{margin:0;color:var(--muted);font-size:14px}
-  .os-resumo b{display:block;font:700 34px/1.05 var(--display);color:var(--ink)}
-  .os-resumo .pend b{color:var(--red)}
-  .os-list{display:grid;gap:12px}
-  .os-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:start}
-  .os-card .os-n{font-size:13px;color:var(--muted);margin:0 0 2px}
-  .os-card .os-quem{font-weight:600;font-size:18px;margin:0}
-  .os-card .os-quem small{font-weight:400;color:var(--muted);font-size:14px;margin-left:4px}
-  .os-card .os-desc{margin:4px 0 0;font-size:15px;overflow-wrap:anywhere}
-  .os-card .os-valor{font:700 30px/1 var(--display);text-align:right;white-space:nowrap}
-  .os-pix{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--neutral);border-radius:10px;padding:8px 8px 8px 12px}
-  .os-pix span{flex:1;min-width:0;font-size:15px;overflow-wrap:break-word}
+  .os-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+  .os-abas{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:2px}
+  .os-abas button{border:0;background:none;padding:9px 16px;border-radius:9px;font:600 15px var(--body);color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+  .os-abas button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+  .os-cont{background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 7px;min-width:20px;text-align:center}
+  .os-cont:empty{display:none}
+  .os-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+  .os-kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .os-kpi p{margin:0;color:var(--muted);font-size:14px}
+  .os-kpi b{display:block;font:700 30px/1.1 var(--display);margin-top:4px}
+  .os-kpi small{color:var(--muted);font-size:13px}
+  .os-kpi.alerta b{color:var(--red)}
+  .os-list{display:grid;gap:14px}
+  .os-grupo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+  .os-g-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .os-g-top h3{font:600 22px/1.1 var(--display);margin:0}
+  .os-g-top p{margin:3px 0 0;color:var(--muted);font-size:14px}
+  .os-g-valor{font:700 30px/1 var(--display);white-space:nowrap;text-align:right}
+  .os-g-valor small{display:block;font:500 13px var(--body);color:var(--muted);margin-top:4px}
+  .os-pix{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--neutral);border-radius:10px;padding:8px 8px 8px 12px}
+  .os-pix span{flex:1;min-width:150px;font-size:15px;overflow-wrap:break-word}
   .os-pix span em{display:block;font-style:normal;color:var(--muted);font-size:12px}
-  .btn-copiar{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:8px;background:var(--ink);color:var(--paper);font:600 15px var(--body);padding:9px 14px;cursor:pointer;min-height:40px;white-space:nowrap}
+  .btn-copiar{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:8px;background:var(--ink);color:var(--paper);font:600 14px var(--body);padding:9px 12px;cursor:pointer;min-height:40px;white-space:nowrap}
   .btn-copiar:hover{background:var(--red);color:#fff}
+  .btn-copiar.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+  .btn-copiar.sec:hover{box-shadow:inset 0 0 0 1.5px var(--red);background:var(--card);color:var(--red)}
   .btn-copiar svg{width:16px;height:16px}
-  .os-acoes{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .btn-pago{border:0;border-radius:8px;background:var(--good);color:#fff;font:600 15px var(--body);padding:10px 16px;cursor:pointer;min-height:40px}
+  .os-itens{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .os-item{cursor:pointer;border-radius:8px}
+  .os-item:hover{background:var(--neutral)}
+  .os-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .os-item:last-child{border-bottom:0}
+  .os-cat{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--neutral)}
+  .os-item .d{font-size:15px;overflow-wrap:anywhere}
+  .os-item .d small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .os-item .v{font-weight:600;white-space:nowrap;text-align:right}
+  .os-item .v button{display:block;margin-left:auto}
+  .os-idade{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--neutral);color:var(--muted);margin-left:4px}
+  .os-idade.velha{background:var(--soft);color:var(--soft-ink)}
+  .os-g-acoes{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn-pago{border:0;border-radius:10px;background:var(--good);color:#fff;font:600 16px var(--body);padding:11px 18px;cursor:pointer;min-height:44px}
   .btn-pago:hover{filter:brightness(.92)}
-  .btn-leve{border:0;background:none;color:var(--muted);font:500 14px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 4px}
-  .os-filtros{display:grid;grid-template-columns:170px minmax(0,1fr) 170px;gap:10px;margin:0 0 14px}
-  .os-tab{width:100%;border-collapse:collapse;font-size:15px}
-  .os-tab th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
-  .os-tab td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-  .os-tab .n{text-align:right;white-space:nowrap}
-  .os-tab td small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .btn-leve{border:0;background:none;color:var(--muted);font:500 14px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 2px}
+  .btn-leve:hover{color:var(--ink)}
   .os-st{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
   .os-st.pendente{background:var(--soft);color:var(--soft-ink)} .os-st.pago{background:var(--good-soft);color:var(--good)} .os-st.cancelado{background:var(--neutral);color:var(--muted)}
-  .os-tab tr.cancelado td{color:var(--muted)} .os-tab tr.cancelado .os-v{text-decoration:line-through}
-  .os-tab tfoot td{font-weight:600;border-bottom:0}
-  .os-pform{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 150px minmax(0,1.4fr) auto;gap:10px;align-items:end;margin-bottom:14px}
-  .os-plist{list-style:none;margin:0;padding:0}
-  .os-plist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-  .os-plist li:first-child{border-top:0}
-  .os-plist .pn{font-weight:600;font-size:17px}
-  .os-plist .pn small{font-weight:400;color:var(--muted);font-size:14px;margin-left:4px}
-  .os-plist .pc{display:block;font-size:14px;color:var(--muted);overflow-wrap:anywhere;margin-top:2px}
-  .os-plist .pa{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-
-  .dlg{border:0;border-radius:16px;padding:0;width:min(440px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .os-filtros{display:grid;grid-template-columns:minmax(0,1.6fr) 160px 150px 160px;gap:10px;margin:0 0 14px;align-items:end}
+  .os-filtros input,.os-filtros select{margin:0}
+  .os-resumo{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 14px}
+  .os-resumo p{margin:0;color:var(--muted);font-size:14px}
+  .os-resumo b{display:block;font:700 28px/1.05 var(--display)}
+  .os-rows{list-style:none;margin:0;padding:0}
+  .os-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 6px;border-top:1px solid var(--line);cursor:pointer;border-radius:8px}
+  .os-row:first-child{border-top:0}
+  .os-row:hover{background:var(--neutral)}
+  .os-row:focus-visible{outline:3px solid var(--gold)}
+  .os-row .q b{font-weight:600}
+  .os-row .q small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+  .os-row .v{text-align:right;white-space:nowrap}
+  .os-row .v b{display:block;font-weight:600}
+  .os-row.cancelado .v b{text-decoration:line-through;color:var(--muted)}
+  .os-row .clip{color:var(--muted);font-size:13px;margin-left:4px}
+  .os-barras{display:grid;gap:10px}
+  .os-barra .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+  .os-barra .t span:last-child{color:var(--muted);white-space:nowrap}
+  .os-barra .tr{height:10px;background:var(--track);border-radius:6px;margin-top:5px;overflow:hidden}
+  .os-barra .f{height:100%;background:var(--red);border-radius:6px}
+  .os-meses{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;height:170px;padding-top:10px}
+  .os-mes{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:13px;color:var(--muted)}
+  .os-mes .col{width:100%;max-width:56px;background:var(--track);border-radius:8px 8px 4px 4px;min-height:4px}
+  .os-mes.atual .col{background:var(--red)}
+  .os-mes b{color:var(--ink);font-size:12px;white-space:nowrap}
+  .os-rel-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  .os-cats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .os-cats label{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:8px 13px;font:500 15px var(--body);cursor:pointer;margin:0;min-height:40px}
+  .os-cats input{position:absolute;opacity:0;width:1px;height:1px}
+  .os-cats label:has(input:checked){border-color:var(--red);background:var(--soft);color:var(--soft-ink);font-weight:600}
+  .os-cats label:has(input:focus-visible){outline:3px solid var(--gold)}
+  .os-2col{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .dlg{border:0;border-radius:16px;padding:0;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .dlg.lg{width:min(560px,calc(100vw - 24px))}
   .dlg::backdrop{background:rgba(20,16,16,.55)}
-  .dlg form{padding:22px}
+  .dlg form,.dlg .dlg-c{padding:22px}
   .dlg h3{font:600 24px/1.1 var(--display);margin:0 0 4px}
   .dlg .sub{margin:0 0 14px}
-  .comp-area{display:grid;place-items:center;gap:6px;border:2px dashed var(--line);border-radius:12px;padding:20px 14px;text-align:center;cursor:pointer;color:var(--muted);font-size:15px;min-height:150px}
+  .dlg input,.dlg select{margin-bottom:14px}
+  .dlg-x{position:absolute;top:10px;right:10px;border:0;background:var(--neutral);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
+  .comp-area{position:relative;display:grid;place-items:center;gap:6px;border:2px dashed var(--line);border-radius:12px;padding:18px 14px;text-align:center;cursor:pointer;color:var(--muted);font-size:15px;min-height:110px;margin:0}
   .comp-area:hover,.comp-area:focus-within{border-color:var(--red)}
   .comp-area b{color:var(--ink);font-size:16px}
   .comp-area input{position:absolute;width:1px;height:1px;opacity:0}
-  .comp-area img{max-width:100%;max-height:260px;border-radius:8px}
+  .comp-area img{max-width:100%;max-height:220px;border-radius:8px}
   .comp-area .pdf{font:600 15px var(--body);color:var(--ink);background:var(--neutral);padding:10px 14px;border-radius:8px;overflow-wrap:anywhere}
+  .comp-area.peq{min-height:70px;padding:12px}
   .dlg-acoes{display:grid;gap:10px;margin-top:16px}
   .dlg-acoes .btn{width:100%}
   .dlg-acoes .btn-leve{justify-self:center}
-  .btn-comp{border:0;background:none;color:var(--ink);font:600 14px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 4px}
+  .btn-zap{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;background:#1FA855;color:#fff;font:600 16px var(--body);padding:12px;text-decoration:none;min-height:46px}
+  .btn-zap:hover{filter:brightness(.93)}
+  .det-lista{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:6px 0 4px;font-size:15px}
+  .det-lista dt{color:var(--muted)}
+  .det-lista dd{margin:0;overflow-wrap:anywhere}
+  .det-arq{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 
   /* ---------- Etiqueta Fácil ---------- */
   .etq-top{display:flex;justify-content:flex-end;margin-bottom:8px}
@@ -391,23 +436,23 @@
     .login-art{min-height:220px;padding:28px 24px 36px}
     .merc-add{grid-template-columns:minmax(0,1fr) 120px}
     .merc-add .btn{grid-column:1/-1;width:100%}
-    .os-form,.os-pform{grid-template-columns:1fr 1fr}
-    .os-form > :nth-child(1),.os-form > :nth-child(2),.os-form > :nth-child(3),.os-form .btn{grid-column:1/-1}
-    .os-form .btn{justify-self:stretch}
-    .os-form .btn,.os-pform .btn{width:100%}
+    .os-top{flex-direction:column;align-items:stretch}
+    .os-abas{display:grid;grid-template-columns:repeat(3,1fr)}
+    .os-abas button{justify-content:center;padding:9px 6px}
+    .os-nova{width:100%}
+    .os-kpis{grid-template-columns:1fr 1fr}
+    .os-kpis .os-kpi:first-child{grid-column:1/-1}
+    .os-g-valor{font-size:24px}
+    .os-g-top > div:first-child{min-width:0}
+    .os-pix .btn-copiar{flex:1;justify-content:center}
+    .os-pix span{flex-basis:100%}
     .os-filtros{grid-template-columns:1fr 1fr}
-    .os-filtros > :nth-child(2){grid-column:1/-1;order:3}
-    .os-tab thead{display:none}
-    .os-tab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
-    .os-tab td{border:0;padding:0}
-    .os-tab td.c-dt{grid-column:1;font-size:13px;color:var(--muted)}
-    .os-tab td.c-st{grid-column:2;grid-row:1;text-align:right}
-    .os-tab td.c-q{grid-column:1}
-    .os-tab td.c-v{grid-column:2;grid-row:2 / span 2;text-align:right;font-weight:600}
-    .os-tab td.c-a{grid-column:1/-1}
-    .os-tab tfoot tr{border:0}
-    .os-plist li{grid-template-columns:1fr}
-    .os-plist .pa{justify-content:flex-start}
+    .os-filtros > :first-child{grid-column:1/-1}
+    .os-rel-grid{grid-template-columns:1fr}
+    .os-row{grid-template-columns:minmax(0,1fr) auto;padding:12px 2px}
+    .os-row .cat{display:none}
+    .os-meses{height:140px;gap:6px}
+    .os-mes b{font-size:11px}
     .novo{grid-template-columns:1fr}
     .ucard{grid-template-columns:1fr}
     .etq-frame{height:calc(100vh - 170px)}
@@ -737,41 +782,58 @@
       </section>
     </div>
 
-    <!-- ===== OS: PAGAMENTOS POR PIX ===== -->
+    <!-- ===== OS: PAGAMENTOS POR PIX (v2) ===== -->
     <div id="tabOs" class="hidden">
-      <section class="panel">
-        <h2>Nova OS</h2>
-        <p class="sub">Lance aqui cada Pix que precisa pagar para o gerente ou um funcionário por alguma despesa.</p>
-        <form class="os-form" id="fOs" autocomplete="off">
-          <div><label for="osNome">Nome</label><input id="osNome" list="osNomes" maxlength="60" placeholder="Ex.: Carlos" required><datalist id="osNomes"></datalist></div>
-          <div><label for="osChave">Chave Pix</label><input id="osChave" maxlength="120" placeholder="CPF, celular ou e-mail" required></div>
-          <div><label for="osDesc">Despesa</label><input id="osDesc" maxlength="200" placeholder="Ex.: Gás" required></div>
-          <div><label for="osValor">Valor (R$)</label><input id="osValor" inputmode="decimal" placeholder="0,00" required></div>
-          <div><label for="osData">Data</label><input id="osData" type="date" required></div>
-          <button class="btn btn-sm" id="osBtn" type="submit">Lançar OS</button>
-        </form>
-        <div class="err" id="osErr" role="alert" style="margin:10px 0 0"></div>
-      </section>
-
-      <section class="panel" style="margin-top:16px">
-        <div class="meta-top" style="align-items:flex-end;margin-bottom:10px">
-          <div><h2 style="margin:0">A pagar</h2><p class="sub" style="margin:4px 0 0" id="osPendSub"></p></div>
-          <div class="os-resumo"><div class="pend"><p>Total a pagar</p><b class="num" id="osTotPend">—</b></div></div>
+      <div class="os-top">
+        <div class="os-abas" role="tablist" aria-label="Partes da OS">
+          <button type="button" role="tab" data-osaba="pagar" aria-selected="true">A pagar <span class="os-cont" id="osCont"></span></button>
+          <button type="button" role="tab" data-osaba="hist" aria-selected="false">Histórico</button>
+          <button type="button" role="tab" data-osaba="rel" aria-selected="false">Relatórios</button>
         </div>
+        <button class="btn btn-sm os-nova" type="button" id="osNova">+ Nova OS</button>
+      </div>
+
+      <div id="osAbaPagar">
+        <div class="os-kpis">
+          <div class="os-kpi alerta"><p>Total a pagar</p><b class="num" id="osKTot">—</b><small id="osKTotS"></small></div>
+          <div class="os-kpi"><p>Pessoas para pagar</p><b class="num" id="osKPes">—</b><small id="osKPesS"></small></div>
+          <div class="os-kpi" id="osKIdadeBox"><p>Mais antiga</p><b class="num" id="osKIdade">—</b><small id="osKIdadeS"></small></div>
+        </div>
+        <p class="sub" id="osPendSub" style="margin:0 0 12px"></p>
         <div class="os-list" id="osPend"><p class="empty">Carregando…</p></div>
-      </section>
+      </div>
 
-      <section class="panel" style="margin-top:16px">
-        <h2>Histórico</h2>
-        <p class="sub">Todas as OS lançadas, por mês.</p>
-        <div class="os-filtros">
-          <div><label for="osMes">Mês</label><input id="osMes" type="month"></div>
-          <div><label for="osFPessoa">Pessoa</label><select id="osFPessoa"><option value="">Todas as pessoas</option></select></div>
-          <div><label for="osFStatus">Situação</label><select id="osFStatus"><option value="">Todas</option><option value="pago">Pagas</option><option value="pendente">A pagar</option><option value="cancelado">Canceladas</option></select></div>
+      <div id="osAbaHist" class="hidden">
+        <section class="panel">
+          <div class="meta-top" style="align-items:flex-end;margin-bottom:12px">
+            <div><h2 style="margin:0">Histórico</h2><p class="sub" style="margin:4px 0 0">Toque numa OS para ver os detalhes, a nota e o comprovante.</p></div>
+            <button class="btn-copiar sec" type="button" id="osExportar">⬇ Exportar para Excel</button>
+          </div>
+          <div class="os-filtros">
+            <div><label for="osBusca">Buscar</label><input id="osBusca" type="search" placeholder="Nome, despesa ou chave"></div>
+            <div><label for="osMes">Mês</label><input id="osMes" type="month"></div>
+            <div><label for="osFStatus">Situação</label><select id="osFStatus"><option value="">Todas</option><option value="pago">Pagas</option><option value="pendente">A pagar</option><option value="cancelado">Canceladas</option></select></div>
+            <div><label for="osFCat">Categoria</label><select id="osFCat"><option value="">Todas</option></select></div>
+          </div>
+          <div class="os-resumo" id="osResHist"></div>
+          <ul class="os-rows" id="osHist"><li class="empty">Carregando…</li></ul>
+        </section>
+      </div>
+
+      <div id="osAbaRel" class="hidden">
+        <section class="panel">
+          <div class="meta-top" style="align-items:flex-end;margin-bottom:12px">
+            <div><h2 style="margin:0">Relatórios</h2><p class="sub" style="margin:4px 0 0">Para onde foi o dinheiro das OS. Canceladas não entram na conta.</p></div>
+            <div style="min-width:170px"><label for="osRelMes">Mês</label><input id="osRelMes" type="month" style="margin:0"></div>
+          </div>
+          <div class="os-kpis" id="osRelKpis" style="margin:0"></div>
+        </section>
+        <div class="os-rel-grid">
+          <section class="panel"><h2>Por categoria</h2><p class="sub">Quanto foi gasto em cada tipo de despesa.</p><div class="os-barras" id="osRelCat"></div></section>
+          <section class="panel"><h2>Por pessoa</h2><p class="sub">Quanto cada um recebeu (pago + a pagar).</p><div class="os-barras" id="osRelPes"></div></section>
         </div>
-        <div class="os-resumo" id="osResHist" style="margin-bottom:14px"></div>
-        <div id="osHist"><p class="empty">Carregando…</p></div>
-      </section>
+        <section class="panel" style="margin-top:16px"><h2>Últimos 6 meses</h2><p class="sub">Total das OS em cada mês.</p><div class="os-meses" id="osRelMeses"></div></section>
+      </div>
     </div>
 
     <!-- ===== ETIQUETA FÁCIL ===== -->
@@ -817,8 +879,32 @@
   </div>
   <nav class="bottomnav" id="bottomNav" aria-label="Guias"></nav>
 </div>
+<dialog class="dlg lg" id="dlgNova" aria-labelledby="dlgNovaTit">
+  <form id="fOs" autocomplete="off" novalidate>
+    <h3 id="dlgNovaTit">Nova OS</h3>
+    <p class="sub">Pix para pagar ao gerente ou a um funcionário por uma despesa.</p>
+    <div class="os-2col">
+      <div><label for="osNome">Nome</label><input id="osNome" list="osNomes" maxlength="60" placeholder="Ex.: Givanildo" required><datalist id="osNomes"></datalist></div>
+      <div><label for="osChave">Chave Pix</label><input id="osChave" maxlength="120" placeholder="CPF, celular ou e-mail" required></div>
+    </div>
+    <label>Categoria</label>
+    <div class="os-cats" id="osCats"></div>
+    <label for="osDesc">Despesa</label><input id="osDesc" maxlength="200" placeholder="Ex.: 2 botijões de gás" required>
+    <div class="os-2col">
+      <div><label for="osValor">Valor (R$)</label><input id="osValor" inputmode="decimal" placeholder="0,00" required></div>
+      <div><label for="osData">Data</label><input id="osData" type="date" required></div>
+    </div>
+    <label>Nota ou cupom da compra <span style="font-weight:400;color:var(--muted)">(opcional)</span></label>
+    <label class="comp-area peq" id="notaArea"><input type="file" id="notaArq" accept="image/*,application/pdf"><span id="notaPrev"><b>📎 Anexar foto da nota</b></span></label>
+    <div class="err" id="osErr" role="alert" style="margin:10px 0 0"></div>
+    <div class="dlg-acoes">
+      <button class="btn" type="submit" id="osBtn">Lançar OS</button>
+      <button class="btn-leve" type="button" data-fechar="dlgNova">Cancelar</button>
+    </div>
+  </form>
+</dialog>
 <dialog class="dlg" id="dlgComp" aria-labelledby="dlgCompTit">
-  <form method="dialog" id="fComp">
+  <div class="dlg-c">
     <h3 id="dlgCompTit">Comprovante do Pix</h3>
     <p class="sub" id="dlgCompSub"></p>
     <label class="comp-area" id="compArea">
@@ -828,9 +914,16 @@
     <div class="err" id="compErr" role="alert" style="margin:10px 0 0"></div>
     <div class="dlg-acoes">
       <button class="btn" type="button" id="compSalvar">Salvar comprovante</button>
-      <button class="btn-leve" type="button" id="compFechar">Agora não</button>
+      <a class="btn-zap hidden" id="compZap" href="#" target="_blank" rel="noopener">Avisar no WhatsApp</a>
+      <button class="btn-leve" type="button" data-fechar="dlgComp" id="compFechar">Agora não</button>
     </div>
-  </form>
+  </div>
+</dialog>
+<dialog class="dlg lg" id="dlgDet" aria-labelledby="dlgDetTit">
+  <div class="dlg-c" style="position:relative">
+    <button class="dlg-x" type="button" data-fechar="dlgDet" aria-label="Fechar">✕</button>
+    <div id="detCorpo"></div>
+  </div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1649,153 +1742,27 @@ $('tabMercado').addEventListener('click', async (e) => {
   merc.recarregar();
 });
 
-// ================= OS: PAGAMENTOS POR PIX =================
+// ================= OS: PAGAMENTOS POR PIX (v2) =================
 const COPIAR_ICO = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>');
+const OS_CATS = [
+  { id: 'gas', nome: 'Gás', ico: '🔥' }, { id: 'mercado', nome: 'Mercado', ico: '🛒' }, { id: 'manutencao', nome: 'Manutenção', ico: '🔧' },
+  { id: 'transporte', nome: 'Transporte', ico: '⛽' }, { id: 'limpeza', nome: 'Limpeza', ico: '🧽' }, { id: 'outros', nome: 'Outros', ico: '📦' },
+];
+const osCat = (id) => OS_CATS.find((c) => c.id === id) || OS_CATS[OS_CATS.length - 1];
 const lerValor = (t) => { const v = Number(String(t).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
 const mesSP = () => isoSP(new Date()).slice(0, 7);
 const dataBR = (d) => d ? d.split('-').reverse().join('/') : '';
+const diasDesde = (d) => Math.max(0, Math.round((new Date(isoSP(new Date()) + 'T12:00:00') - new Date(d + 'T12:00:00')) / 864e5));
+const osIdade = (n) => n === 0 ? 'hoje' : n === 1 ? 'ontem' : `há ${n} dias`;
+const nomeMes = (m, curto) => new Date(m + '-15T12:00:00').toLocaleDateString('pt-BR', curto ? { month: 'short' } : { month: 'long', year: 'numeric' }).replace('.', '');
+const somaMes = (m, n) => { const [a, b] = m.split('-').map(Number); const d = new Date(a, b - 1 + n, 15); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const fimMes = (m) => { const [a, b] = m.split('-').map(Number); return `${m}-${String(new Date(a, b, 0).getDate()).padStart(2, '0')}`; };
 
 async function copiarTexto(txt) {
   try { await navigator.clipboard.writeText(txt); return true; } catch {}
   const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
   document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); return ok;
 }
-
-// Camada de dados: banco de verdade, ou memória no modo demonstração
-const osDb = {
-  demo: null,
-  iniciarDemo() {
-    if (this.demo) return;
-    const hoje = isoSP(new Date()), mes = hoje.slice(0, 7), d = (n) => `${mes}-${String(Math.min(n, Number(hoje.slice(8)))).padStart(2, '0')}`;
-    const P = { Carlos: '(11) 98765-4321', Marina: 'marina.exemplo@email.com', 'Jânio': '123.456.789-00' };
-    const l = (id, nome, desc, valor, dia, status) => ({ id, nome, chave_pix: P[nome], descricao: desc, valor, data: d(dia), status, criado_por: 'Demonstração', pago_em: status === 'pago' ? new Date().toISOString() : null, pago_por: status === 'pago' ? 'Demonstração' : null, criado_em: new Date().toISOString() });
-    this.demo = { seq: 20, lanc: [l(1, 'Carlos', 'Compra de gás (2 botijões)', 260, 2, 'pago'), l(2, 'Jânio', 'Gasolina das entregas', 80, 5, 'pago'), l(3, 'Marina', 'Mercado: guardanapo e sacolas', 47.9, 9, 'pago'), l(4, 'Carlos', 'Conserto da porta do freezer', 350, 14, 'pendente'), l(5, 'Jânio', 'Gasolina das entregas', 75, 18, 'pendente'), l(6, 'Marina', 'Troco para o caixa', 100, 12, 'cancelado')] };
-  },
-  async recentes() { // nomes e chaves já usados (para sugerir)
-    if (DEMO) { this.iniciarDemo(); return [...this.demo.lanc].sort((a, b) => b.id - a.id); }
-    const r = await sb.from('os_lancamentos').select('nome,chave_pix').not('nome', 'is', null).order('id', { ascending: false }).limit(300); if (r.error) throw r.error; return r.data || [];
-  },
-  async pendentes() {
-    if (DEMO) return this.demo.lanc.filter((x) => x.status === 'pendente').sort((a, b) => a.data.localeCompare(b.data) || a.id - b.id);
-    const r = await sb.from('os_lancamentos').select('*').eq('status', 'pendente').order('data').order('id'); if (r.error) throw r.error; return r.data || [];
-  },
-  async doMes(mes) {
-    const [a, m] = mes.split('-').map(Number), ini = `${mes}-01`, fim = `${mes}-${String(new Date(a, m, 0).getDate()).padStart(2, '0')}`;
-    if (DEMO) return this.demo.lanc.filter((x) => x.data >= ini && x.data <= fim).sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
-    const r = await sb.from('os_lancamentos').select('*').gte('data', ini).lte('data', fim).order('data', { ascending: false }).order('id', { ascending: false }); if (r.error) throw r.error; return r.data || [];
-  },
-  async lancar(dados) {
-    if (DEMO) { this.demo.lanc.push({ id: ++this.demo.seq, status: 'pendente', pago_em: null, pago_por: null, ...dados }); return; }
-    const r = await sb.from('os_lancamentos').insert(dados); if (r.error) throw r.error;
-  },
-  async subirComprovante(id, arq) {
-    const ext = arq.type === 'application/pdf' ? 'pdf' : 'jpg';
-    const caminho = `os-${id}/${Date.now()}.${ext}`;
-    if (DEMO) { this.demo.arqs = this.demo.arqs || {}; this.demo.arqs[caminho] = URL.createObjectURL(arq); return caminho; }
-    const r = await sb.storage.from('os-comprovantes').upload(caminho, arq, { contentType: arq.type, upsert: false });
-    if (r.error) throw r.error; return caminho;
-  },
-  async linkComprovante(caminho) {
-    if (DEMO) return this.demo.arqs?.[caminho] || null;
-    const r = await sb.storage.from('os-comprovantes').createSignedUrl(caminho, 300);
-    if (r.error) throw r.error; return r.data.signedUrl;
-  },
-  async mudar(id, campos) {
-    if (DEMO) { Object.assign(this.demo.lanc.find((x) => x.id === id), campos); return; }
-    const r = await sb.from('os_lancamentos').update(campos).eq('id', id); if (r.error) throw r.error;
-  },
-};
-
-const os = {
-  pend: [], hist: [], chaves: new Map(), iniciado: false,
-  async carregar() {
-    if (!this.iniciado) { $('osData').value = isoSP(new Date()); $('osMes').value = mesSP(); this.iniciado = true; }
-    let rec;
-    try {
-      [rec, this.pend, this.hist] = await Promise.all([osDb.recentes(), osDb.pendentes(), osDb.doMes($('osMes').value || mesSP())]);
-    } catch (e) {
-      console.error(e);
-      const msg = /relation|does not exist|schema cache|column/i.test(e.message || '') ? 'O banco ainda não está pronto para a OS (passo do administrador).' : 'Não consegui abrir as OS. Confira a internet e tente de novo.';
-      $('osPend').innerHTML = `<p class="empty">${msg}</p>`; $('osHist').innerHTML = ''; return;
-    }
-    // Último Pix usado por cada nome (sem precisar cadastrar ninguém)
-    this.chaves = new Map();
-    for (const x of rec) if (x.nome && x.chave_pix && !this.chaves.has(normal(x.nome))) this.chaves.set(normal(x.nome), { nome: x.nome, chave: x.chave_pix });
-    $('osNomes').innerHTML = [...this.chaves.values()].map((c) => `<option value="${esc(c.nome)}"></option>`).join('');
-    this.render();
-  },
-  pix(x) {
-    if (!x.chave_pix) return '';
-    return `<div class="os-pix"><span><em>Chave Pix</em>${esc(x.chave_pix)}</span>
-      <button class="btn-copiar" type="button" data-os="copiar" data-chave="${esc(x.chave_pix)}" data-nome="${esc(x.nome || '')}">${COPIAR_ICO}Copiar Pix</button></div>`;
-  },
-  render() {
-    // A pagar
-    $('osPendSub').textContent = podePagarOS() ? 'Copie a chave Pix, faça o pagamento no banco e depois toque em “Marcar como pago”.' : 'OS lançadas que ainda vão ser pagas. Depois de lançada, só o administrador altera.';
-    $('osTotPend').textContent = brl(this.pend.reduce((s, x) => s + Number(x.valor), 0));
-    $('osPend').innerHTML = this.pend.length ? this.pend.map((x) => `<div class="os-card" data-id="${Number(x.id)}">
-        <div><p class="os-n">OS #${Number(x.id)} · ${dataBR(x.data)}${x.criado_por ? ` · lançada por <b>${esc(x.criado_por)}</b>` : ''}</p>
-          <p class="os-quem">${esc(x.nome || '—')}</p>
-          <p class="os-desc">${esc(x.descricao)}</p></div>
-        <div class="os-valor num">${brl(x.valor)}</div>
-        ${this.pix(x)}
-        ${podePagarOS() ? '<div class="os-acoes"><button class="btn-pago" type="button" data-os="pagar">Marcar como pago</button><button class="btn-leve" type="button" data-os="cancelar">Cancelar OS</button></div>' : '<div class="os-acoes"><span class="os-st pendente">Aguardando pagamento</span></div>'}
-      </div>`).join('') : '<div class="vazio">Nenhum Pix pendente. Tudo pago! 🎉</div>';
-
-    // Filtro de pessoa: nomes que aparecem no mês
-    const f = $('osFPessoa'), fAtual = f.value;
-    const nomes = [...new Set(this.hist.map((x) => x.nome).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-    f.innerHTML = '<option value="">Todas as pessoas</option>' + nomes.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-    if (nomes.includes(fAtual)) f.value = fAtual;
-
-    // Histórico
-    const fp = f.value, fs = $('osFStatus').value;
-    const lista = this.hist.filter((x) => (!fp || x.nome === fp) && (!fs || x.status === fs));
-    const soma = (st) => lista.filter((x) => x.status === st).reduce((s, x) => s + Number(x.valor), 0);
-    const nMes = new Date(($('osMes').value || mesSP()) + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-    $('osResHist').innerHTML = `<div><p>Pago em ${esc(nMes)}</p><b class="num" style="color:var(--good)">${brl(soma('pago'))}</b></div>
-      <div class="pend"><p>Ainda a pagar</p><b class="num">${brl(soma('pendente'))}</b></div>
-      <div><p>OS no mês</p><b class="num">${lista.filter((x) => x.status !== 'cancelado').length}</b></div>`;
-    const st = (x) => x.status === 'pago' ? '<span class="os-st pago">Pago</span>' : x.status === 'pendente' ? '<span class="os-st pendente">A pagar</span>' : '<span class="os-st cancelado">Cancelada</span>';
-    $('osHist').innerHTML = lista.length ? `<table class="os-tab">
-      <thead><tr><th>Data</th><th>Quem recebe / despesa</th><th class="n">Valor</th><th>Situação</th><th></th></tr></thead>
-      <tbody>${lista.map((x) => `<tr class="${x.status}" data-id="${Number(x.id)}">
-        <td class="c-dt num">${dataBR(x.data)}<small>OS #${Number(x.id)}</small>${x.criado_por ? `<small>por ${esc(x.criado_por)}</small>` : ''}</td>
-        <td class="c-q"><b>${esc(x.nome || '—')}</b><small>${esc(x.descricao)}${x.chave_pix ? ' · Pix ' + esc(x.chave_pix) : ''}</small></td>
-        <td class="c-v n num os-v">${brl(x.valor)}</td>
-        <td class="c-st">${st(x)}${x.status === 'pago' && x.pago_em ? `<small>${new Date(x.pago_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' })}${x.pago_por ? ' · ' + esc(x.pago_por) : ''}</small>` : ''}</td>
-        <td class="c-a">${(() => { const pp = podePagarOS();
-          if (x.status === 'pago') return (x.comprovante ? '<button class="btn-comp" type="button" data-os="verComp">Ver comprovante</button> ' : pp ? '<button class="btn-comp" type="button" data-os="anexar">Anexar comprovante</button> ' : '') + (pp ? '<button class="btn-leve" type="button" data-os="desfazer">Desfazer pagamento</button>' : '');
-          return x.status === 'cancelado' && pp ? '<button class="btn-leve" type="button" data-os="reabrir">Reabrir</button>' : ''; })()}</td>
-      </tr>`).join('')}</tbody>
-    </table>` : '<p class="empty">Nenhuma OS nesse mês com esses filtros.</p>';
-  },
-};
-
-// Ao escrever um nome que já recebeu antes, a chave Pix aparece sozinha
-$('osNome').addEventListener('input', () => {
-  const c = os.chaves.get(normal($('osNome').value.trim()));
-  if (c && (!$('osChave').value || $('osChave').dataset.auto === '1')) { $('osChave').value = c.chave; $('osChave').dataset.auto = '1'; }
-});
-$('osChave').addEventListener('input', () => { $('osChave').dataset.auto = ''; });
-
-$('fOs').addEventListener('submit', async (e) => {
-  e.preventDefault(); $('osErr').textContent = '';
-  const nomeD = $('osNome').value.trim(), chave = $('osChave').value.trim(), descricao = $('osDesc').value.trim(), valor = lerValor($('osValor').value), data = $('osData').value;
-  if (!nomeD || !chave || !descricao) return;
-  if (chave.length < 3) { $('osErr').textContent = 'Confira a chave Pix.'; return; }
-  if (!(valor > 0)) { $('osErr').textContent = 'Valor inválido. Use, por exemplo, 150,00.'; return; }
-  const conhecido = os.chaves.get(normal(nomeD)), nome = conhecido ? conhecido.nome : nomeD.charAt(0).toUpperCase() + nomeD.slice(1);
-  $('osBtn').disabled = true;
-  try { await osDb.lancar({ nome, chave_pix: chave, descricao: descricao.charAt(0).toUpperCase() + descricao.slice(1), valor, data, criado_por: eu.nome }); }
-  catch (er) { console.error(er); $('osErr').textContent = 'Não consegui lançar. Tente de novo.'; $('osBtn').disabled = false; return; }
-  $('osBtn').disabled = false;
-  ['osNome', 'osChave', 'osDesc', 'osValor'].forEach((k) => { $(k).value = ''; }); $('osChave').dataset.auto = '';
-  aviso(`OS lançada: ${brl(valor)} para ${nome}`);
-  $('osNome').focus(); os.carregar();
-});
-
-// ----- Janela do comprovante -----
 async function prepararImagem(arq) { // diminui a foto (fica leve) e converte para JPG
   if (!arq.type.startsWith('image/')) return arq;
   try {
@@ -1804,32 +1771,279 @@ async function prepararImagem(arq) { // diminui a foto (fica leve) e converte pa
     const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85));
-    return b ? new File([b], 'comprovante.jpg', { type: 'image/jpeg' }) : arq;
+    return b ? new File([b], 'arquivo.jpg', { type: 'image/jpeg' }) : arq;
   } catch { return arq; }
 }
+
+// ---- Pix Copia e Cola (BR Code estático, padrão do Banco Central) ----
+const pixCRC = (s) => { let c = 0xFFFF; for (let i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; } return c.toString(16).toUpperCase().padStart(4, '0'); };
+const pixCampo = (id, v) => id + String(v.length).padStart(2, '0') + v;
+const pixTexto = (t, max) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 .-]/g, '').trim().toUpperCase().slice(0, max) || 'RECEBEDOR';
+function cpfValido(d) { if (!/^\d{11}$/.test(d) || /^(\d)\1+$/.test(d)) return false; const dv = (n) => { let s = 0; for (let i = 0; i < n; i++) s += Number(d[i]) * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; }; return dv(9) === Number(d[9]) && dv(10) === Number(d[10]); }
+function chavePixNormal(chave) {
+  const c = String(chave || '').trim(), dig = c.replace(/\D/g, '');
+  if (/@/.test(c)) return c.toLowerCase();
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c)) return c.toLowerCase();
+  if (dig.length === 14 && !/^\+/.test(c)) return dig;
+  if (dig.length === 11 && cpfValido(dig) && !/^\+|\(/.test(c)) return dig;
+  if (dig.length === 13 && dig.startsWith('55')) return '+' + dig;
+  if (dig.length === 10 || dig.length === 11) return '+55' + dig;
+  return c;
+}
+function pixCopiaECola(chave, nome, valor, cidade = 'BARUERI') {
+  const mai = pixCampo('00', 'br.gov.bcb.pix') + pixCampo('01', chavePixNormal(chave));
+  const s = pixCampo('00', '01') + pixCampo('26', mai) + pixCampo('52', '0000') + pixCampo('53', '986')
+    + (valor > 0 ? pixCampo('54', Number(valor).toFixed(2)) : '') + pixCampo('58', 'BR')
+    + pixCampo('59', pixTexto(nome, 25)) + pixCampo('60', pixTexto(cidade, 15)) + pixCampo('62', pixCampo('05', '***')) + '6304';
+  return s + pixCRC(s);
+}
+
+// ---- Dados: banco de verdade, ou memória no modo demonstração ----
+const osDb = {
+  demo: null,
+  iniciarDemo() {
+    if (this.demo) return;
+    const hoje = new Date(), d = (n) => isoSP(new Date(hoje - n * 864e5));
+    const P = { Givanildo: '(11) 98765-4321', Marina: 'marina.exemplo@email.com', 'Jânio': '529.982.247-25' };
+    let id = 0;
+    const l = (nome, cat, desc, valor, dias, status, quem = 'Givanildo') => ({ id: ++id, nome, chave_pix: P[nome], categoria: cat, descricao: desc, valor, data: d(dias), status, criado_por: quem, criado_em: new Date(hoje - dias * 864e5).toISOString(), pago_em: status === 'pago' ? new Date(hoje - Math.max(0, dias - 1) * 864e5).toISOString() : null, pago_por: status === 'pago' ? 'Gustavo' : null, nota: null, comprovante: null });
+    this.demo = { arqs: {}, lanc: [
+      l('Givanildo', 'gas', '2 botijões de gás', 260, 95, 'pago'), l('Jânio', 'transporte', 'Gasolina das entregas', 180, 70, 'pago'), l('Givanildo', 'manutencao', 'Conserto da coifa', 420, 40, 'pago'),
+      l('Marina', 'mercado', 'Guardanapo e sacolas', 47.9, 33, 'pago', 'Marina'), l('Givanildo', 'gas', '2 botijões de gás', 260, 25, 'pago'), l('Jânio', 'transporte', 'Gasolina das entregas', 160, 12, 'pago'),
+      l('Givanildo', 'limpeza', 'Produtos de limpeza', 89.5, 9, 'pago'), l('Marina', 'outros', 'Troco para o caixa', 100, 8, 'cancelado', 'Marina'),
+      l('Givanildo', 'manutencao', 'Conserto da porta do freezer', 350, 5, 'pendente'), l('Givanildo', 'mercado', 'Cebola e limão (feira)', 64.3, 2, 'pendente'),
+      l('Jânio', 'transporte', 'Gasolina das entregas', 75, 1, 'pendente', 'Jânio'), l('Givanildo', 'gas', '1 botijão de gás', 130, 0, 'pendente'),
+    ] };
+  },
+  async recentes() {
+    if (DEMO) { this.iniciarDemo(); return [...this.demo.lanc].sort((a, b) => b.id - a.id); }
+    const r = await sb.from('os_lancamentos').select('nome,chave_pix').not('nome', 'is', null).order('id', { ascending: false }).limit(300); if (r.error) throw r.error; return r.data || [];
+  },
+  async pendentes() {
+    if (DEMO) return this.demo.lanc.filter((x) => x.status === 'pendente');
+    const r = await sb.from('os_lancamentos').select('*').eq('status', 'pendente').order('data').order('id'); if (r.error) throw r.error; return r.data || [];
+  },
+  async periodo(ini, fim) {
+    if (DEMO) return this.demo.lanc.filter((x) => x.data >= ini && x.data <= fim).sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
+    const r = await sb.from('os_lancamentos').select('*').gte('data', ini).lte('data', fim).order('data', { ascending: false }).order('id', { ascending: false }); if (r.error) throw r.error; return r.data || [];
+  },
+  async lancar(dados) {
+    if (DEMO) { this.demo.lanc.push({ id: Math.max(...this.demo.lanc.map((x) => x.id)) + 1, status: 'pendente', pago_em: null, pago_por: null, comprovante: null, criado_por: eu.nome, criado_em: new Date().toISOString(), ...dados }); return; }
+    const r = await sb.from('os_lancamentos').insert(dados); if (r.error) throw r.error;
+  },
+  async mudar(ids, campos) {
+    if (DEMO) { for (const id of ids) Object.assign(this.demo.lanc.find((x) => x.id === id), campos, campos.status === 'pago' ? { pago_por: eu.nome } : {}); return; }
+    const r = await sb.from('os_lancamentos').update(campos).in('id', ids); if (r.error) throw r.error;
+  },
+  async subir(pasta, arq) {
+    const caminho = `${pasta}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${arq.type === 'application/pdf' ? 'pdf' : 'jpg'}`;
+    if (DEMO) { this.demo.arqs[caminho] = URL.createObjectURL(arq); return caminho; }
+    const r = await sb.storage.from('os-comprovantes').upload(caminho, arq, { contentType: arq.type, upsert: false }); if (r.error) throw r.error; return caminho;
+  },
+  async link(caminho) {
+    if (DEMO) return this.demo.arqs[caminho] || null;
+    const r = await sb.storage.from('os-comprovantes').createSignedUrl(caminho, 300); if (r.error) throw r.error; return r.data.signedUrl;
+  },
+};
+
+// ---- Tela ----
+const os = {
+  aba: 'pagar', pend: [], hist: [], rel: [], chaves: new Map(), iniciado: false, canal: null, t: null,
+  iniciar() {
+    if (this.iniciado) return; this.iniciado = true;
+    $('osMes').value = mesSP(); $('osRelMes').value = mesSP();
+    $('osCats').innerHTML = OS_CATS.map((c, i) => `<label><input type="radio" name="osCat" value="${c.id}" ${i === OS_CATS.length - 1 ? 'checked' : ''}>${c.ico} ${c.nome}</label>`).join('');
+    $('osFCat').innerHTML = '<option value="">Todas</option>' + OS_CATS.map((c) => `<option value="${c.id}">${c.ico} ${c.nome}</option>`).join('');
+    if (!DEMO) this.canal = sb.channel('os').on('postgres_changes', { event: '*', schema: 'public', table: 'os_lancamentos' }, () => {
+      clearTimeout(this.t); this.t = setTimeout(() => { if (abaAtual === 'os') this.carregar(); }, 600);
+    }).subscribe();
+  },
+  async carregar() {
+    this.iniciar();
+    const mh = $('osMes').value || mesSP(), mr = $('osRelMes').value || mesSP();
+    try {
+      let rec;
+      [rec, this.pend, this.hist, this.rel] = await Promise.all([
+        osDb.recentes(), osDb.pendentes(), osDb.periodo(`${mh}-01`, fimMes(mh)), osDb.periodo(`${somaMes(mr, -5)}-01`, fimMes(mr)),
+      ]);
+      this.chaves = new Map();
+      for (const x of rec) if (x.nome && x.chave_pix && !this.chaves.has(normal(x.nome))) this.chaves.set(normal(x.nome), { nome: x.nome, chave: x.chave_pix });
+      $('osNomes').innerHTML = [...this.chaves.values()].map((c) => `<option value="${esc(c.nome)}"></option>`).join('');
+    } catch (e) {
+      console.error(e);
+      const msg = /relation|does not exist|schema cache|column/i.test(e.message || '') ? 'O banco ainda não está pronto para a OS (passo do administrador).' : 'Não consegui abrir as OS. Confira a internet e tente de novo.';
+      $('osPend').innerHTML = `<p class="empty">${msg}</p>`; return;
+    }
+    this.render();
+  },
+  render() { this.renderPagar(); this.renderHist(); this.renderRel(); },
+  trocarAba(a) {
+    this.aba = a;
+    document.querySelectorAll('[data-osaba]').forEach((b) => b.setAttribute('aria-selected', b.dataset.osaba === a));
+    $('osAbaPagar').classList.toggle('hidden', a !== 'pagar'); $('osAbaHist').classList.toggle('hidden', a !== 'hist'); $('osAbaRel').classList.toggle('hidden', a !== 'rel');
+  },
+  grupos() { // junta as OS em aberto por pessoa + chave (um Pix só para várias OS)
+    const m = new Map();
+    for (const x of this.pend) {
+      const k = normal(x.nome || '—') + '|' + chavePixNormal(x.chave_pix || '');
+      if (!m.has(k)) m.set(k, { nome: x.nome || '—', chave: x.chave_pix || '', itens: [] });
+      m.get(k).itens.push(x);
+    }
+    return [...m.values()].map((g) => ({ ...g, total: g.itens.reduce((s, x) => s + Number(x.valor), 0), idade: Math.max(...g.itens.map((x) => diasDesde(x.data))) }))
+      .sort((a, b) => b.idade - a.idade || b.total - a.total);
+  },
+  renderPagar() {
+    const pp = podePagarOS(), gs = this.grupos(), tot = this.pend.reduce((s, x) => s + Number(x.valor), 0);
+    const velha = this.pend.length ? Math.max(...this.pend.map((x) => diasDesde(x.data))) : 0;
+    $('osCont').textContent = this.pend.length || '';
+    $('osKTot').textContent = brl(tot); $('osKTotS').textContent = `${this.pend.length} ${this.pend.length === 1 ? 'OS aberta' : 'OS abertas'}`;
+    $('osKPes').textContent = gs.length; $('osKPesS').textContent = gs.length ? gs.map((g) => g.nome).slice(0, 3).join(', ') + (gs.length > 3 ? '…' : '') : 'ninguém';
+    $('osKIdade').textContent = this.pend.length ? osIdade(velha) : '—'; $('osKIdadeS').textContent = this.pend.length ? (velha >= 3 ? 'Já passou da hora de pagar' : 'Tudo em dia') : '';
+    $('osKIdadeBox').classList.toggle('alerta', velha >= 3);
+    $('osPendSub').textContent = pp ? 'Copie o Pix (já vai com o valor), pague no banco e toque em “Marcar como pago”.' : 'OS lançadas que ainda vão ser pagas. Depois de lançada, só o administrador altera.';
+    $('osPend').innerHTML = gs.length ? gs.map((g, gi) => {
+      const ids = g.itens.map((x) => Number(x.id)).join(','), n = g.itens.length;
+      return `<article class="os-grupo" data-ids="${ids}" data-g="${gi}">
+        <div class="os-g-top"><div><h3>${esc(g.nome)}</h3><p>${n} ${n === 1 ? 'OS' : 'OS em aberto'}${g.idade >= 3 ? ` · <span class="os-idade velha">mais antiga ${osIdade(g.idade)}</span>` : ''}</p></div>
+          <div class="os-g-valor num">${brl(g.total)}${n > 1 ? '<small>tudo num Pix só</small>' : ''}</div></div>
+        ${g.chave ? `<div class="os-pix"><span><em>Chave Pix</em>${esc(g.chave)}</span>
+          <button class="btn-copiar" type="button" data-os="pixValor" title="Cole no app do banco: chave e valor já vêm preenchidos">${COPIAR_ICO}Pix com valor</button>
+          <button class="btn-copiar sec" type="button" data-os="copiarChave">${COPIAR_ICO}Só a chave</button></div>` : ''}
+        <ul class="os-itens">${g.itens.map((x) => { const c = osCat(x.categoria), dd = diasDesde(x.data); return `<li class="os-item" data-id="${Number(x.id)}">
+          <span class="os-cat" title="${esc(c.nome)}">${c.ico}</span>
+          <div class="d">${esc(x.descricao)}<small>OS #${Number(x.id)} · ${dataBR(x.data)} <span class="os-idade ${dd >= 3 ? 'velha' : ''}">${osIdade(dd)}</span>${x.criado_por ? ` · por ${esc(x.criado_por)}` : ''}${x.nota ? ' · <button class="btn-leve" type="button" data-os="verNota" style="padding:0">📎 nota</button>' : ''}</small></div>
+          <div class="v num">${brl(x.valor)}${pp && n > 1 ? '<button class="btn-leve" type="button" data-os="pagarUma" style="padding:2px 0;font-size:13px">pagar só esta</button>' : ''}</div></li>`; }).join('')}</ul>
+        <div class="os-g-acoes">${pp ? `<button class="btn-pago" type="button" data-os="pagarGrupo">${n > 1 ? `Marcar as ${n} como pagas` : 'Marcar como pago'}</button><span class="sub" style="margin:0;font-size:13px">Toque numa OS para ver detalhes ou cancelar</span>` : '<span class="os-st pendente">Aguardando pagamento</span><span class="sub" style="margin:0;font-size:13px">Toque numa OS para ver detalhes</span>'}</div>
+      </article>`;
+    }).join('') : '<div class="vazio">Nenhum Pix pendente. Tudo pago! 🎉</div>';
+  },
+  filtrados() {
+    const b = normal($('osBusca').value.trim()), fs = $('osFStatus').value, fc = $('osFCat').value;
+    return this.hist.filter((x) => (!fs || x.status === fs) && (!fc || (x.categoria || 'outros') === fc) && (!b || normal(`${x.nome} ${x.descricao} ${x.chave_pix} ${x.criado_por} #${x.id}`).includes(b)));
+  },
+  renderHist() {
+    const lista = this.filtrados(), soma = (st) => lista.filter((x) => x.status === st).reduce((s, x) => s + Number(x.valor), 0);
+    $('osResHist').innerHTML = `<div><p>Pago em ${esc(nomeMes($('osMes').value || mesSP()))}</p><b class="num" style="color:var(--good)">${brl(soma('pago'))}</b></div>
+      <div><p>Ainda a pagar</p><b class="num" style="color:var(--red)">${brl(soma('pendente'))}</b></div>
+      <div><p>OS</p><b class="num">${lista.filter((x) => x.status !== 'cancelado').length}</b></div>`;
+    const st = { pago: '<span class="os-st pago">Paga</span>', pendente: '<span class="os-st pendente">A pagar</span>', cancelado: '<span class="os-st cancelado">Cancelada</span>' };
+    $('osHist').innerHTML = lista.length ? lista.map((x) => { const c = osCat(x.categoria); return `<li class="os-row ${x.status}" tabindex="0" role="button" data-id="${Number(x.id)}" aria-label="Ver OS ${Number(x.id)}">
+      <span class="os-cat cat">${c.ico}</span>
+      <div class="q"><b>${esc(x.nome || '—')}</b> <span class="clip">${x.nota ? '📎' : ''}${x.comprovante ? '🧾' : ''}</span><small>${esc(x.descricao)}</small><small>OS #${Number(x.id)} · ${dataBR(x.data)}${x.criado_por ? ' · por ' + esc(x.criado_por) : ''}</small></div>
+      <div class="v"><b class="num">${brl(x.valor)}</b>${st[x.status] || ''}</div></li>`; }).join('') : '<li class="empty">Nenhuma OS com esses filtros.</li>';
+  },
+  renderRel() {
+    const mr = $('osRelMes').value || mesSP(), ini = `${mr}-01`, fim = fimMes(mr);
+    const doMes = this.rel.filter((x) => x.data >= ini && x.data <= fim && x.status !== 'cancelado');
+    const tot = doMes.reduce((s, x) => s + Number(x.valor), 0), pago = doMes.filter((x) => x.status === 'pago').reduce((s, x) => s + Number(x.valor), 0);
+    const ant = this.rel.filter((x) => x.data.startsWith(somaMes(mr, -1)) && x.status !== 'cancelado').reduce((s, x) => s + Number(x.valor), 0);
+    const dif = ant ? (tot - ant) / ant * 100 : null;
+    $('osRelKpis').innerHTML = `<div class="os-kpi"><p>Total em ${esc(nomeMes(mr))}</p><b class="num">${brl(tot)}</b><small>${dif == null ? 'sem mês anterior para comparar' : `<span class="${dif > 0 ? 'down' : 'up'}">${dif > 0 ? '▲' : '▼'} ${Math.abs(dif).toFixed(0)}%</span> vs. ${esc(nomeMes(somaMes(mr, -1), true))}`}</small></div>
+      <div class="os-kpi"><p>Já pago</p><b class="num" style="color:var(--good)">${brl(pago)}</b><small>${brl(tot - pago)} ainda a pagar</small></div>
+      <div class="os-kpi"><p>OS no mês</p><b class="num">${doMes.length}</b><small>média de ${brl(doMes.length ? tot / doMes.length : 0)} por OS</small></div>`;
+    const barras = (el, mapa, rot) => {
+      const it = [...mapa.entries()].sort((a, b) => b[1].v - a[1].v), max = it[0]?.[1].v || 1;
+      $(el).innerHTML = it.length ? it.map(([k, o]) => `<div class="os-barra"><div class="t"><span>${rot(k)}</span><span class="num">${brl(o.v)} · ${o.n} OS · ${(o.v / (tot || 1) * 100).toFixed(0)}%</span></div><div class="tr"><div class="f" style="width:${o.v / max * 100}%"></div></div></div>`).join('') : '<p class="empty">Nenhuma OS nesse mês.</p>';
+    };
+    const porCat = new Map(), porPes = new Map();
+    for (const x of doMes) {
+      const c = x.categoria || 'outros'; porCat.set(c, { v: (porCat.get(c)?.v || 0) + Number(x.valor), n: (porCat.get(c)?.n || 0) + 1 });
+      const p = x.nome || '—'; porPes.set(p, { v: (porPes.get(p)?.v || 0) + Number(x.valor), n: (porPes.get(p)?.n || 0) + 1 });
+    }
+    barras('osRelCat', porCat, (k) => `${osCat(k).ico} ${esc(osCat(k).nome)}`);
+    barras('osRelPes', porPes, (k) => esc(k));
+    const meses = [...Array(6)].map((_, i) => somaMes(mr, i - 5)).map((m) => ({ m, v: this.rel.filter((x) => x.data.startsWith(m) && x.status !== 'cancelado').reduce((s, x) => s + Number(x.valor), 0) }));
+    const mx = Math.max(1, ...meses.map((o) => o.v));
+    $('osRelMeses').innerHTML = meses.map((o) => `<div class="os-mes ${o.m === mr ? 'atual' : ''}"><b class="num">${o.v ? brl0(o.v) : '—'}</b><div class="col" style="height:${Math.max(3, o.v / mx * 100)}%"></div><span>${esc(nomeMes(o.m, true))}</span></div>`).join('');
+  },
+  exportar() {
+    const lista = this.filtrados(); if (!lista.length) return aviso('Nada para exportar com esses filtros.');
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const linhas = [['OS', 'Data', 'Nome', 'Chave Pix', 'Categoria', 'Despesa', 'Valor', 'Situação', 'Lançada por', 'Paga em', 'Paga por']]
+      .concat(lista.map((x) => [x.id, dataBR(x.data), x.nome, x.chave_pix, osCat(x.categoria).nome, x.descricao, Number(x.valor).toFixed(2).replace('.', ','), { pago: 'Paga', pendente: 'A pagar', cancelado: 'Cancelada' }[x.status], x.criado_por, x.pago_em ? new Date(x.pago_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '', x.pago_por]));
+    const csv = '﻿' + linhas.map((l) => l.map(q).join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `OS-${$('osMes').value || mesSP()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+    aviso('Planilha baixada. Abra com o Excel.');
+  },
+  achar(id) { return this.pend.find((x) => x.id === id) || this.hist.find((x) => x.id === id) || this.rel.find((x) => x.id === id); },
+};
+
+const zapLink = (itens) => {
+  const tot = itens.reduce((s, x) => s + Number(x.valor), 0);
+  const txt = `Olá, ${itens[0].nome}! Fiz o Pix de ${brl(tot)} referente a: ${itens.map((x) => `${x.descricao} (OS #${x.id})`).join('; ')}. Qualquer dúvida, me avise.`;
+  return 'https://wa.me/?text=' + encodeURIComponent(txt);
+};
+async function abrirArquivo(caminho) {
+  const w = window.open('', '_blank');
+  try { const url = await osDb.link(caminho); if (w) w.location = url; else location.href = url; }
+  catch (er) { console.error(er); if (w) w.close(); aviso('Não consegui abrir o arquivo. Tente de novo.'); }
+}
+
+// ---- Nova OS ----
+let notaArq = null;
+function abrirNova() {
+  $('fOs').reset(); notaArq = null; $('osErr').textContent = ''; $('osChave').dataset.auto = '';
+  $('osData').value = isoSP(new Date());
+  $('notaPrev').innerHTML = '<b>📎 Anexar foto da nota</b>';
+  $('dlgNova').showModal(); setTimeout(() => $('osNome').focus(), 50);
+}
+$('osNova').addEventListener('click', abrirNova);
+$('osNome').addEventListener('input', () => {
+  const c = os.chaves.get(normal($('osNome').value.trim()));
+  if (c && (!$('osChave').value || $('osChave').dataset.auto === '1')) { $('osChave').value = c.chave; $('osChave').dataset.auto = '1'; }
+});
+$('osChave').addEventListener('input', () => { $('osChave').dataset.auto = ''; });
+$('notaArq').addEventListener('change', async () => {
+  const f = $('notaArq').files[0]; if (!f) return;
+  if (!/^image\/|application\/pdf/.test(f.type)) { $('osErr').textContent = 'A nota precisa ser foto ou PDF.'; return; }
+  if (f.size > 15e6) { $('osErr').textContent = 'Arquivo muito grande (máximo 15 MB).'; return; }
+  notaArq = await prepararImagem(f);
+  $('notaPrev').innerHTML = notaArq.type === 'application/pdf' ? `<span class="pdf">📄 ${esc(f.name)}</span>` : `<img src="${URL.createObjectURL(notaArq)}" alt="Nota anexada" style="max-height:120px">`;
+});
+$('fOs').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('osErr').textContent = '';
+  const nomeD = $('osNome').value.trim(), chave = $('osChave').value.trim(), descricao = $('osDesc').value.trim(), valor = lerValor($('osValor').value), data = $('osData').value;
+  const categoria = document.querySelector('input[name="osCat"]:checked')?.value || 'outros';
+  if (!nomeD) return ($('osErr').textContent = 'Escreva o nome de quem vai receber.'), $('osNome').focus();
+  if (chave.length < 3) return ($('osErr').textContent = 'Confira a chave Pix.'), $('osChave').focus();
+  if (!descricao) return ($('osErr').textContent = 'Escreva qual foi a despesa.'), $('osDesc').focus();
+  if (!(valor > 0)) return ($('osErr').textContent = 'Valor inválido. Use, por exemplo, 150,00.'), $('osValor').focus();
+  if (!data) return ($('osErr').textContent = 'Escolha a data.');
+  const conhecido = os.chaves.get(normal(nomeD)), nome = conhecido ? conhecido.nome : nomeD.charAt(0).toUpperCase() + nomeD.slice(1);
+  $('osBtn').disabled = true; $('osBtn').textContent = 'Lançando…';
+  try {
+    const nota = notaArq ? await osDb.subir('nota', notaArq) : null;
+    await osDb.lancar({ nome, chave_pix: chave, categoria, descricao: descricao.charAt(0).toUpperCase() + descricao.slice(1), valor, data, nota, criado_por: eu.nome });
+    $('dlgNova').close(); aviso(`OS lançada: ${brl(valor)} para ${nome}`); os.trocarAba('pagar'); os.carregar();
+  } catch (er) { console.error(er); $('osErr').textContent = 'Não consegui lançar. Confira a internet e tente de novo.'; }
+  finally { $('osBtn').disabled = false; $('osBtn').textContent = 'Lançar OS'; }
+});
+
+// ---- Comprovante (depois de pagar; opcional) ----
 const comp = {
-  id: null, arq: null,
-  abrir(id, acabouDePagar) {
-    const x = os.pend.find((p) => p.id === id) || os.hist.find((h) => h.id === id);
-    this.id = id; this.arq = null;
-    $('compArq').value = ''; $('compErr').textContent = '';
+  ids: [], arq: null,
+  abrir(ids, acabouDePagar) {
+    const itens = ids.map((i) => os.achar(i)).filter(Boolean), tot = itens.reduce((s, x) => s + Number(x.valor), 0);
+    this.ids = ids; this.arq = null; $('compArq').value = ''; $('compErr').textContent = '';
     $('compPrev').innerHTML = '<b>Toque para anexar</b><br>Foto, print ou PDF do comprovante';
-    $('dlgCompTit').textContent = acabouDePagar ? '✓ OS marcada como paga' : 'Anexar comprovante';
-    $('dlgCompSub').textContent = (x ? `OS #${id} · ${x.nome || ''} · ${brl(x.valor)}. ` : `OS #${id}. `) + (acabouDePagar ? 'Quer anexar o comprovante do Pix? Se estiver sem tempo, toque em “Agora não”: dá para anexar depois pelo histórico.' : '');
+    $('dlgCompTit').textContent = acabouDePagar ? (ids.length > 1 ? `✓ ${ids.length} OS marcadas como pagas` : '✓ OS marcada como paga') : 'Anexar comprovante';
+    $('dlgCompSub').textContent = `${itens[0]?.nome || ''} · ${brl(tot)}. ` + (acabouDePagar ? 'Quer anexar o comprovante do Pix? Sem tempo agora? Toque em “Agora não”: dá para anexar depois.' : '');
+    $('compZap').classList.toggle('hidden', !acabouDePagar || !itens.length);
+    if (itens.length) $('compZap').href = zapLink(itens);
+    $('compFechar').textContent = acabouDePagar ? 'Agora não' : 'Voltar';
     $('dlgComp').showModal();
   },
   async salvar() {
     if (!this.arq) { $('compErr').textContent = 'Toque no quadro para escolher o comprovante.'; return; }
-    const id = this.id; $('compSalvar').disabled = true; $('compErr').textContent = '';
+    $('compSalvar').disabled = true; $('compSalvar').textContent = 'Enviando…'; $('compErr').textContent = '';
     try {
-      $('compSalvar').textContent = 'Enviando…';
-      await osDb.mudar(id, { comprovante: await osDb.subirComprovante(id, this.arq) });
-      $('dlgComp').close();
-      aviso(`Comprovante salvo na OS #${id}`);
-      os.carregar();
+      const caminho = await osDb.subir('pix', this.arq);
+      await osDb.mudar(this.ids, { comprovante: caminho });
+      $('dlgComp').close(); aviso('Comprovante salvo'); os.carregar();
     } catch (er) {
       console.error(er);
-      $('compErr').textContent = /bucket|not found|policy|security/i.test(er.message || '') ? 'O banco ainda não está pronto para comprovantes (passo do administrador).' : 'Não consegui salvar. Confira a internet e tente de novo.';
+      $('compErr').textContent = /bucket|not found|policy|security/i.test(er.message || '') ? 'Sem permissão para salvar comprovantes.' : 'Não consegui salvar. Confira a internet e tente de novo.';
     } finally { $('compSalvar').disabled = false; $('compSalvar').textContent = 'Salvar comprovante'; }
   },
 };
@@ -1837,54 +2051,99 @@ $('compArq').addEventListener('change', async () => {
   const f = $('compArq').files[0]; if (!f) return;
   if (!/^image\/|application\/pdf/.test(f.type)) { $('compErr').textContent = 'Envie uma foto ou um PDF.'; return; }
   if (f.size > 15e6) { $('compErr').textContent = 'Arquivo muito grande (máximo 15 MB).'; return; }
-  $('compErr').textContent = '';
-  comp.arq = await prepararImagem(f);
-  $('compPrev').innerHTML = comp.arq.type === 'application/pdf' ? `<span class="pdf">📄 ${esc(f.name)}</span><br><small>Toque para trocar</small>`
-    : `<img src="${URL.createObjectURL(comp.arq)}" alt="Prévia do comprovante"><br><small>Toque para trocar</small>`;
+  $('compErr').textContent = ''; comp.arq = await prepararImagem(f);
+  $('compPrev').innerHTML = comp.arq.type === 'application/pdf' ? `<span class="pdf">📄 ${esc(f.name)}</span><br><small>Toque para trocar</small>` : `<img src="${URL.createObjectURL(comp.arq)}" alt="Prévia do comprovante"><br><small>Toque para trocar</small>`;
 });
 $('compSalvar').addEventListener('click', () => comp.salvar());
-$('compFechar').addEventListener('click', () => $('dlgComp').close());
-$('dlgComp').addEventListener('click', (e) => { if (e.target === $('dlgComp')) $('dlgComp').close(); }); // tocar fora fecha
 
-$('osMes').addEventListener('change', () => os.carregar());
-$('osFPessoa').addEventListener('change', () => os.render());
-$('osFStatus').addEventListener('change', () => os.render());
+// ---- Detalhes de uma OS ----
+function abrirDetalhe(id) {
+  const x = os.achar(id); if (!x) return;
+  const pp = podePagarOS(), c = osCat(x.categoria);
+  const st = { pago: '<span class="os-st pago">Paga</span>', pendente: '<span class="os-st pendente">A pagar</span>', cancelado: '<span class="os-st cancelado">Cancelada</span>' }[x.status];
+  const qd = (t) => t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
+  $('detCorpo').dataset.id = id;
+  $('detCorpo').innerHTML = `<h3 id="dlgDetTit">OS #${Number(x.id)} ${st}</h3>
+    <p class="sub">${c.ico} ${esc(c.nome)} · ${dataBR(x.data)}</p>
+    <p style="font:700 34px/1 var(--display);margin:0 0 12px" class="num">${brl(x.valor)}</p>
+    <dl class="det-lista">
+      <dt>Para</dt><dd><b>${esc(x.nome || '—')}</b></dd>
+      <dt>Chave Pix</dt><dd>${esc(x.chave_pix || '—')}</dd>
+      <dt>Despesa</dt><dd>${esc(x.descricao)}</dd>
+      <dt>Lançada</dt><dd>${esc(x.criado_por || '—')}${x.criado_em ? ' · ' + qd(x.criado_em) : ''}</dd>
+      ${x.status === 'pago' ? `<dt>Paga</dt><dd>${esc(x.pago_por || '—')}${x.pago_em ? ' · ' + qd(x.pago_em) : ''}</dd>` : ''}
+    </dl>
+    ${x.chave_pix && x.status === 'pendente' ? `<div class="os-pix" style="margin-top:12px"><span><em>Pix desta OS</em>${brl(x.valor)}</span><button class="btn-copiar" type="button" data-det="pixValor">${COPIAR_ICO}Pix com valor</button><button class="btn-copiar sec" type="button" data-det="copiarChave">${COPIAR_ICO}Só a chave</button></div>` : ''}
+    <div class="det-arq">
+      ${x.nota ? '<button class="btn-copiar sec" type="button" data-det="verNota">📎 Ver nota</button>' : ''}
+      ${x.comprovante ? '<button class="btn-copiar sec" type="button" data-det="verComp">🧾 Ver comprovante</button>' : (x.status === 'pago' && pp ? '<button class="btn-copiar sec" type="button" data-det="anexar">🧾 Anexar comprovante</button>' : '')}
+      ${x.status === 'pago' ? `<a class="btn-copiar sec" href="${zapLink([x])}" target="_blank" rel="noopener" style="text-decoration:none">💬 Avisar no WhatsApp</a>` : ''}
+    </div>
+    ${pp ? `<div class="dlg-acoes">${x.status === 'pendente' ? '<button class="btn-pago" type="button" data-det="pagar">Marcar como pago</button><button class="btn-leve" type="button" data-det="cancelar">Cancelar esta OS</button>'
+      : x.status === 'pago' ? '<button class="btn-leve" type="button" data-det="desfazer">Desfazer pagamento</button>' : '<button class="btn-leve" type="button" data-det="reabrir">Reabrir OS</button>'}</div>`
+      : (x.status === 'pendente' ? '<p class="sub" style="margin:14px 0 0">Depois de lançada, só o administrador altera esta OS.</p>' : '')}`;
+  if (!$('dlgDet').open) $('dlgDet').showModal();
+}
 
+async function pagarIds(ids, botao) {
+  if (botao) botao.disabled = true;
+  try { await osDb.mudar(ids, { status: 'pago', pago_em: new Date().toISOString(), pago_por: eu.nome }); }
+  catch (er) { console.error(er); aviso('Não consegui salvar. Tente de novo.'); if (botao) botao.disabled = false; return; }
+  await os.carregar();
+  if ($('dlgDet').open) $('dlgDet').close();
+  comp.abrir(ids, true);
+}
+async function mudarStatus(id, campos, msg, confirmar) {
+  if (confirmar && !confirm(confirmar)) return;
+  try { await osDb.mudar([id], campos); aviso(msg); } catch (er) { console.error(er); aviso('Não consegui salvar. Tente de novo.'); return; }
+  await os.carregar(); if ($('dlgDet').open) abrirDetalhe(id);
+}
+async function copiarPix(chave, nome, valor, comValor, botao) {
+  const txt = comValor ? pixCopiaECola(chave, nome, valor) : chave;
+  const ok = await copiarTexto(txt);
+  aviso(ok ? (comValor ? `Pix de ${brl(valor)} copiado. Cole no app do banco em “Pix Copia e Cola”.` : `Chave Pix de ${nome} copiada`) : 'Não consegui copiar. Selecione e copie à mão.');
+  if (ok && botao) { const t = botao.innerHTML; botao.innerHTML = '✓ Copiado'; setTimeout(() => { botao.innerHTML = t; }, 1600); }
+}
+
+// cliques na guia
 $('tabOs').addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-os]'); if (!b || b.disabled) return;
-  const acao = b.dataset.os;
-  if (acao === 'copiar') {
-    const ok = await copiarTexto(b.dataset.chave);
-    aviso(ok ? `Chave Pix${b.dataset.nome ? ' de ' + b.dataset.nome : ''} copiada` : 'Não consegui copiar. Selecione a chave e copie à mão.');
-    if (ok) { const t = b.innerHTML; b.innerHTML = '✓ Copiado'; setTimeout(() => { b.innerHTML = t; }, 1600); }
-    return;
-  }
-  const id = Number(b.closest('[data-id]')?.dataset.id); if (!id) return;
-  let campos, msg;
-  if (!podePagarOS() && acao !== 'verComp') return aviso('Só o administrador pode alterar uma OS depois de lançada.');
-  if (acao === 'anexar') return comp.abrir(id, false);
-  if (acao === 'pagar') { // já fica pago; o comprovante é opcional
-    b.disabled = true;
-    try { await osDb.mudar(id, { status: 'pago', pago_em: new Date().toISOString(), pago_por: eu.nome }); }
-    catch (er) { console.error(er); aviso('Não consegui salvar. Tente de novo.'); b.disabled = false; return; }
-    comp.abrir(id, true);
-    os.carregar();
-    return;
-  }
-  if (acao === 'verComp') {
-    const x = os.hist.find((h) => h.id === id); if (!x?.comprovante) return;
-    const w = window.open('', '_blank');
-    try { const url = await osDb.linkComprovante(x.comprovante); if (w) w.location = url; else location.href = url; }
-    catch (er) { console.error(er); if (w) w.close(); aviso('Não consegui abrir o comprovante. Tente de novo.'); }
-    return;
-  }
-  if (acao === 'cancelar') { if (!confirm(`Cancelar a OS #${id}? Ela continua no histórico como cancelada.`)) return; campos = { status: 'cancelado', pago_em: null, pago_por: null }; msg = `OS #${id} cancelada`; }
-  else if (acao === 'desfazer' || acao === 'reabrir') { campos = { status: 'pendente', pago_em: null, pago_por: null }; msg = `OS #${id} voltou para "a pagar"`; }
-  else return;
-  b.disabled = true;
-  try { await osDb.mudar(id, campos); aviso(msg); } catch (er) { console.error(er); aviso('Não consegui salvar. Tente de novo.'); }
-  os.carregar();
+  const aba = e.target.closest('[data-osaba]'); if (aba) return os.trocarAba(aba.dataset.osaba);
+  const linha = e.target.closest('.os-row[data-id]'); if (linha) return abrirDetalhe(Number(linha.dataset.id));
+  const b = e.target.closest('[data-os]');
+  if (!b) { const it = e.target.closest('.os-item[data-id]'); if (it) abrirDetalhe(Number(it.dataset.id)); return; }
+  if (b.disabled) return;
+  const g = os.grupos()[Number(b.closest('[data-g]')?.dataset.g)], acao = b.dataset.os;
+  const item = b.closest('[data-id]') ? os.achar(Number(b.closest('[data-id]').dataset.id)) : null;
+  if (acao === 'pixValor' && g) return copiarPix(g.chave, g.nome, g.total, true, b);
+  if (acao === 'copiarChave' && g) return copiarPix(g.chave, g.nome, g.total, false, b);
+  if (acao === 'verNota' && item?.nota) return abrirArquivo(item.nota);
+  if (!podePagarOS()) return aviso('Só o administrador pode alterar uma OS depois de lançada.');
+  if (acao === 'pagarGrupo' && g) return pagarIds(g.itens.map((x) => x.id), b);
+  if (acao === 'pagarUma' && item) return pagarIds([item.id], b);
 });
+$('osHist').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.os-row')) { e.preventDefault(); abrirDetalhe(Number(e.target.dataset.id)); } });
+$('dlgDet').addEventListener('click', async (e) => {
+  if (e.target === $('dlgDet')) return $('dlgDet').close();
+  const b = e.target.closest('[data-det]'); if (!b) return;
+  const id = Number($('detCorpo').dataset.id), x = os.achar(id); if (!x) return;
+  const a = b.dataset.det;
+  if (a === 'pixValor') return copiarPix(x.chave_pix, x.nome, x.valor, true, b);
+  if (a === 'copiarChave') return copiarPix(x.chave_pix, x.nome, x.valor, false, b);
+  if (a === 'verNota') return abrirArquivo(x.nota);
+  if (a === 'verComp') return abrirArquivo(x.comprovante);
+  if (!podePagarOS()) return aviso('Só o administrador pode alterar uma OS depois de lançada.');
+  if (a === 'pagar') return pagarIds([id], b);
+  if (a === 'anexar') { $('dlgDet').close(); return comp.abrir([id], false); }
+  if (a === 'cancelar') return mudarStatus(id, { status: 'cancelado', pago_em: null, pago_por: null }, `OS #${id} cancelada`, `Cancelar a OS #${id}? Ela continua no histórico como cancelada.`);
+  if (a === 'desfazer') return mudarStatus(id, { status: 'pendente', pago_em: null, pago_por: null }, `OS #${id} voltou para “a pagar”`, `Desfazer o pagamento da OS #${id}?`);
+  if (a === 'reabrir') return mudarStatus(id, { status: 'pendente', pago_em: null, pago_por: null }, `OS #${id} reaberta`);
+});
+document.querySelectorAll('[data-fechar]').forEach((b) => b.addEventListener('click', () => $(b.dataset.fechar).close()));
+['dlgNova', 'dlgComp'].forEach((d) => $(d).addEventListener('click', (e) => { if (e.target === $(d)) $(d).close(); }));
+$('osMes').addEventListener('change', () => os.carregar());
+$('osRelMes').addEventListener('change', () => os.carregar());
+['osBusca', 'osFStatus', 'osFCat'].forEach((k) => $(k).addEventListener(k === 'osBusca' ? 'input' : 'change', () => os.renderHist()));
+$('osExportar').addEventListener('click', () => os.exportar());
 
 // ================= USUÁRIOS (só admin) =================
 document.addEventListener('change', (e) => { const c = e.target; if (c.matches?.('[data-g="os_pagar"]') && c.checked) { const o = c.closest('.guias')?.querySelector('[data-g="os"]'); if (o) o.checked = true; } if (c.matches?.('[data-g="os"]') && !c.checked) { const o = c.closest('.guias')?.querySelector('[data-g="os_pagar"]'); if (o) o.checked = false; } });

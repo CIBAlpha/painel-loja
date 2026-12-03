@@ -374,3 +374,16 @@ end $$;
 drop trigger if exists os_quem_lancou on public.os_lancamentos;
 create trigger os_quem_lancou before insert or update on public.os_lancamentos
   for each row execute function public.os_quem_lancou();
+
+-- 10f) OS v2: categoria, foto da nota (quem lança pode anexar) e atualização ao vivo
+alter table public.os_lancamentos add column if not exists categoria text not null default 'outros'
+  check (categoria in ('gas','mercado','manutencao','transporte','limpeza','outros'));
+alter table public.os_lancamentos add column if not exists nota text;
+drop policy if exists "os comprovantes enviar" on storage.objects;
+create policy "os comprovantes enviar" on storage.objects for insert to authenticated
+  with check (bucket_id = 'os-comprovantes' and (public.tenho_guia('os_pagar') or (public.tenho_guia('os') and name like 'nota/%')));
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'os_lancamentos') then
+    alter publication supabase_realtime add table public.os_lancamentos;
+  end if;
+end $$;
