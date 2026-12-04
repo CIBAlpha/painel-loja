@@ -77,7 +77,7 @@ begin
   end if;
   select coalesce(array_agg(distinct x), '{}') into g
   from unnest(coalesce(p_guias, '{}')) as x
-  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar','manutencao','manutencao_gerir','despesas','equipe','escala');
+  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar','manutencao','manutencao_gerir','despesas','equipe','escala','atestados');
   if 'os_pagar' = any(g) and not 'os' = any(g) then g := g || 'os'::text; end if; -- quem paga também vê
   if 'manutencao_gerir' = any(g) and not 'manutencao' = any(g) then g := g || 'manutencao'::text; end if; -- quem decide também vê
 
@@ -1170,7 +1170,7 @@ create or replace function public.escala_equipe()
 returns table (id bigint, nome text, cargo text, situacao text, saida date, entrou date, escala_tipo text, hora_entrada text, hora_saida text)
 language sql stable security definer set search_path = public as $$
   select e.id, e.nome, e.cargo, e.situacao, e.saida, coalesce(e.inicio_teste, e.admissao), e.escala_tipo, e.hora_entrada, e.hora_saida
-    from public.equipe e where public.tenho_guia('escala') or public.tenho_guia('equipe');
+    from public.equipe e where public.tenho_guia('escala') or public.tenho_guia('equipe') or public.tenho_guia('atestados');
 $$;
 revoke all on function public.escala_equipe() from public, anon;
 grant execute on function public.escala_equipe() to authenticated;
@@ -1331,3 +1331,156 @@ begin
   alter publication supabase_realtime add table public.escala_pedidos;
 exception when duplicate_object then null; when undefined_object then null;
 end $$;
+
+-- 18) Atestados (guia "atestados")
+--    * Quem tem a guia lança e corrige; só o administrador exclui.
+--    * Médico e CID (dado de saúde) ficam à parte em atestados_saude: só o administrador e quem tem a guia Equipe veem.
+--    * A foto/PDF fica no cofre privado "atestados" e NÃO vai para a IA grátis (o Google pode usar o conteúdo).
+--    * "Marcar na escala": os dias do atestado viram Atestado na escala na hora (não precisa de aprovação).
+--    * Tudo grava pela função atestado_salvar; a tela só lê as tabelas.
+create table if not exists public.atestados (
+  id             bigint generated always as identity primary key,
+  pessoa_id      bigint not null references public.equipe(id) on delete cascade,
+  data_inicio    date not null,
+  dias           smallint not null check (dias between 0 and 60),   -- 0 = só algumas horas (declaração de comparecimento)
+  data_fim       date generated always as (data_inicio + greatest(dias, 1) - 1) stored,
+  hospital       text check (char_length(hospital) <= 120),
+  obs            text check (char_length(obs) <= 300),
+  caminho        text not null check (caminho ~ '^pessoas/[0-9]+/[^/]+$'),
+  marcou_escala  boolean not null default false,
+  criado_em      timestamptz not null default now(),
+  criado_por     text,
+  atualizado_em  timestamptz,
+  atualizado_por text
+);
+create index if not exists atestados_idx on public.atestados (data_inicio, data_fim);
+create index if not exists atestados_pessoa_idx on public.atestados (pessoa_id, data_inicio);
+create table if not exists public.atestados_saude (
+  atestado_id bigint primary key references public.atestados(id) on delete cascade,
+  medico      text check (char_length(medico) <= 120),
+  cid         text check (cid ~ '^[A-Z0-9 .,/-]{1,20}$')
+);
+alter table public.atestados enable row level security;
+alter table public.atestados_saude enable row level security;
+drop policy if exists "guia atestados" on public.atestados;
+create policy "guia atestados" on public.atestados for select to authenticated using (public.tenho_guia('atestados'));
+drop policy if exists "saude" on public.atestados_saude;
+create policy "saude" on public.atestados_saude for select to authenticated using (public.tenho_guia('equipe') and public.tenho_guia('atestados'));
+
+-- Lança ou corrige. p = {id?, pessoa_id, data_inicio, dias, hospital, obs, caminho?, medico, cid, marcar}
+create or replace function public.atestado_salvar(p jsonb)
+returns bigint language plpgsql security definer set search_path = public as $$
+declare
+  v_id bigint := nullif(p->>'id', '')::bigint;
+  pid bigint := nullif(p->>'pessoa_id', '')::bigint;
+  ini date := nullif(p->>'data_inicio', '')::date;
+  nd int := nullif(p->>'dias', '')::int;
+  marcar boolean := coalesce((p->>'marcar')::boolean, false);
+  cam text := nullif(p->>'caminho', '');
+  hosp text := nullif(trim(coalesce(p->>'hospital', '')), '');
+  ob text := nullif(trim(coalesce(p->>'obs', '')), '');
+  med text := nullif(trim(coalesce(p->>'medico', '')), '');
+  cd text := upper(nullif(trim(coalesce(p->>'cid', '')), ''));
+  hoje date := (now() at time zone 'America/Sao_Paulo')::date;
+  saude boolean := public.tenho_guia('equipe');
+  fim date; quem text; pess record; velho record; d date;
+begin
+  if not public.tenho_guia('atestados') then raise exception 'Sem permissão para lançar atestado.'; end if;
+  select id, nome, situacao, saida into pess from public.equipe where id = pid;
+  if not found then raise exception 'Escolha a pessoa.'; end if;
+  if ini is null or nd is null or nd < 0 or nd > 60 then raise exception 'Confira a data e os dias do atestado (0 a 60).'; end if;
+  if ini > hoje + 7 then raise exception 'A data do atestado está no futuro.'; end if;
+  if ini < hoje - 400 then raise exception 'Atestado com mais de um ano.'; end if;
+  if char_length(coalesce(hosp, '')) > 120 or char_length(coalesce(med, '')) > 120 or char_length(coalesce(ob, '')) > 300 then raise exception 'Texto grande demais.'; end if;
+  if cd is not null and cd !~ '^[A-Z0-9 .,/-]{1,20}$' then raise exception 'CID inválido (ex.: J11).'; end if;
+  if cam is not null and cam !~ ('^pessoas/' || pid || '/[^/]+$') then raise exception 'Arquivo inválido.'; end if;
+  fim := ini + greatest(nd, 1) - 1;
+  quem := (select coalesce(nome, email) from public.usuarios where user_id = auth.uid());
+  if v_id is null then
+    if cam is null then raise exception 'Anexe a foto ou o PDF do atestado.'; end if;
+    insert into public.atestados (pessoa_id, data_inicio, dias, hospital, obs, caminho, criado_por)
+    values (pid, ini, nd, hosp, ob, cam, quem) returning id into v_id;
+    if med is not null or cd is not null then insert into public.atestados_saude values (v_id, med, cd); end if;
+    insert into public.avisos (guia, tipo, titulo, texto, chave)
+    values ('equipe', 'atestado', '📄 Atestado: ' || split_part(pess.nome, ' ', 1),
+      to_char(ini, 'DD/MM') || case when nd > 1 then ' a ' || to_char(fim, 'DD/MM') else '' end || ' · '
+        || case when nd = 0 then 'algumas horas' when nd = 1 then '1 dia' else nd || ' dias' end
+        || coalesce(' · lançado por ' || quem, ''),
+      'atestado-' || v_id)
+    on conflict (chave) do nothing;
+  else
+    select * into velho from public.atestados where id = v_id for update;
+    if not found then raise exception 'Atestado não encontrado.'; end if;
+    -- dias que eram deste atestado e saíram do período voltam a ficar vazios na escala
+    if velho.marcou_escala then
+      delete from public.escala_dias e where e.pessoa_id = velho.pessoa_id and e.tipo = 'atestado'
+        and e.data between velho.data_inicio and velho.data_fim
+        and not (marcar and nd > 0 and velho.pessoa_id = pid and e.data between ini and fim);
+    end if;
+    update public.atestados set pessoa_id = pid, data_inicio = ini, dias = nd, hospital = hosp, obs = ob,
+      caminho = coalesce(cam, caminho), atualizado_em = now(), atualizado_por = quem
+     where id = v_id;
+    if saude then
+      delete from public.atestados_saude where atestado_id = v_id;
+      if med is not null or cd is not null then insert into public.atestados_saude values (v_id, med, cd); end if;
+    end if;
+  end if;
+  if marcar and nd > 0 then
+    for d in select g::date from generate_series(ini, fim, interval '1 day') g loop
+      if pess.situacao = 'desligado' and d > pess.saida then continue; end if;
+      perform public.escala_por(d, pid, null, 'atestado', null, null, 'Atestado', null, quem, null);
+      update public.escala_pedidos set situacao = 'substituido', decidido_em = now()
+       where situacao = 'pendente' and pessoa_id = pid and data = d;
+    end loop;
+  end if;
+  update public.atestados set marcou_escala = (marcar and nd > 0) where id = v_id;
+  return v_id;
+end $$;
+revoke all on function public.atestado_salvar(jsonb) from public, anon;
+grant execute on function public.atestado_salvar(jsonb) to authenticated;
+
+-- Excluir (só administrador, para atestado lançado errado). Devolve o arquivo para a tela apagar do cofre.
+create or replace function public.atestado_apagar(p_id bigint)
+returns text language plpgsql security definer set search_path = public as $$
+declare a record;
+begin
+  if not public.sou_admin() then raise exception 'Só o administrador exclui atestado.'; end if;
+  select * into a from public.atestados where id = p_id;
+  if not found then raise exception 'Atestado não encontrado.'; end if;
+  if a.marcou_escala then
+    delete from public.escala_dias where pessoa_id = a.pessoa_id and tipo = 'atestado' and data between a.data_inicio and a.data_fim;
+  end if;
+  delete from public.atestados where id = p_id;
+  return a.caminho;
+end $$;
+revoke all on function public.atestado_apagar(bigint) from public, anon;
+grant execute on function public.atestado_apagar(bigint) to authenticated;
+
+-- Faltas marcadas na escala sem atestado cobrindo o dia
+create or replace function public.faltas_sem_atestado(p_de date, p_ate date)
+returns table (data date, pessoa_id bigint, nome text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.tenho_guia('atestados') then raise exception 'Sem permissão.'; end if;
+  if p_ate < p_de or p_ate - p_de > 62 then raise exception 'Período inválido.'; end if;
+  return query
+    select e.data, e.pessoa_id, q.nome from public.escala_dias e join public.equipe q on q.id = e.pessoa_id
+     where e.tipo = 'falta' and e.data between p_de and p_ate
+       and not exists (select 1 from public.atestados a where a.pessoa_id = e.pessoa_id and e.data between a.data_inicio and a.data_fim)
+     order by e.data, q.nome;
+end $$;
+revoke all on function public.faltas_sem_atestado(date, date) from public, anon;
+grant execute on function public.faltas_sem_atestado(date, date) to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('atestados', 'atestados', false, 15728640, array['image/jpeg','image/png','image/webp','image/heic','image/heif','application/pdf'])
+on conflict (id) do nothing;
+drop policy if exists "atestados ver" on storage.objects;
+drop policy if exists "atestados enviar" on storage.objects;
+drop policy if exists "atestados apagar" on storage.objects;
+create policy "atestados ver" on storage.objects for select to authenticated
+  using (bucket_id = 'atestados' and public.tenho_guia('atestados'));
+create policy "atestados enviar" on storage.objects for insert to authenticated
+  with check (bucket_id = 'atestados' and public.tenho_guia('atestados') and name like 'pessoas/%');
+create policy "atestados apagar" on storage.objects for delete to authenticated
+  using (bucket_id = 'atestados' and public.sou_admin());
