@@ -835,6 +835,15 @@
   .es-frl{display:grid;grid-template-columns:1fr 92px 92px 28px;gap:6px;align-items:center;margin-bottom:6px}
   .es-frl input{margin:0}
   .es-tipos{grid-template-columns:1fr 1fr}
+  .at-faltas{border:1px solid #F5B5B5;background:#FFF3F3;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+  .at-faltas ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+  .at-faltas li{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:8px;padding:8px 10px}
+  .at-faltas li div{flex:1} .at-faltas li small{display:block;color:var(--muted)}
+  .at-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .at-item{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .at-ico{font-size:22px;line-height:1}
+  .at-item .eq-txt{flex:1;min-width:0}
+  .at-acoes{display:flex;gap:6px;flex-wrap:wrap}
   .es-info{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
   @media (max-width:640px){.es-frl{grid-template-columns:1fr 78px 78px 28px}}
 </style>
@@ -1244,6 +1253,22 @@
       <p class="sub" id="esFeriados" style="margin-top:8px"></p>
     </div>
 
+    <!-- ===== ATESTADOS ===== -->
+    <div id="tabAtestados" class="hidden">
+      <div class="at-faltas hidden" id="atFaltasBox">
+        <b>⚠️ Faltas sem atestado neste mês</b>
+        <ul id="atFaltas"></ul>
+      </div>
+      <section class="panel">
+        <div class="es-top">
+          <div><h2 style="margin:0">Atestados</h2><p class="sub" style="margin:4px 0 0" id="atResumo">—</p></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="margin:0">Mês <input type="month" id="atMes" aria-label="Mês dos atestados"></label><button class="btn-copiar" type="button" id="atNovo">+ Lançar atestado</button></div>
+        </div>
+        <p class="sub">A foto fica num cofre privado e não passa por nenhuma IA. Médico e CID só o administrador e quem tem a guia Equipe veem.</p>
+        <ul class="at-lista" id="atLista"><li class="empty">Carregando…</li></ul>
+      </section>
+    </div>
+
     <!-- ===== MANUTENÇÃO ===== -->
     <div id="tabManutencao" class="hidden">
       <div class="os-top">
@@ -1465,6 +1490,33 @@
     </div>
   </form>
 </dialog>
+<dialog class="dlg" id="dlgAt" aria-labelledby="dlgAtTit">
+  <form id="fAt" autocomplete="off" novalidate>
+    <h3 id="dlgAtTit">Lançar atestado</h3>
+    <label for="atPessoa">Pessoa</label><select id="atPessoa"></select>
+    <div class="os-2col">
+      <div><label for="atData">Data do atestado</label><input id="atData" type="date"></div>
+      <div><label for="atDias">Dias de afastamento</label><input id="atDias" type="number" min="0" max="60" inputmode="numeric"></div>
+    </div>
+    <p class="sub" id="atAte" style="margin:2px 0 8px"></p>
+    <label for="atHosp">Hospital / clínica <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="atHosp" maxlength="120">
+    <div id="atSaude" class="os-2col">
+      <div><label for="atMed">Médico <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="atMed" maxlength="120"></div>
+      <div><label for="atCid">CID <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="atCid" maxlength="20" placeholder="ex.: J11" style="text-transform:uppercase"></div>
+    </div>
+    <label for="atObs">Observação <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="atObs" maxlength="300">
+    <label>Foto ou PDF do atestado</label>
+    <label class="eq-add" style="margin:4px 0"><input type="file" id="atArq" accept="image/*,application/pdf">📷 Escolher arquivo</label>
+    <p class="sub" id="atArqNome" style="margin:2px 0 8px"></p>
+    <label class="mt-chk"><input type="checkbox" id="atMarcar">Marcar os dias como Atestado na escala</label>
+    <div class="err" id="atErr" role="alert" style="margin:10px 0 0"></div>
+    <div class="dlg-acoes">
+      <button class="btn" type="submit" id="atBtn">Salvar</button>
+      <button class="btn-leve" type="button" data-fechar="dlgAt">Cancelar</button>
+      <button class="btn-leve eq-apagar hidden" type="button" id="atApagar">Excluir (lançado errado)</button>
+    </div>
+  </form>
+</dialog>
 <dialog class="dlg" id="dlgEs" aria-labelledby="dlgEsTit">
   <form id="fEs" autocomplete="off" novalidate>
     <h3 id="dlgEsTit">Dia</h3>
@@ -1484,6 +1536,7 @@
     <div class="dlg-acoes">
       <button class="btn" type="submit">Salvar</button>
       <button class="btn-leve hidden" type="button" id="esCelAprovar">Aprovar o pedido</button>
+      <button class="btn-leve hidden" type="button" id="esAtestado">📄 Lançar atestado com foto</button>
       <button class="btn-leve" type="button" id="esVazio">Deixar em branco</button>
       <button class="btn-leve" type="button" data-fechar="dlgEs">Cancelar</button>
     </div>
@@ -1863,10 +1916,11 @@ const GUIAS = [
   { id: 'manutencao_gerir', nome: 'Manutenção: decidir' },
   { id: 'equipe', nome: 'Equipe (dados pessoais)' },
   { id: 'escala', nome: 'Escala' },
+  { id: 'atestados', nome: 'Atestados' },
 ];
 const GUIA_MAE = { os_pagar: 'os', manutencao_gerir: 'manutencao' }; // quem tem a de baixo também vê a de cima
-const NOMES = { escala: 'Escala', equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manutenção', os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
-const CURTOS = { escala: 'Escala', equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manut.', os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
+const NOMES = { atestados: 'Atestados', escala: 'Escala', equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manutenção', os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
+const CURTOS = { atestados: 'Atestados', escala: 'Escala', equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manut.', os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {
   inicio: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
@@ -1879,10 +1933,11 @@ const ICO = {
   despesas: svg('<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>'),
   equipe: svg('<circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="M4 10.5a2.5 2.5 0 1 1 3-3.9"/><path d="M20 10.5a2.5 2.5 0 1 0-3-3.9"/>'),
   escala: svg('<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01"/>'),
+  atestados: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/>'),
   manutencao: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
   usuarios: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
 };
-const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe', 'escala', 'usuarios'];
+const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe', 'escala', 'atestados', 'usuarios'];
 const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
 const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a) || Object.entries(GUIA_MAE).some(([f, m]) => a === m && eu.guias.includes(f)));
@@ -1948,7 +2003,7 @@ function irAba() {
   document.querySelectorAll('#tabs a, #bottomNav a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
   $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
   $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : a === 'escritorio' ? 'Sua loja ao vivo: os bonecos mostram o que está acontecendo' : dataHoje();
-  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.', os: 'As OS ficam salvas no banco; só quem tem a guia OS vê.', manutencao: 'Os chamados atualizam sozinhos na tela de todo mundo.', despesas: 'As notas ficam guardadas num cofre privado; só quem tem a guia vê.', equipe: 'Dados pessoais protegidos: só quem tem a guia Equipe vê; o salário, só o administrador.', escala: 'A escala atualiza sozinha na tela de todo mundo.' }[a] || '';
+  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.', os: 'As OS ficam salvas no banco; só quem tem a guia OS vê.', manutencao: 'Os chamados atualizam sozinhos na tela de todo mundo.', despesas: 'As notas ficam guardadas num cofre privado; só quem tem a guia vê.', equipe: 'Dados pessoais protegidos: só quem tem a guia Equipe vê; o salário, só o administrador.', escala: 'A escala atualiza sozinha na tela de todo mundo.', atestados: 'Atestado é dado de saúde: fica num cofre privado e não passa por IA.' }[a] || '';
   document.title = a && a !== 'inicio' ? NOMES[a] + ' · Painel Alphaville' : 'Painel Alphaville';
   if (a !== 'mercado') merc.parar();
   if (a !== 'ifood' && a !== 'inicio' && a !== 'escritorio') robo.parar();
@@ -1970,6 +2025,7 @@ function atualizarAba() {
   else if (abaAtual === 'despesas') dp.carregar();
   else if (abaAtual === 'equipe') eq.carregar();
   else if (abaAtual === 'escala') es.carregar();
+  else if (abaAtual === 'atestados') at.carregar();
   else if (abaAtual === 'usuarios') usu.carregar();
 }
 
@@ -2326,7 +2382,7 @@ function mostrarApp() {
 }
 
 async function iniciar() {
-  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe', 'escala'] }); return mostrarApp(); }
+  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe', 'escala', 'atestados'] }); return mostrarApp(); }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return mostrarLogin();
   await carregarPerfil(session);
@@ -4401,6 +4457,7 @@ const es = {
     const t = $('esTipos').querySelector('input:checked')?.value;
     $('esHoras').classList.toggle('hidden', !ES_TIPO[t]?.hora);
     $('esCelNota').textContent = ES_TIPO[t]?.aprova && !esPodeAprovar() ? '* Vai para aprovação do administrador. Até ele aprovar, vale o que estava.' : '';
+    $('esAtestado').classList.toggle('hidden', !((t === 'atestado' || t === 'falta') && (DEMO || podeGuia('atestados'))));
   },
   async salvarCel(vazio) {
     if (this.ocupado) return;
@@ -4623,6 +4680,189 @@ $('esAprovar').addEventListener('click', () => es.decidirSel(true));
 $('esRecusar').addEventListener('click', () => es.decidirSel(false));
 $('esPedLista').addEventListener('click', (ev) => { const b = ev.target.closest('[data-cancped]'); if (b) es.cancelarPed(Number(b.dataset.cancped)); });
 
+// ================= ATESTADOS =================
+// A foto/PDF do atestado NÃO vai para a IA grátis (dado de saúde). Médico e CID: só admin e quem tem a guia Equipe.
+const atVeSaude = () => DEMO || podeGuia('equipe');
+const atFim = (ini, dias) => eqSomaDias(ini, Math.max(1, Number(dias) || 0) - 1);
+const atDiasTxt = (n) => Number(n) === 0 ? 'algumas horas' : Number(n) === 1 ? '1 dia' : `${n} dias`;
+
+function atDemo() {
+  const mes = isoSP(new Date()).slice(0, 7);
+  return {
+    pessoas: esDemo().pessoas,
+    lista: [{ id: 1, pessoa_id: 3, data_inicio: `${mes}-09`, dias: 1, data_fim: `${mes}-09`, hospital: 'UBS Jardim Belval', obs: null, caminho: 'pessoas/3/demo.jpg', marcou_escala: true, criado_por: 'Ana Souza', criado_em: new Date().toISOString() }],
+    saude: { 1: { medico: 'Dra. Exemplo', cid: 'J11' } },
+    faltas: [{ data: `${mes}-02`, pessoa_id: 2, nome: 'Bruno Lima' }],
+    arqs: {},
+  };
+}
+
+const atDb = {
+  demo: null,
+  async carregar(mes) {
+    const ini = `${mes}-01`, fim = fimMes(mes);
+    if (DEMO) {
+      this.demo = this.demo || atDemo(); const D = this.demo;
+      return { pessoas: D.pessoas, lista: D.lista.filter((a) => a.data_inicio <= fim && a.data_fim >= ini).map((a) => ({ ...a })), saude: { ...D.saude },
+        faltas: D.faltas.filter((f) => f.data >= ini && f.data <= fim && !D.lista.some((a) => a.pessoa_id === f.pessoa_id && f.data >= a.data_inicio && f.data <= a.data_fim)) };
+    }
+    const [p, l, f] = await Promise.all([
+      sb.rpc('escala_equipe'),
+      sb.from('atestados').select('*').lte('data_inicio', fim).gte('data_fim', ini).order('data_inicio', { ascending: false }),
+      sb.rpc('faltas_sem_atestado', { p_de: ini, p_ate: fim }),
+    ]);
+    for (const r of [p, l]) if (r.error) throw r.error;
+    const lista = l.data || [], saude = {};
+    if (atVeSaude() && lista.length) {
+      const s = await sb.from('atestados_saude').select('*').in('atestado_id', lista.map((a) => a.id));
+      for (const x of s.data || []) saude[x.atestado_id] = x;
+    }
+    return { pessoas: p.data || [], lista, saude, faltas: f.error ? [] : (f.data || []) };
+  },
+  async enviarArquivo(pid, arq) {
+    const ext = arq.type === 'application/pdf' ? 'pdf' : arq.type === 'image/png' ? 'png' : 'jpg';
+    const caminho = `pessoas/${pid}/atestado-${mtNovaChave()}.${ext}`;
+    if (DEMO) { this.demo.arqs[caminho] = URL.createObjectURL(arq); return caminho; }
+    const up = await sb.storage.from('atestados').upload(caminho, arq, { contentType: arq.type, upsert: false }); if (up.error) throw up.error;
+    return caminho;
+  },
+  async salvar(dados) {
+    if (DEMO) {
+      const D = this.demo, fim = atFim(dados.data_inicio, dados.dias);
+      let a = dados.id && D.lista.find((x) => x.id === dados.id);
+      if (!a) { a = { id: Date.now(), criado_por: eu.nome, criado_em: new Date().toISOString() }; D.lista.push(a); }
+      Object.assign(a, { pessoa_id: dados.pessoa_id, data_inicio: dados.data_inicio, dias: dados.dias, data_fim: fim, hospital: dados.hospital, obs: dados.obs, marcou_escala: dados.marcar && dados.dias > 0 });
+      if (dados.caminho) a.caminho = dados.caminho;
+      if (dados.medico || dados.cid) D.saude[a.id] = { medico: dados.medico, cid: dados.cid ? dados.cid.toUpperCase() : null }; else delete D.saude[a.id];
+      if (dados.marcar && dados.dias > 0 && esDb.demo) {
+        for (let d = dados.data_inicio; d <= fim; d = eqSomaDias(d, 1)) {
+          esDb.demo.dias = esDb.demo.dias.filter((x) => !(x.data === d && x.pessoa_id === dados.pessoa_id));
+          esDb.demo.dias.push({ id: Date.now() + Math.random(), data: d, pessoa_id: dados.pessoa_id, vaga: null, tipo: 'atestado', entrada: null, saida: null, obs: 'Atestado', alterado_por: eu.nome });
+        }
+      }
+      return a.id;
+    }
+    const r = await sb.rpc('atestado_salvar', { p: dados }); if (r.error) throw r.error; return r.data;
+  },
+  async apagar(id) {
+    if (DEMO) { this.demo.lista = this.demo.lista.filter((a) => a.id !== id); return; }
+    const r = await sb.rpc('atestado_apagar', { p_id: id }); if (r.error) throw r.error;
+    if (r.data) await sb.storage.from('atestados').remove([r.data]);
+  },
+  async link(caminho) {
+    if (DEMO) return this.demo.arqs[caminho] || null;
+    const r = await sb.storage.from('atestados').createSignedUrl(caminho, 600); if (r.error) throw r.error; return r.data.signedUrl;
+  },
+};
+
+const at = {
+  mes: null, pessoas: [], lista: [], saude: {}, faltas: [], edit: null, arq: null, ocupado: false,
+  async carregar() {
+    if (!this.mes) { this.mes = isoSP(new Date()).slice(0, 7); $('atMes').value = this.mes; }
+    try {
+      Object.assign(this, await atDb.carregar(this.mes));
+      this.render();
+    } catch (e) {
+      console.error(e);
+      $('atLista').innerHTML = `<li class="empty">${/function|relation|does not exist|schema cache/.test(e.message || '') ? 'Falta preparar o banco de dados (passo do administrador).' : 'Não consegui carregar os atestados.'}</li>`;
+    }
+  },
+  nome(pid) { return this.pessoas.find((p) => p.id === pid)?.nome || 'Pessoa'; },
+  render() {
+    const F = this.faltas;
+    $('atFaltasBox').classList.toggle('hidden', !F.length);
+    $('atFaltas').innerHTML = F.map((f) => `<li><div><b>${esc(f.nome)}</b><small>Falta em ${dataBR(f.data).slice(0, 5)} (${ES_DOW[esDow(f.data)]})</small></div><button type="button" class="btn-leve" data-atfalta="${f.pessoa_id}|${f.data}">Lançar atestado</button></li>`).join('');
+    $('atResumo').textContent = this.lista.length ? `${this.lista.length} atestado${this.lista.length > 1 ? 's' : ''} neste mês · ${this.lista.reduce((s, a) => s + Number(a.dias), 0)} dia(s)` : 'Nenhum atestado neste mês.';
+    $('atLista').innerHTML = this.lista.length ? this.lista.map((a) => {
+      const s = this.saude[a.id], per = Number(a.dias) > 1 ? `${dataBR(a.data_inicio).slice(0, 5)} a ${dataBR(a.data_fim).slice(0, 5)}` : dataBR(a.data_inicio).slice(0, 5);
+      const det = [a.hospital, s?.medico, s?.cid ? 'CID ' + s.cid : ''].filter(Boolean).map(esc).join(' · ');
+      return `<li class="at-item"><span class="at-ico" aria-hidden="true">📄</span><div class="eq-txt"><b>${esc(this.nome(a.pessoa_id))}</b><small>${per} · ${atDiasTxt(a.dias)}${a.marcou_escala ? ' · marcado na escala' : ''}</small>${det ? `<small>${det}</small>` : ''}<small>Lançado por ${esc(a.criado_por || '—')}${a.obs ? ' · ' + esc(a.obs) : ''}</small></div><div class="at-acoes"><button type="button" class="btn-leve" data-atver="${a.id}">Ver</button><button type="button" class="btn-leve" data-ated="${a.id}">Corrigir</button></div></li>`;
+    }).join('') : '<li class="empty">Nenhum atestado neste mês.</li>';
+  },
+  opcoesPessoas(pid) {
+    const l = this.pessoas.filter((p) => p.situacao !== 'desligado' || p.id === pid).sort((a, b) => a.nome.localeCompare(b.nome));
+    return '<option value="">Escolha…</option>' + l.map((p) => `<option value="${p.id}">${esc(p.nome)}${p.situacao === 'desligado' ? ' (desligado)' : ''}</option>`).join('');
+  },
+  // Abre o formulário. pre = {pessoa_id, data} quando vem da escala ou da lista de faltas
+  async abrir(id, pre) {
+    if (!this.pessoas.length) { try { Object.assign(this, await atDb.carregar(this.mes || isoSP(new Date()).slice(0, 7))); } catch (e) { aviso('Não consegui abrir os atestados.'); return; } }
+    const a = id ? this.lista.find((x) => x.id === id) : null, s = a ? this.saude[a.id] : null;
+    this.edit = a ? a.id : null; this.arq = null;
+    $('dlgAtTit').textContent = a ? 'Corrigir atestado' : 'Lançar atestado';
+    $('atPessoa').innerHTML = this.opcoesPessoas(a?.pessoa_id);
+    $('atPessoa').value = a?.pessoa_id || pre?.pessoa_id || '';
+    $('atData').value = a?.data_inicio || pre?.data || isoSP(new Date());
+    $('atDias').value = a ? a.dias : 1;
+    $('atHosp').value = a?.hospital || ''; $('atObs').value = a?.obs || '';
+    $('atSaude').classList.toggle('hidden', !atVeSaude());
+    $('atMed').value = s?.medico || ''; $('atCid').value = s?.cid || '';
+    $('atMarcar').checked = a ? !!a.marcou_escala : true;
+    $('atArq').value = ''; $('atArqNome').textContent = a ? 'Já tem arquivo. Escolha outro só se quiser trocar.' : 'Obrigatório: foto ou PDF do atestado.';
+    $('atApagar').classList.toggle('hidden', !(a && (DEMO || eu.admin)));
+    $('atErr').textContent = '';
+    this.atualizarAte();
+    $('dlgAt').showModal();
+  },
+  atualizarAte() {
+    const d = $('atData').value, n = Number($('atDias').value);
+    $('atAte').textContent = !d || !(n >= 0) ? '' : n === 0 ? 'Só algumas horas (declaração de comparecimento): não marca a escala.' : n === 1 ? `Só o dia ${dataBR(d).slice(0, 5)}.` : `De ${dataBR(d).slice(0, 5)} até ${dataBR(atFim(d, n)).slice(0, 5)} (${n} dias).`;
+  },
+  async salvar() {
+    if (this.ocupado) return;
+    const err = (m) => { $('atErr').textContent = m; };
+    const pid = Number($('atPessoa').value), ini = $('atData').value, dias = Number($('atDias').value);
+    if (!pid) return err('Escolha a pessoa.');
+    if (!ini) return err('Escolha a data do atestado.');
+    if (!Number.isInteger(dias) || dias < 0 || dias > 60) return err('Dias de 0 a 60 (0 = só algumas horas).');
+    if (ini > eqSomaDias(isoSP(new Date()), 7)) return err('A data do atestado está no futuro.');
+    if (!this.edit && !this.arq) return err('Anexe a foto ou o PDF do atestado.');
+    const cid = $('atCid').value.trim().toUpperCase();
+    if (cid && !/^[A-Z0-9 .,/-]{1,20}$/.test(cid)) return err('CID inválido (ex.: J11).');
+    this.ocupado = true; $('atBtn').disabled = true; $('atBtn').textContent = 'Salvando…'; err('');
+    try {
+      const caminho = this.arq ? await atDb.enviarArquivo(pid, await prepararImagem(this.arq)) : null;
+      await atDb.salvar({ id: this.edit, pessoa_id: pid, data_inicio: ini, dias, hospital: $('atHosp').value.trim(), obs: $('atObs').value.trim(),
+        caminho, medico: atVeSaude() ? $('atMed').value.trim() : null, cid: atVeSaude() ? cid : null, marcar: $('atMarcar').checked });
+      $('dlgAt').close();
+      aviso($('atMarcar').checked && dias > 0 ? 'Atestado salvo e marcado na escala.' : 'Atestado salvo.');
+      if (abaAtual === 'escala') es.carregar(); else await this.carregar();
+    } catch (e) { console.error(e); err('Não consegui salvar: ' + (e.message || 'erro')); }
+    finally { this.ocupado = false; $('atBtn').disabled = false; $('atBtn').textContent = 'Salvar'; }
+  },
+  async ver(id) {
+    const a = this.lista.find((x) => x.id === id); if (!a) return;
+    const w = window.open('', '_blank');
+    try { const url = await atDb.link(a.caminho); if (!url) throw new Error('sem arquivo'); if (w) w.location = url; else location.href = url; }
+    catch (e) { if (w) w.close(); aviso('Não consegui abrir o arquivo.'); }
+  },
+  async apagar() {
+    const a = this.lista.find((x) => x.id === this.edit); if (!a) return;
+    if (!confirm(`Excluir o atestado de ${this.nome(a.pessoa_id)}?${a.marcou_escala ? '\nOs dias marcados como Atestado na escala ficam vazios.' : ''}\nIsso não tem volta.`)) return;
+    try { await atDb.apagar(a.id); $('dlgAt').close(); aviso('Atestado excluído.'); await this.carregar(); } catch (e) { $('atErr').textContent = 'Não consegui: ' + (e.message || ''); }
+  },
+};
+$('atMes').addEventListener('change', () => { if ($('atMes').value) { at.mes = $('atMes').value; at.carregar(); } });
+$('atNovo').addEventListener('click', () => at.abrir(null));
+$('atData').addEventListener('input', () => at.atualizarAte());
+$('atDias').addEventListener('input', () => at.atualizarAte());
+$('atArq').addEventListener('change', () => {
+  const f = $('atArq').files[0]; at.arq = null;
+  if (!f) return;
+  if (f.size > 15 * 1024 * 1024) { $('atErr').textContent = 'Arquivo maior que 15 MB.'; $('atArq').value = ''; return; }
+  at.arq = f; $('atArqNome').textContent = '📎 ' + f.name; $('atErr').textContent = '';
+});
+$('fAt').addEventListener('submit', (ev) => { ev.preventDefault(); at.salvar(); });
+$('atApagar').addEventListener('click', () => at.apagar());
+$('atLista').addEventListener('click', (ev) => {
+  const v = ev.target.closest('[data-atver]'), e = ev.target.closest('[data-ated]');
+  if (v) at.ver(Number(v.dataset.atver)); else if (e) at.abrir(Number(e.dataset.ated));
+});
+$('atFaltas').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-atfalta]'); if (!b) return;
+  const [pid, data] = b.dataset.atfalta.split('|'); at.abrir(null, { pessoa_id: Number(pid), data });
+});
+$('esAtestado').addEventListener('click', () => { const c = es.cel; $('dlgEs').close(); at.abrir(null, { pessoa_id: c.pid, data: c.d }); });
+
 // ================= SINO DE AVISOS + LOJAS NO iFOOD =================
 // O robô do PC da loja manda a situação de cada loja do iFood; o banco cria os avisos
 // (fechada no horário por 10 min / reaberta). Aqui: o sino no topo e o quadro na Sala iFood.
@@ -4654,7 +4894,7 @@ function demoSino() {
 const sino = {
   avisos: [], ate: 0, lojas: [], roboEst: null, canal: null, aberto: false, ac: null,
   som: (() => { try { return localStorage.getItem('sinoSom') !== 'nao'; } catch { return true; } })(),
-  pode: () => DEMO || eu.admin || podeGuia('ifood') || podeGuia('escala'),
+  pode: () => DEMO || eu.admin || podeGuia('ifood') || podeGuia('escala') || podeGuia('equipe'),
   async iniciar() {
     $('sinoWrap').classList.toggle('hidden', !this.pode());
     if (!this.pode()) return;
