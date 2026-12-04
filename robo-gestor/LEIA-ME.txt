@@ -1,0 +1,10 @@
+ROBO DE MENSAGENS iFOOD - VERSAO PROGRAMA GESTOR DE PEDIDOS (3.0.0)
+
+O robo agora trabalha dentro do programa "Gestor de Pedidos" do iFood (nao mais no Chrome).
+- Textos das mensagens e modo teste: config.js (mesmo jeito de antes).
+- Ligar/desligar e modo teste/real: Painel da Loja (guia Sala iFood), como antes.
+- O que o robo fez: log.txt
+- Se o Gestor for aberto sem a "porta de controle" (ex.: depois de uma atualizacao do iFood),
+  o robo fecha e reabre o Gestor sozinho (no maximo 1 vez a cada 10 min).
+- Voltar para a extensao do Chrome: copie os arquivos de C:\pc-loja\robo-ifood\backup-v2.0.2
+  de volta para C:\pc-loja\robo-ifood e apague a tarefa "Robo Mensagens Gestor" do Agendador.

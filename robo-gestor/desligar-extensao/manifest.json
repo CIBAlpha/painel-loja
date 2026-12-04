@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Robô de Mensagens iFood (DESATIVADO - agora roda no programa Gestor)",
+  "version": "2.1.0",
+  "description": "Desativado: o robô agora trabalha dentro do programa Gestor de Pedidos. Pode remover esta extensão.",
+  "background": { "service_worker": "background.js" }
+}
