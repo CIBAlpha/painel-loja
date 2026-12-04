@@ -77,7 +77,7 @@ begin
   end if;
   select coalesce(array_agg(distinct x), '{}') into g
   from unnest(coalesce(p_guias, '{}')) as x
-  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar','manutencao','manutencao_gerir');
+  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar','manutencao','manutencao_gerir','despesas');
   if 'os_pagar' = any(g) and not 'os' = any(g) then g := g || 'os'::text; end if; -- quem paga também vê
   if 'manutencao_gerir' = any(g) and not 'manutencao' = any(g) then g := g || 'manutencao'::text; end if; -- quem decide também vê
 
@@ -598,3 +598,128 @@ begin
     end if;
   end loop;
 end $$;
+
+-- 13) Despesas: o que sai direto da loja (caixa, cofre, cartão, conta), com foto da nota
+--   guia "despesas" = lança e consulta. Só o administrador apaga.
+--   A leitura da nota pela IA (função "ler-nota") fica guardada no banco; o lançamento usa
+--   o que a IA leu, a não ser que a pessoa marque que a leitura errou (fica registrado).
+create table if not exists public.leituras_nota (
+  id        bigserial primary key,
+  uid       uuid not null,
+  em        timestamptz not null default now(),
+  resultado jsonb not null
+);
+alter table public.leituras_nota enable row level security;
+drop policy if exists "leitura minha" on public.leituras_nota;
+create policy "leitura minha" on public.leituras_nota for select to authenticated
+  using (uid = auth.uid() or public.sou_admin()); -- gravar: só a função ler-nota (chave de serviço)
+
+create table if not exists public.despesas (
+  id           bigserial primary key,
+  data         date not null,
+  valor        numeric(12,2) not null check (valor > 0),
+  tipo         text not null check (tipo in ('mercado','horti','carnes','embalagens','limpeza','gas','manutencao','utensilios','uniforme','entregas','outros')),
+  forma        text not null check (forma in ('caixa','cofre','cartao','conta','outro')),
+  fornecedor   text check (fornecedor is null or char_length(fornecedor) <= 120),
+  descricao    text check (descricao is null or char_length(descricao) <= 300),
+  obs          text check (obs is null or char_length(obs) <= 500),
+  notas        text[] not null default '{}' check (coalesce(array_length(notas, 1), 0) <= 5),
+  leitura_id   bigint references public.leituras_nota(id) on delete set null,
+  corrigida    boolean not null default false,  -- a pessoa disse que a IA leu errado e digitou à mão
+  origem       text not null default 'tela' check (origem in ('tela','mercado')),
+  mercado_compra_id bigint unique references public.mercado_compras(id) on delete set null,
+  chave_envio  uuid,
+  criado_em    timestamptz not null default now(),
+  criado_por   text,
+  criado_uid   uuid
+);
+create unique index if not exists despesas_envio_uk on public.despesas (criado_uid, chave_envio); -- toque duplo não lança duas
+create index if not exists despesas_data_idx on public.despesas (data desc);
+
+create or replace function public.despesa_auto() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  hoje date := (now() at time zone 'America/Sao_Paulo')::date;
+  l jsonb;
+begin
+  new.criado_em := now();
+  if new.origem = 'mercado' then return new; end if; -- veio da guia Mercado (gatilho abaixo)
+  new.criado_uid := auth.uid();
+  new.criado_por := coalesce((select nullif(trim(nome), '') from public.usuarios where user_id = auth.uid()), new.criado_por);
+  if coalesce(array_length(new.notas, 1), 0) = 0 and not public.sou_admin() then
+    raise exception 'Anexe a foto da nota ou do comprovante.';
+  end if;
+  if new.leitura_id is not null then
+    select resultado into l from public.leituras_nota
+     where id = new.leitura_id and uid = auth.uid() and em > now() - interval '2 hours';
+    if l is null then new.leitura_id := null;
+    elsif not new.corrigida then -- vale o que a IA leu, não o que veio da tela
+      if (l->>'valor') is not null and (l->>'valor')::numeric > 0 then new.valor := round((l->>'valor')::numeric, 2); end if;
+      if (l->>'data') ~ '^\d{4}-\d{2}-\d{2}$' and (l->>'data')::date <= hoje then new.data := (l->>'data')::date; end if;
+      if nullif(trim(l->>'fornecedor'), '') is not null then new.fornecedor := left(trim(l->>'fornecedor'), 120); end if;
+    end if;
+  end if;
+  if new.data > hoje then raise exception 'A data não pode ser no futuro.'; end if;
+  if new.data < hoje - 400 then raise exception 'Data muito antiga. Confira o ano.'; end if;
+  return new;
+end $$;
+drop trigger if exists despesa_auto on public.despesas;
+create trigger despesa_auto before insert on public.despesas
+  for each row execute function public.despesa_auto();
+
+alter table public.despesas enable row level security;
+drop policy if exists "despesas ver" on public.despesas;
+drop policy if exists "despesas lancar" on public.despesas;
+drop policy if exists "despesas apagar" on public.despesas;
+create policy "despesas ver" on public.despesas for select to authenticated using (public.tenho_guia('despesas'));
+create policy "despesas lancar" on public.despesas for insert to authenticated
+  with check (public.tenho_guia('despesas') and origem = 'tela' and mercado_compra_id is null);
+create policy "despesas apagar" on public.despesas for delete to authenticated using (public.sou_admin());
+
+-- Anexar a nota depois (ex.: compra que veio da guia Mercado sem cupom). Só acrescenta, não troca.
+create or replace function public.despesa_anexar(p_id bigint, p_caminhos text[])
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.tenho_guia('despesas') then raise exception 'Sem permissão'; end if;
+  if coalesce(array_length(p_caminhos, 1), 0) = 0 or exists (select 1 from unnest(p_caminhos) c where c !~ '^notas/') then
+    raise exception 'Arquivo inválido';
+  end if;
+  update public.despesas set notas = notas || p_caminhos
+   where id = p_id and coalesce(array_length(notas, 1), 0) + array_length(p_caminhos, 1) <= 5;
+  if not found then raise exception 'Despesa não encontrada ou com notas demais'; end if;
+end $$;
+revoke all on function public.despesa_anexar(bigint, text[]) from public, anon;
+grant execute on function public.despesa_anexar(bigint, text[]) to authenticated;
+
+-- Notas e comprovantes: cofre privado
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('despesas', 'despesas', false, 15728640, array['image/jpeg','image/png','image/webp','image/heic','image/heif','application/pdf'])
+on conflict (id) do nothing;
+drop policy if exists "despesas notas ver" on storage.objects;
+drop policy if exists "despesas notas enviar" on storage.objects;
+drop policy if exists "despesas notas apagar" on storage.objects;
+create policy "despesas notas ver" on storage.objects for select to authenticated
+  using (bucket_id = 'despesas' and public.tenho_guia('despesas'));
+create policy "despesas notas enviar" on storage.objects for insert to authenticated
+  with check (bucket_id = 'despesas' and public.tenho_guia('despesas') and name like 'notas/%');
+create policy "despesas notas apagar" on storage.objects for delete to authenticated
+  using (bucket_id = 'despesas' and public.sou_admin());
+
+-- Compra finalizada na guia Mercado, com valor e "de onde saiu", vira despesa sozinha (tipo Mercado)
+alter table public.mercado_compras add column if not exists forma text
+  check (forma is null or forma in ('caixa','cofre','cartao','conta','outro'));
+create or replace function public.mercado_vira_despesa() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare lista text;
+begin
+  if new.auto or new.total is null or new.total <= 0 or new.forma is null then return new; end if;
+  select left(string_agg(x->>'texto', ', '), 300) into lista from jsonb_array_elements(new.itens) x;
+  insert into public.despesas (data, valor, tipo, forma, descricao, origem, mercado_compra_id, criado_por, obs)
+  values ((new.feita_em at time zone 'America/Sao_Paulo')::date, new.total, 'mercado', new.forma,
+          coalesce(lista, 'Compra do mercado'), 'mercado', new.id, new.feita_por, 'Lançada pela guia Mercado')
+  on conflict (mercado_compra_id) do nothing;
+  return new;
+end $$;
+drop trigger if exists mercado_vira_despesa on public.mercado_compras;
+create trigger mercado_vira_despesa after insert on public.mercado_compras
+  for each row execute function public.mercado_vira_despesa();

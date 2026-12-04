@@ -699,6 +699,19 @@
   .mt-chk input{width:18px;height:18px;margin:0}
   .dlg .dlg-c #fMtMsg{padding:0}
   @media (max-width:520px){.mt-hist{margin-left:0}}
+  /* ---------- Despesas ---------- */
+  .dp-form{max-width:640px}
+  .dp-form textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px/1.4 var(--body);margin:0 0 14px;resize:vertical;min-height:60px}
+  .dp-form input.lido{background:var(--good-soft);border-color:var(--good)}
+  .dp-leitura{border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:15px;background:var(--neutral)}
+  .dp-leitura.ok{background:var(--good-soft);color:var(--good)}
+  .dp-leitura.erro{background:#FFF4DB;color:#7A5200}
+  @media (prefers-color-scheme:dark){.dp-leitura.erro{background:#3A2E12;color:#F2D28A}}
+  .dp-leitura button{border:0;background:none;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:0;margin-left:6px}
+  .dp-acoes{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .dp-acoes .btn{width:auto;flex:1;min-width:200px}
+  .dp-sem{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;background:#FFF4DB;color:#7A5200;margin-left:4px}
+  @media (max-width:640px){.os-filtros{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -968,6 +981,61 @@
       </div>
     </div>
 
+    <!-- ===== DESPESAS ===== -->
+    <div id="tabDespesas" class="hidden">
+      <div class="os-top">
+        <div class="os-abas" role="tablist" aria-label="Partes das Despesas">
+          <button type="button" role="tab" data-dpaba="lancar" aria-selected="true">Lançar</button>
+          <button type="button" role="tab" data-dpaba="cons" aria-selected="false">Consultar</button>
+        </div>
+      </div>
+
+      <div id="dpAbaLancar">
+        <form class="panel dp-form" id="fDp" autocomplete="off" novalidate>
+          <h2>Nova despesa</h2>
+          <p class="sub">Dinheiro que saiu direto da loja (caixa, cofre, cartão ou conta). Para pagar uma pessoa por Pix, use a OS.</p>
+          <label class="comp-area peq" id="dpArea"><input type="file" id="dpArq" accept="image/*,application/pdf" multiple><span><b>📷 Tirar foto ou anexar a nota</b><br>Cupom, nota fiscal ou comprovante (foto ou PDF)</span></label>
+          <div class="mt-fotos" id="dpPrev"></div>
+          <div id="dpLeitura"></div>
+          <label class="mt-chk hidden" id="dpSemBox"><input type="checkbox" id="dpSem">Lançar sem anexo (só administrador)</label>
+          <div class="os-2col">
+            <div><label for="dpData">Data</label><input id="dpData" type="date"></div>
+            <div><label for="dpValor">Valor (R$)</label><input id="dpValor" inputmode="decimal" placeholder="0,00"></div>
+          </div>
+          <label>Tipo</label>
+          <div class="os-cats" id="dpTipos"></div>
+          <label>De onde saiu o dinheiro?</label>
+          <div class="os-cats" id="dpFormas"></div>
+          <label for="dpForn">Fornecedor <span style="font-weight:400;color:var(--muted)">(onde comprou)</span></label><input id="dpForn" maxlength="120" placeholder="Ex.: Atacadão">
+          <label for="dpDesc">O que foi comprado</label><input id="dpDesc" maxlength="300" placeholder="Ex.: óleo, arroz e shoyu">
+          <label for="dpObs">Observação <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><textarea id="dpObs" maxlength="500"></textarea>
+          <div class="err" id="dpErr" role="alert"></div>
+          <div class="dp-acoes"><button class="btn" type="submit" id="dpBtn">Lançar despesa</button><button class="btn-leve" type="button" id="dpLimpar">Limpar</button></div>
+        </form>
+      </div>
+
+      <div id="dpAbaCons" class="hidden">
+        <section class="panel">
+          <div class="meta-top" style="align-items:flex-end;margin-bottom:12px">
+            <div><h2 style="margin:0">Despesas do mês</h2><p class="sub" style="margin:4px 0 0">Toque numa despesa para ver a nota.</p></div>
+            <button class="btn-copiar sec" type="button" id="dpExportar">⬇ Exportar para Excel</button>
+          </div>
+          <div class="os-filtros">
+            <div><label for="dpBusca">Buscar</label><input id="dpBusca" type="search" placeholder="Fornecedor ou item"></div>
+            <div><label for="dpMes">Mês</label><input id="dpMes" type="month"></div>
+            <div><label for="dpFTipo">Tipo</label><select id="dpFTipo"></select></div>
+            <div><label for="dpFForma">Saiu de</label><select id="dpFForma"></select></div>
+          </div>
+          <div class="os-kpis" id="dpKpis" style="margin:0 0 14px"></div>
+          <ul class="os-rows" id="dpLista"><li class="empty">Carregando…</li></ul>
+        </section>
+        <div class="os-rel-grid">
+          <section class="panel"><h2>Por tipo</h2><p class="sub">Onde o dinheiro foi gasto.</p><div class="os-barras" id="dpPorTipo"></div></section>
+          <section class="panel"><h2>De onde saiu</h2><p class="sub">Caixa, cofre, cartão ou conta.</p><div class="os-barras" id="dpPorForma"></div></section>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== MANUTENÇÃO ===== -->
     <div id="tabManutencao" class="hidden">
       <div class="os-top">
@@ -1067,6 +1135,10 @@
     <p class="sub" id="fimSub"></p>
     <label for="fimTotal">Quanto deu a compra? <span style="font-weight:400;color:var(--muted)">(opcional)</span></label>
     <input id="fimTotal" inputmode="decimal" placeholder="R$ 0,00">
+    <div id="fimFormaBox" class="hidden">
+      <label for="fimForma">De onde saiu o dinheiro? <span style="font-weight:400;color:var(--muted)">(lança sozinho nas Despesas)</span></label>
+      <select id="fimForma"></select>
+    </div>
     <div class="dlg-acoes">
       <button class="btn btn-ok" type="submit" id="fimBtn" style="margin:0">Finalizar</button>
       <button class="btn-leve" type="button" data-fechar="dlgFim">Voltar às compras</button>
@@ -1117,6 +1189,12 @@
   <div class="dlg-c" style="position:relative">
     <button class="dlg-x" type="button" data-fechar="dlgDet" aria-label="Fechar">✕</button>
     <div id="detCorpo"></div>
+  </div>
+</dialog>
+<dialog class="dlg lg" id="dlgDp" aria-labelledby="dlgDpTit">
+  <div class="dlg-c" style="position:relative">
+    <button class="dlg-x" type="button" data-fechar="dlgDp" aria-label="Fechar">✕</button>
+    <div id="dpDet"></div>
   </div>
 </dialog>
 <dialog class="dlg lg" id="dlgMtNovo" aria-labelledby="dlgMtNovoTit">
@@ -1474,12 +1552,13 @@ const GUIAS = [
   { id: 'ifood', nome: 'Sala iFood' },
   { id: 'os', nome: 'OS (lançar e ver)' },
   { id: 'os_pagar', nome: 'OS: pagar e alterar' },
+  { id: 'despesas', nome: 'Despesas' },
   { id: 'manutencao', nome: 'Manutenção' },
   { id: 'manutencao_gerir', nome: 'Manutenção: decidir' },
 ];
 const GUIA_MAE = { os_pagar: 'os', manutencao_gerir: 'manutencao' }; // quem tem a de baixo também vê a de cima
-const NOMES = { manutencao: 'Manutenção', os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
-const CURTOS = { manutencao: 'Manut.', os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
+const NOMES = { despesas: 'Despesas', manutencao: 'Manutenção', os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
+const CURTOS = { despesas: 'Despesas', manutencao: 'Manut.', os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {
   inicio: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
@@ -1489,10 +1568,11 @@ const ICO = {
   mercado: svg('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="17" cy="20.5" r="1.2"/>'),
   etiquetas: svg('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
   os: svg('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/>'),
+  despesas: svg('<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>'),
   manutencao: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
   usuarios: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
 };
-const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'manutencao', 'usuarios'];
+const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'usuarios'];
 const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
 const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a) || Object.entries(GUIA_MAE).some(([f, m]) => a === m && eu.guias.includes(f)));
@@ -1558,7 +1638,7 @@ function irAba() {
   document.querySelectorAll('#tabs a, #bottomNav a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
   $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
   $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : a === 'escritorio' ? 'Sua loja ao vivo: os bonecos mostram o que está acontecendo' : dataHoje();
-  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.', os: 'As OS ficam salvas no banco; só quem tem a guia OS vê.', manutencao: 'Os chamados atualizam sozinhos na tela de todo mundo.' }[a] || '';
+  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.', os: 'As OS ficam salvas no banco; só quem tem a guia OS vê.', manutencao: 'Os chamados atualizam sozinhos na tela de todo mundo.', despesas: 'As notas ficam guardadas num cofre privado; só quem tem a guia vê.' }[a] || '';
   document.title = a && a !== 'inicio' ? NOMES[a] + ' · Painel Alphaville' : 'Painel Alphaville';
   if (a !== 'mercado') merc.parar();
   if (a !== 'ifood' && a !== 'inicio' && a !== 'escritorio') robo.parar();
@@ -1576,6 +1656,7 @@ function atualizarAba() {
   else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
   else if (abaAtual === 'os') os.carregar();
   else if (abaAtual === 'manutencao') mt.carregar();
+  else if (abaAtual === 'despesas') dp.carregar();
   else if (abaAtual === 'usuarios') usu.carregar();
 }
 
@@ -1931,7 +2012,7 @@ function mostrarApp() {
 }
 
 async function iniciar() {
-  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'manutencao'] }); return mostrarApp(); }
+  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao'] }); return mostrarApp(); }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return mostrarLogin();
   await carregarPerfil(session);
@@ -2126,7 +2207,7 @@ $('mcFinalizar').addEventListener('click', () => {
   const ok = merc.itens.filter((i) => i.pego_em).length, resto = merc.falta().length;
   if (!ok) return aviso('Marque o que você pegou antes de finalizar.');
   $('fimSub').textContent = `${ok} ${ok === 1 ? 'item pego' : 'itens pegos'}.` + (resto ? ` ${resto} ${resto === 1 ? 'item fica' : 'itens ficam'} na lista para a próxima.` : ' Pegou tudo! 🎉');
-  $('fimTotal').value = ''; $('dlgFim').showModal(); setTimeout(() => $('fimTotal').focus(), 50);
+  $('fimTotal').value = ''; $('fimForma').value = ''; $('fimFormaBox').classList.add('hidden'); $('dlgFim').showModal(); setTimeout(() => $('fimTotal').focus(), 50);
 });
 $('fFim').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -2134,12 +2215,14 @@ $('fFim').addEventListener('submit', async (e) => {
   if (v !== null && !(v >= 0)) { aviso('Valor inválido. Use, por exemplo, 612,40.'); return; }
   $('fimBtn').disabled = true;
   try {
-    await mdb.registrarCompra({ itens: pegos.map((x) => ({ texto: x.texto, qtd: x.qtd })), total: v, feita_por: eu.nome, auto: false });
+    const forma = v > 0 ? $('fimForma').value || null : null;
+    await mdb.registrarCompra({ itens: pegos.map((x) => ({ texto: x.texto, qtd: x.qtd })), total: v, feita_por: eu.nome, auto: false, ...(forma ? { forma } : {}) });
     await mdb.apagar(pegos.map((x) => x.id));
     $('dlgFim').close(); merc.sairModo(); aviso('Compra finalizada. Boa semana! 🛒'); merc.recarregar();
   } catch (er) { console.error(er); aviso('Não consegui finalizar. Confira a internet e tente de novo.'); }
   finally { $('fimBtn').disabled = false; }
 });
+$('fimTotal').addEventListener('input', () => $('fimFormaBox').classList.toggle('hidden', !(lerValor($('fimTotal').value) > 0)));
 $('dlgFim').addEventListener('click', (e) => { if (e.target === $('dlgFim')) $('dlgFim').close(); });
 document.querySelectorAll('#dlgFim [data-fechar]').forEach((b) => b.addEventListener('click', () => $('dlgFim').close()));
 
@@ -3020,6 +3103,270 @@ $('mtPrev').addEventListener('click', (e) => {
 $('mtNovoPrest').addEventListener('click', () => mt.abrirPrest(null));
 $('fMtPrest').addEventListener('submit', (e) => { e.preventDefault(); mt.salvarPrest(); });
 $('mtPrest').addEventListener('click', (e) => { const b = e.target.closest('[data-prest]'); if (b) mt.abrirPrest(Number(b.dataset.prest)); });
+
+// ================= DESPESAS =================
+// O que sai direto da loja, com foto da nota. A IA (função "ler-nota", Gemini grátis) lê valor, data e fornecedor.
+const DP_TIPOS = [
+  { id: 'mercado', nome: 'Mercado', ico: '🛒' }, { id: 'horti', nome: 'Hortifrúti', ico: '🥬' }, { id: 'carnes', nome: 'Carnes', ico: '🥩' },
+  { id: 'embalagens', nome: 'Embalagens', ico: '🥡' }, { id: 'limpeza', nome: 'Limpeza', ico: '🧽' }, { id: 'gas', nome: 'Gás', ico: '🔥' },
+  { id: 'manutencao', nome: 'Manutenção', ico: '🔧' }, { id: 'utensilios', nome: 'Utensílios', ico: '🍳' }, { id: 'uniforme', nome: 'Uniforme', ico: '👕' },
+  { id: 'entregas', nome: 'Combustível/entregas', ico: '🛵' }, { id: 'outros', nome: 'Outros', ico: '📦' },
+];
+const DP_FORMAS = [
+  { id: 'caixa', nome: 'Caixa', ico: '💵' }, { id: 'cofre', nome: 'Cofre', ico: '🔐' }, { id: 'cartao', nome: 'Cartão da empresa', ico: '💳' },
+  { id: 'conta', nome: 'Conta da empresa (Pix/boleto)', ico: '🏦' }, { id: 'outro', nome: 'Outro', ico: '❔' },
+];
+const dpTipo = (id) => DP_TIPOS.find((x) => x.id === id) || DP_TIPOS[DP_TIPOS.length - 1];
+const dpForma = (id) => DP_FORMAS.find((x) => x.id === id) || DP_FORMAS[DP_FORMAS.length - 1];
+const paraBase64 = (arq) => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = erro; r.readAsDataURL(arq); });
+
+const dpDb = {
+  demo: null,
+  iniciarDemo() {
+    if (this.demo) return;
+    const d = (n) => isoSP(new Date(Date.now() - n * 864e5));
+    let id = 0; const x = (dias, valor, tipo, forma, fornecedor, descricao, extra = {}) => ({ id: ++id, data: d(dias), valor, tipo, forma, fornecedor, descricao, obs: null, notas: ['notas/demo.jpg'], leitura_id: null, corrigida: false, origem: 'tela', criado_por: 'Givanildo', criado_em: new Date().toISOString(), ...extra });
+    this.demo = { lista: [
+      x(0, 189.9, 'mercado', 'caixa', 'Atacadão', 'Óleo, arroz e shoyu', { leitura_id: 1 }), x(1, 64.3, 'horti', 'cofre', 'Feira do Zé', 'Cebola, limão e cebolinha'),
+      x(2, 130, 'gas', 'conta', 'Gás Barueri', '1 botijão P45'), x(3, 47.8, 'limpeza', 'caixa', 'Mercado São José', 'Detergente e esponja', { leitura_id: 2, corrigida: true }),
+      x(5, 612.4, 'mercado', 'cartao', null, 'Frango, Cebola, Shoyu, Ovos', { notas: [], origem: 'mercado', obs: 'Lançada pela guia Mercado', criado_por: 'Gustavo' }),
+      x(9, 89.9, 'embalagens', 'cartao', 'Embalagens Alpha', 'Potes 500 ml'),
+    ], os: [{ id: 1, data: d(2), valor: 350, nome: 'Givanildo', descricao: 'Conserto da porta do freezer', status: 'pago' }], arqs: {} };
+  },
+  async periodo(ini, fim) {
+    if (DEMO) { this.iniciarDemo(); return this.demo.lista.filter((x) => x.data >= ini && x.data <= fim).sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id); }
+    const r = await sb.from('despesas').select('*').gte('data', ini).lte('data', fim).order('data', { ascending: false }).order('id', { ascending: false }); if (r.error) throw r.error; return r.data || [];
+  },
+  async osPagas(ini, fim) {
+    if (!podeGuia('os')) return null;
+    if (DEMO) return this.demo.os.filter((x) => x.data >= ini && x.data <= fim);
+    const r = await sb.from('os_lancamentos').select('id,data,valor,nome,descricao,status').eq('status', 'pago').gte('data', ini).lte('data', fim); if (r.error) return null; return r.data || [];
+  },
+  async lancar(dados) {
+    if (DEMO) { this.demo.lista.push({ id: Date.now(), criado_por: eu.nome, criado_em: new Date().toISOString(), origem: 'tela', ...dados }); return; }
+    const r = await sb.from('despesas').insert(dados);
+    if (r.error && r.error.code !== '23505') throw r.error; // 23505 = já lançada (toque duplo / sinal fraco)
+  },
+  async apagar(id) {
+    if (DEMO) { this.demo.lista = this.demo.lista.filter((x) => x.id !== id); return; }
+    const r = await sb.from('despesas').delete().eq('id', id); if (r.error) throw r.error;
+  },
+  async anexar(id, caminhos) {
+    if (DEMO) { const x = this.demo.lista.find((y) => y.id === id); x.notas = [...(x.notas || []), ...caminhos]; return; }
+    const r = await sb.rpc('despesa_anexar', { p_id: id, p_caminhos: caminhos }); if (r.error) throw r.error;
+  },
+  async subir(arq) {
+    const caminho = `notas/${mesSP()}/${mtNovaChave()}.${arq.type === 'application/pdf' ? 'pdf' : 'jpg'}`;
+    if (DEMO) { this.demo.arqs[caminho] = URL.createObjectURL(arq); return caminho; }
+    const r = await sb.storage.from('despesas').upload(caminho, arq, { contentType: arq.type, upsert: false }); if (r.error) throw r.error; return caminho;
+  },
+  async link(caminho) {
+    if (DEMO) return this.demo.arqs[caminho] || 'data:text/plain,Nota de exemplo (demonstração)';
+    const r = await sb.storage.from('despesas').createSignedUrl(caminho, 600); if (r.error) throw r.error; return r.data.signedUrl;
+  },
+  async leitura(id) {
+    if (DEMO) return { valor: 52.8, fornecedor: 'Mercado São José' };
+    const r = await sb.from('leituras_nota').select('resultado').eq('id', id).maybeSingle(); return r.data?.resultado || null;
+  },
+  async ler(arq) { // manda a nota para a função "ler-nota"
+    if (DEMO) { await new Promise((r) => setTimeout(r, 900)); return { id: 99, valor: 73.45, data: isoSP(new Date()), fornecedor: 'Supermercado Exemplo', descricao: 'Detergente, esponja e saco de lixo', tipo_sugerido: 'limpeza' }; }
+    const { data, error } = await sb.functions.invoke('ler-nota', { body: { arquivo: await paraBase64(arq), tipo: arq.type } });
+    if (error) { let msg = ''; try { msg = (await error.context?.json())?.erro || ''; } catch {} throw new Error(msg || 'A leitura não respondeu.'); }
+    return data;
+  },
+};
+
+const dp = {
+  aba: 'lancar', lista: [], os: null, iniciado: false, arqs: [], leitura: null, geracao: 0, chave: null,
+  iniciar() {
+    if (this.iniciado) return; this.iniciado = true;
+    const chips = (lista, nome) => lista.map((c) => `<label><input type="radio" name="${nome}" value="${c.id}">${c.ico} ${c.nome}</label>`).join('');
+    $('dpTipos').innerHTML = chips(DP_TIPOS, 'dpTipo'); $('dpFormas').innerHTML = chips(DP_FORMAS, 'dpForma');
+    $('dpFTipo').innerHTML = '<option value="">Todos</option>' + DP_TIPOS.map((c) => `<option value="${c.id}">${c.ico} ${c.nome}</option>`).join('');
+    $('dpFForma').innerHTML = '<option value="">Todas</option>' + DP_FORMAS.map((c) => `<option value="${c.id}">${c.ico} ${c.nome}</option>`).join('');
+    $('dpMes').value = mesSP();
+    this.limpar();
+  },
+  async carregar() {
+    this.iniciar();
+    $('dpSemBox').classList.toggle('hidden', !(eu.admin || DEMO));
+    const m = $('dpMes').value || mesSP(), ini = `${m}-01`, fim = fimMes(m);
+    try { [this.lista, this.os] = await Promise.all([dpDb.periodo(ini, fim), dpDb.osPagas(ini, fim)]); }
+    catch (e) {
+      console.error(e);
+      $('dpLista').innerHTML = `<li class="empty">${/relation|does not exist|schema cache|column/i.test(e.message || '') ? 'O banco ainda não está pronto para as Despesas (passo do administrador).' : 'Não consegui abrir as despesas. Confira a internet e tente de novo.'}</li>`; return;
+    }
+    this.render();
+  },
+  trocarAba(a) {
+    this.aba = a;
+    document.querySelectorAll('[data-dpaba]').forEach((b) => b.setAttribute('aria-selected', b.dataset.dpaba === a));
+    $('dpAbaLancar').classList.toggle('hidden', a !== 'lancar'); $('dpAbaCons').classList.toggle('hidden', a !== 'cons');
+  },
+  filtrados() {
+    const b = normal($('dpBusca').value.trim()), t = $('dpFTipo').value, f = $('dpFForma').value;
+    return this.lista.filter((x) => (!t || x.tipo === t) && (!f || x.forma === f) && (!b || normal(`${x.fornecedor || ''} ${x.descricao || ''} ${x.obs || ''}`).includes(b)));
+  },
+  render() {
+    const m = $('dpMes').value || mesSP(), lista = this.filtrados();
+    const tot = lista.reduce((s, x) => s + Number(x.valor), 0), totOs = this.os ? this.os.reduce((s, x) => s + Number(x.valor), 0) : null;
+    const filtro = $('dpFTipo').value || $('dpFForma').value || $('dpBusca').value.trim();
+    $('dpKpis').innerHTML = `<div class="os-kpi alerta"><p>Despesas${filtro ? ' (filtro)' : ''}</p><b class="num">${brl(tot)}</b><small>${lista.length} ${lista.length === 1 ? 'lançamento' : 'lançamentos'} em ${esc(nomeMes(m))}</small></div>`
+      + (totOs != null ? `<div class="os-kpi"><p>OS pagas (Pix)</p><b class="num">${brl(totOs)}</b><small>${this.os.length} OS · ficam na guia OS</small></div>
+         <div class="os-kpi"><p>Total que saiu</p><b class="num">${brl(tot + (filtro ? 0 : totOs))}</b><small>${filtro ? 'tire os filtros para somar as OS' : 'despesas + OS pagas'}</small></div>` : '');
+    $('dpLista').innerHTML = lista.map((x) => {
+      const t = dpTipo(x.tipo);
+      return `<li class="os-row" tabindex="0" data-dp="${x.id}"><span class="os-cat">${t.ico}</span>
+        <span class="q"><b>${esc(x.fornecedor || x.descricao || t.nome)}</b>${x.notas?.length ? '<span class="clip">📎</span>' : '<span class="dp-sem">sem nota</span>'}
+          <small>${dataBR(x.data)} · ${esc(t.nome)} · ${esc(dpForma(x.forma).nome)}${x.fornecedor && x.descricao ? ' · ' + esc(x.descricao) : ''} · ${esc(x.criado_por || '')}</small></span>
+        <span class="v"><b class="num">${brl(x.valor)}</b></span></li>`;
+    }).join('') || '<li class="empty">Nenhuma despesa nesse mês com esses filtros.</li>';
+    const barras = (el, chave, achar) => {
+      const mapa = new Map(); for (const x of lista) { const k = x[chave]; mapa.set(k, { v: (mapa.get(k)?.v || 0) + Number(x.valor), n: (mapa.get(k)?.n || 0) + 1 }); }
+      const it = [...mapa.entries()].sort((a, b) => b[1].v - a[1].v), max = it[0]?.[1].v || 1;
+      $(el).innerHTML = it.map(([k, o]) => `<div class="os-barra"><div class="t"><span>${achar(k).ico} ${esc(achar(k).nome)}</span><span class="num">${brl(o.v)} · ${(o.v / (tot || 1) * 100).toFixed(0)}%</span></div><div class="tr"><div class="f" style="width:${o.v / max * 100}%"></div></div></div>`).join('') || '<p class="empty">Nada nesse mês.</p>';
+    };
+    barras('dpPorTipo', 'tipo', dpTipo); barras('dpPorForma', 'forma', dpForma);
+  },
+  exportar() {
+    const lista = this.filtrados(); if (!lista.length) return aviso('Nada para exportar com esses filtros.');
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const linhas = [['Nº', 'Data', 'Valor', 'Tipo', 'Saiu de', 'Fornecedor', 'O que foi comprado', 'Observação', 'Lançada por', 'Tem nota']]
+      .concat(lista.map((x) => [x.id, dataBR(x.data), Number(x.valor).toFixed(2).replace('.', ','), dpTipo(x.tipo).nome, dpForma(x.forma).nome, x.fornecedor, x.descricao, x.obs, x.criado_por, x.notas?.length ? 'sim' : 'não']));
+    const csv = '﻿' + linhas.map((l) => l.map(q).join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `Despesas-${$('dpMes').value || mesSP()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+    aviso('Planilha baixada. Abra com o Excel.');
+  },
+
+  // ---- Lançar ----
+  limpar() {
+    this.geracao++; this.arqs = []; this.leitura = null; this.chave = mtNovaChave();
+    $('fDp').reset(); $('dpErr').textContent = ''; $('dpLeitura').innerHTML = ''; $('dpData').value = isoSP(new Date()); $('dpData').max = isoSP(new Date());
+    this.travar(false); this.renderArqs();
+  },
+  travar(sim, campos = ['dpValor', 'dpData', 'dpForn']) {
+    for (const c of ['dpValor', 'dpData', 'dpForn']) { const on = sim && campos.includes(c); $(c).readOnly = on; $(c).classList.toggle('lido', on); }
+  },
+  renderArqs() {
+    $('dpPrev').innerHTML = this.arqs.map((a, i) => `<span>${a.arq.type === 'application/pdf' ? '<b style="display:grid;place-items:center;height:100%;font-size:28px">📄</b>' : `<img src="${a.url}" alt="Nota ${i + 1}">`}<button type="button" data-tira="${i}" aria-label="Tirar arquivo">✕</button></span>`).join('');
+  },
+  async adicionar(arquivos) {
+    $('dpErr').textContent = '';
+    const primeiro = !this.arqs.length;
+    for (const f of arquivos) {
+      if (this.arqs.length >= 5) { $('dpErr').textContent = 'No máximo 5 arquivos por despesa.'; break; }
+      if (!/^image\/|application\/pdf/.test(f.type)) { $('dpErr').textContent = 'Envie foto ou PDF.'; continue; }
+      if (f.size > 15e6) { $('dpErr').textContent = 'Arquivo muito grande (máximo 15 MB).'; continue; }
+      const p = await prepararImagem(f);
+      this.arqs.push({ arq: p, url: p.type === 'application/pdf' ? '' : URL.createObjectURL(p) });
+    }
+    this.renderArqs();
+    if (primeiro && this.arqs.length) this.lerNota(this.arqs[0].arq);
+  },
+  async lerNota(arq) {
+    const g = this.geracao;
+    if (arq.type === 'application/pdf' && arq.size > 7e6) { $('dpLeitura').innerHTML = '<div class="dp-leitura erro">PDF grande demais para a IA ler. Preencha à mão — a nota continua anexada.</div>'; return; }
+    $('dpLeitura').innerHTML = '<div class="dp-leitura">🤖 Lendo a nota…</div>';
+    try {
+      const r = await dpDb.ler(arq);
+      if (g !== this.geracao) return; // a pessoa limpou o formulário enquanto lia
+      this.leitura = r;
+      const lidos = [];
+      if (r.valor) { $('dpValor').value = Number(r.valor).toFixed(2).replace('.', ','); lidos.push('dpValor'); }
+      if (r.data) { $('dpData').value = r.data; lidos.push('dpData'); }
+      if (r.fornecedor) { $('dpForn').value = r.fornecedor; lidos.push('dpForn'); }
+      if (r.descricao && !$('dpDesc').value.trim()) $('dpDesc').value = r.descricao;
+      if (r.tipo_sugerido && !document.querySelector('input[name="dpTipo"]:checked')) { const c = document.querySelector(`input[name="dpTipo"][value="${r.tipo_sugerido}"]`); if (c) c.checked = true; }
+      this.travar(true, lidos);
+      $('dpLeitura').innerHTML = lidos.length
+        ? `<div class="dp-leitura ok">✓ A IA leu a nota (campos em verde). Confira.<button type="button" id="dpCorrigir">A leitura errou? Corrigir</button></div>`
+        : '<div class="dp-leitura erro">A IA não achou os dados. Preencha à mão — a nota continua anexada.</div>';
+    } catch (e) {
+      if (g !== this.geracao) return;
+      console.error(e); this.leitura = null;
+      $('dpLeitura').innerHTML = `<div class="dp-leitura erro">${esc(e.message || 'Não consegui ler a nota.')} Preencha à mão — a nota continua anexada.</div>`;
+    }
+  },
+  corrigir() {
+    if (!this.leitura) return;
+    this.leitura.corrigida = true; this.travar(false);
+    $('dpLeitura').innerHTML = '<div class="dp-leitura erro">Ok, corrija os campos à mão. Fica anotado que a IA errou nesta nota.</div>';
+    $('dpValor').focus();
+  },
+  async enviar() {
+    $('dpErr').textContent = '';
+    const sem = $('dpSem').checked && (eu.admin || DEMO), valor = lerValor($('dpValor').value), data = $('dpData').value;
+    const tipo = document.querySelector('input[name="dpTipo"]:checked')?.value, forma = document.querySelector('input[name="dpForma"]:checked')?.value;
+    const erro = (m, foco) => { $('dpErr').textContent = m; if (foco) $(foco).focus(); };
+    if (!this.arqs.length && !sem) return erro('Anexe a foto da nota ou do comprovante.');
+    if (!data) return erro('Escolha a data.', 'dpData');
+    if (data > isoSP(new Date())) return erro('A data não pode ser no futuro.', 'dpData');
+    if (!(valor > 0)) return erro('Valor inválido. Use, por exemplo, 189,90.', 'dpValor');
+    if (!tipo) return erro('Escolha o tipo da despesa.');
+    if (!forma) return erro('Escolha de onde saiu o dinheiro.');
+    const btn = $('dpBtn'); btn.disabled = true;
+    try {
+      const notas = [];
+      for (const [i, a] of this.arqs.entries()) { btn.textContent = `Enviando nota… ${i + 1}/${this.arqs.length}`; notas.push(await dpDb.subir(a.arq)); }
+      btn.textContent = 'Salvando…';
+      const desc = $('dpDesc').value.trim();
+      await dpDb.lancar({ data, valor, tipo, forma, fornecedor: $('dpForn').value.trim() || null, descricao: desc ? desc.charAt(0).toUpperCase() + desc.slice(1) : null,
+        obs: $('dpObs').value.trim() || null, notas, leitura_id: this.leitura?.id || null, corrigida: !!this.leitura?.corrigida, chave_envio: this.chave });
+      aviso(`Despesa lançada: ${brl(valor)}`); this.limpar(); this.carregar();
+    } catch (e) {
+      console.error(e);
+      erro(/Anexe|futuro|antiga/.test(e.message || '') ? e.message : /policy|security|permission/i.test(e.message || '') ? 'Sua conta não tem permissão para lançar despesas.' : 'Não consegui lançar. Confira a internet e tente de novo (o sistema não lança repetido).');
+    } finally { btn.disabled = false; btn.textContent = 'Lançar despesa'; }
+  },
+
+  // ---- Detalhe ----
+  async abrir(id) {
+    const x = this.lista.find((y) => y.id === id); if (!x) return;
+    const t = dpTipo(x.tipo), f = dpForma(x.forma);
+    $('dpDet').innerHTML = `<h3 id="dlgDpTit" style="padding-right:40px">${t.ico} ${esc(x.fornecedor || t.nome)}</h3>
+      <p class="sub">${dataBR(x.data)} · lançada por ${esc(x.criado_por || '—')}${x.origem === 'mercado' ? ' · veio da guia Mercado' : ''}</p>
+      <p style="font:700 34px/1 var(--display);margin:0 0 12px" class="num">${brl(x.valor)}</p>
+      <dl class="det-lista"><dt>Tipo</dt><dd>${esc(t.nome)}</dd><dt>Saiu de</dt><dd>${f.ico} ${esc(f.nome)}</dd>
+        ${x.descricao ? `<dt>Comprado</dt><dd>${esc(x.descricao)}</dd>` : ''}${x.obs ? `<dt>Obs.</dt><dd>${esc(x.obs)}</dd>` : ''}
+        <dt>Leitura</dt><dd id="dpDetLeit">${x.leitura_id ? (x.corrigida ? 'A IA leu, mas a pessoa corrigiu à mão' : '✓ Lida pela IA') : 'Preenchida à mão'}</dd></dl>
+      <div class="det-arq">${(x.notas || []).map((c, i) => `<button class="btn-copiar sec" type="button" data-vernota="${esc(c)}">📎 Ver nota${x.notas.length > 1 ? ' ' + (i + 1) : ''}</button>`).join('')}
+        ${(x.notas || []).length < 5 ? `<label class="btn-copiar sec" style="cursor:pointer">➕ Anexar nota<input type="file" id="dpAnexarArq" accept="image/*,application/pdf" hidden></label>` : ''}</div>
+      ${eu.admin || DEMO ? '<div class="dlg-acoes"><button class="btn-leve" type="button" id="dpApagar" style="color:var(--bad)">Apagar despesa</button></div>' : ''}`;
+    $('dpDet').dataset.id = id;
+    if (!$('dlgDp').open) $('dlgDp').showModal();
+    if (x.leitura_id && x.corrigida && (eu.admin || DEMO)) dpDb.leitura(x.leitura_id).then((l) => { if (l && Number($('dpDet').dataset.id) === id) $('dpDetLeit').textContent = `A IA leu ${l.valor ? brl(l.valor) : 'sem valor'}${l.fornecedor ? ' em ' + l.fornecedor : ''}; a pessoa corrigiu à mão`; }).catch(() => {});
+  },
+};
+$('fDp').addEventListener('submit', (e) => { e.preventDefault(); dp.enviar(); });
+$('dpLimpar').addEventListener('click', () => dp.limpar());
+$('dpArq').addEventListener('change', () => { const f = [...$('dpArq').files]; $('dpArq').value = ''; dp.adicionar(f); });
+$('dpPrev').addEventListener('click', (e) => { const b = e.target.closest('[data-tira]'); if (b) { dp.arqs.splice(Number(b.dataset.tira), 1); dp.renderArqs(); } });
+$('dpLeitura').addEventListener('click', (e) => { if (e.target.closest('#dpCorrigir')) dp.corrigir(); });
+document.querySelectorAll('[data-dpaba]').forEach((b) => b.addEventListener('click', () => dp.trocarAba(b.dataset.dpaba)));
+$('dpMes').addEventListener('change', () => dp.carregar());
+['dpBusca', 'dpFTipo', 'dpFForma'].forEach((k) => $(k).addEventListener(k === 'dpBusca' ? 'input' : 'change', () => dp.render()));
+$('dpExportar').addEventListener('click', () => dp.exportar());
+$('dpLista').addEventListener('click', (e) => { const r = e.target.closest('[data-dp]'); if (r) dp.abrir(Number(r.dataset.dp)); });
+$('dpLista').addEventListener('keydown', (e) => { const r = e.target.closest('[data-dp]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); dp.abrir(Number(r.dataset.dp)); } });
+$('dpDet').addEventListener('click', async (e) => {
+  const v = e.target.closest('[data-vernota]');
+  if (v) { const w = window.open('', '_blank'); try { const u = await dpDb.link(v.dataset.vernota); if (w) w.location = u; else location.href = u; } catch (er) { console.error(er); if (w) w.close(); aviso('Não consegui abrir a nota.'); } return; }
+  if (e.target.closest('#dpApagar')) {
+    const id = Number($('dpDet').dataset.id), x = dp.lista.find((y) => y.id === id);
+    if (!x || !confirm(`Apagar a despesa de ${brl(x.valor)}${x.fornecedor ? ' em ' + x.fornecedor : ''}? Não dá para desfazer.\n\nPara corrigir, apague e lance de novo.`)) return;
+    try { await dpDb.apagar(id); $('dlgDp').close(); aviso('Despesa apagada'); dp.carregar(); } catch (er) { console.error(er); aviso('Não consegui apagar.'); }
+  }
+});
+$('dpDet').addEventListener('change', async (e) => {
+  if (e.target.id !== 'dpAnexarArq') return;
+  const f = e.target.files[0]; if (!f) return;
+  if (!/^image\/|application\/pdf/.test(f.type) || f.size > 15e6) return aviso('Envie uma foto ou PDF de até 15 MB.');
+  const id = Number($('dpDet').dataset.id);
+  try { aviso('Enviando…'); const c = await dpDb.subir(await prepararImagem(f)); await dpDb.anexar(id, [c]); aviso('Nota anexada'); await dp.carregar(); dp.abrir(id); }
+  catch (er) { console.error(er); aviso('Não consegui anexar. Tente de novo.'); }
+});
+$('fimForma').innerHTML = '<option value="">— não lançar nas Despesas —</option>' + DP_FORMAS.map((c) => `<option value="${c.id}">${c.ico} ${c.nome}</option>`).join('');
 
 // ================= USUÁRIOS (só admin) =================
 document.addEventListener('change', (e) => { // marcar "pagar/decidir" marca também a guia; tirar a guia tira o "pagar/decidir"
