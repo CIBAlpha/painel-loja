@@ -863,7 +863,7 @@
   .av-tag.cinza{background:var(--neutral);color:var(--muted)}
   .av-quem{display:block;color:var(--muted);margin-top:2px}
   .av-com{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-  .av-com.vazio{color:var(--muted);font-style:italic}
+  .av-com.av-sem{color:var(--muted);font-style:italic}
   .av-marcas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .av-marcas span{font-size:12px;background:var(--neutral);border-radius:999px;padding:3px 9px}
   .av-resp{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--good);background:var(--soft);border-radius:6px;font-size:14px}
@@ -4991,7 +4991,7 @@ const av = {
     $('avLista').innerHTML = vis.length ? vis.slice(0, this.mostrar).map((a) => `<li class="av-item n${a.nota}">
       <div class="av-top"><span class="av-est" aria-label="Nota ${a.nota} de 5">${this.estrelas(a.nota)}</span>${a.status === 'NOT_REPLIED' ? '<span class="av-tag">Aguardando resposta</span>' : ''}${a.nota_mudou ? '<span class="av-tag cinza">nota mudou</span>' : ''}</div>
       <small class="av-quem">${esc(a.cliente || 'Cliente')}${a.pedido_curto ? ' · pedido ' + esc(a.pedido_curto) : ''} · ${esc(il.nome(a.merchant_id))} · ${quando(a.avaliada_em)}</small>
-      ${(a.comentario || '').trim() ? `<p class="av-com">${esc(a.comentario)}</p>` : '<p class="av-com vazio">Sem comentário.</p>'}
+      ${(a.comentario || '').trim() ? `<p class="av-com">${esc(a.comentario)}</p>` : '<p class="av-com av-sem">Sem comentário.</p>'}
       ${(a.marcacoes || []).length ? `<div class="av-marcas">${a.marcacoes.map((m) => `<span>${esc(m)}</span>`).join('')}</div>` : ''}
       ${a.resposta ? `<p class="av-resp"><b>Resposta da loja:</b> ${esc(a.resposta)}</p>` : ''}</li>`).join('')
       : `<li class="empty">${L.length ? 'Nenhuma avaliação neste filtro.' : 'Ainda não chegou nenhuma avaliação. O robô do PC da loja lê de 2 em 2 horas (das 8h à meia-noite).'}</li>`;
