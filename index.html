@@ -750,6 +750,7 @@
   .il-lista li[data-s="fechada"]{border-color:var(--red);background:var(--soft)}
   .il-lista li[data-s="fechada"] .il-bola{background:var(--red)}
   .il-lista li[data-s="fora"] .il-bola{background:var(--bar2)}
+  .il-lista li[data-s="off"]{opacity:.6}
   .il-lista li div{flex:1;min-width:0}
   .il-lista li small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
   .il-nome{flex:none;border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px}
@@ -3772,16 +3773,18 @@ const il = {
   situacao(l) {
     if (!l.visto_em || Date.now() - new Date(l.visto_em).getTime() > 10 * 60e3) return 'sem';
     if (l.disponivel) return 'aberta';
+    if ((l.codigos || []).some((c) => /churn/.test(c))) return 'off';
     return (l.codigos || []).some((c) => FORA_HORARIO.test(c)) ? 'fora' : 'fechada';
   },
   render() {
-    const L = [...sino.lojas].sort((a, b) => (a.nome || '~').localeCompare(b.nome || '~'));
+    const off = (l) => (l.codigos || []).some((c) => /churn/.test(c)) ? 1 : 0; // desativadas no fim
+    const L = [...sino.lojas].sort((a, b) => off(a) - off(b) || (a.nome || '~').localeCompare(b.nome || '~'));
     const admin = eu.admin || DEMO;
     $('ilLista').innerHTML = L.length ? L.map((l) => {
       const s = this.situacao(l);
-      const txt = { aberta: 'Aberta', fora: 'Fechada (fora do horário)', sem: 'Sem notícia ' + (l.visto_em ? idadeTxt(l.visto_em) : 'ainda'),
+      const txt = { aberta: 'Aberta', fora: 'Fechada (fora do horário)', off: 'Desativada no iFood', sem: 'Sem notícia ' + (l.visto_em ? idadeTxt(l.visto_em) : 'ainda'),
         fechada: 'Fechada dentro do horário' + (l.fechada_desde ? ' desde ' + hhmm(l.fechada_desde) : '') }[s];
-      const motivo = l.motivo && s !== 'aberta' ? ' · ' + l.motivo : '';
+      const motivo = l.motivo && s !== 'aberta' && s !== 'off' ? ' · ' + l.motivo : '';
       const sem = !l.nome && admin ? ` (código ${l.merchant_id.slice(0, 8)})` : '';
       return `<li data-s="${s}"><span class="il-bola" aria-hidden="true"></span><div><b>${esc(l.nome || 'Loja sem nome')}${esc(sem)}</b><small>${esc(txt + motivo)}</small></div>${admin ? `<button type="button" class="il-nome" data-m="${esc(l.merchant_id)}">${l.nome ? 'Trocar nome' : 'Dar nome'}</button>` : ''}</li>`;
     }).join('') : '<li><div><small>Ainda sem notícia das lojas. Assim que o robô do PC da loja for atualizado, elas aparecem aqui.</small></div></li>';
