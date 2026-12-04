@@ -726,6 +726,34 @@
   .pr-pessoas input{width:17px;height:17px;margin:0}
   .os-cats label:has(input:disabled){opacity:.4;cursor:not-allowed}
   .pr-metas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;max-width:440px}
+  .sino-wrap{position:relative}
+  .sino{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+  .sino svg{width:20px;height:20px}
+  .sino.tem{color:var(--red);border-color:var(--red)}
+  .sino-n{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font:700 11px/20px var(--body);text-align:center}
+  .sino-painel{position:absolute;right:0;top:48px;z-index:60;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px -12px rgba(0,0,0,.35);padding:12px 14px;text-align:left}
+  .sino-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+  .sino-som,.sino-perm{border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;padding:6px 0}
+  .sino-perm{display:block;width:100%;text-align:left;text-decoration:underline;border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
+  #sinoLista{list-style:none;margin:0;padding:0}
+  #sinoLista li{padding:10px 0;border-top:1px solid var(--line);font-size:14px;white-space:normal}
+  #sinoLista li:first-child{border-top:0}
+  #sinoLista li b{display:block;font-weight:600}
+  #sinoLista li small{color:var(--muted);display:block;margin-top:3px;line-height:1.35}
+  #sinoLista li small.quando{font-size:12px}
+  #sinoLista li.novo b::after{content:" · novo";color:var(--red);font-size:12px}
+  #sinoLista li.alerta{background:var(--soft);margin:0 -14px;padding:10px 14px}
+  .il-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .il-lista li{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+  .il-bola{flex:none;width:14px;height:14px;border-radius:50%;background:var(--bar)}
+  .il-lista li[data-s="aberta"] .il-bola{background:var(--good);box-shadow:0 0 0 4px var(--good-soft)}
+  .il-lista li[data-s="fechada"]{border-color:var(--red);background:var(--soft)}
+  .il-lista li[data-s="fechada"] .il-bola{background:var(--red)}
+  .il-lista li[data-s="fora"] .il-bola{background:var(--bar2)}
+  .il-lista li div{flex:1;min-width:0}
+  .il-lista li small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .il-nome{flex:none;border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px}
+  .il-h3{font:600 15px var(--body);margin:18px 0 4px}
 </style>
 </head>
 <body>
@@ -779,6 +807,8 @@
     </div>
     <div class="top-acoes"><button class="btn-atual hidden" id="btnAtualizar" type="button" title="Busca os números no Gcom agora, sem esperar os 15 minutos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span id="btnAtualizarTxt">Atualizar agora</span></button>
     <span class="status" id="status"><i></i><span>Carregando…</span></span>
+    <div class="sino-wrap hidden" id="sinoWrap"><button class="sino" id="sino" type="button" aria-label="Avisos" aria-expanded="false" aria-controls="sinoPainel" title="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b class="sino-n hidden" id="sinoN">0</b></button>
+      <div class="sino-painel hidden" id="sinoPainel" role="dialog" aria-label="Avisos"><div class="sino-cab"><b>Avisos</b><button type="button" class="sino-som" id="sinoSom">🔔 Som ligado</button></div><ul id="sinoLista"></ul><button type="button" class="sino-perm hidden" id="sinoPerm">Mostrar os avisos também como notificação do celular/computador</button></div></div>
     <a class="cfg-top hidden" id="cfgTop" href="#usuarios" data-aba="usuarios" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div>
   </header>
 
@@ -865,6 +895,13 @@
 
     <!-- ===== SALA iFOOD (robô de mensagens) ===== -->
     <div id="tabIfood" class="hidden">
+      <section class="panel" id="ilBox" style="margin-bottom:16px">
+        <h2>Lojas no iFood</h2>
+        <p class="sub">A situação que o Gestor de Pedidos recebe do iFood. Fechada dentro do horário por 10 minutos avisa no sino 🔔.</p>
+        <ul class="il-lista" id="ilLista"><li><div><small>Carregando…</small></div></li></ul>
+        <h3 class="il-h3">Fechamentos dentro do horário</h3>
+        <ul class="rlist" id="ilHist"></ul>
+      </section>
       <section class="panel rhero" id="rHero" data-e="nunca">
         <div class="rbot" aria-hidden="true"><svg viewBox="0 0 70 70"><line x1="35" y1="6" x2="35" y2="16" stroke="#6E6866" stroke-width="3"/><circle class="luz" cx="35" cy="6" r="5"/><rect x="12" y="16" width="46" height="36" rx="10" fill="#D9DEE3" stroke="#8B95A0" stroke-width="2.5"/><rect x="18" y="24" width="34" height="18" rx="6" fill="#2B2F36"/><circle class="olho" cx="28" cy="33" r="4"/><circle class="olho" cx="42" cy="33" r="4"/><rect x="20" y="52" width="30" height="16" rx="5" fill="#C8102E"/></svg></div>
         <div>
@@ -1700,7 +1737,7 @@ function atualizarAba() {
   if (abaAtual === 'vendas') carregar().catch((e) => { setStatus('bad', 'Não foi possível carregar os dados'); console.error(e); });
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.carregar();
-  else if (abaAtual === 'ifood') robo.carregar().catch(console.error);
+  else if (abaAtual === 'ifood') { robo.carregar().catch(console.error); il.carregar().catch(console.error); }
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
   else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
   else if (abaAtual === 'os') os.carregar();
@@ -2052,12 +2089,13 @@ setInterval(() => {
 }, 30000);
 
 function mostrarLogin() {
-  merc.parar(); robo.parar(); Escritorio.parar(); robo.chave = null; $('etqFrame').removeAttribute('src');
+  merc.parar(); robo.parar(); sino.parar(); Escritorio.parar(); robo.chave = null; $('etqFrame').removeAttribute('src');
   $('app').classList.add('hidden'); $('login').classList.remove('hidden');
 }
 function mostrarApp() {
   $('login').classList.add('hidden'); $('app').classList.remove('hidden');
   montarAbas(); irAba();
+  sino.iniciar().catch(console.error);
 }
 
 async function iniciar() {
@@ -3545,6 +3583,228 @@ $('prNome').addEventListener('input', () => { const c = os.chaves.get(normal($('
 $('prBtn').addEventListener('click', () => prem.lancar());
 $('prMSalvar').addEventListener('click', () => prem.salvarMetas());
 
+// ================= SINO DE AVISOS + LOJAS NO iFOOD =================
+// O robô do PC da loja manda a situação de cada loja do iFood; o banco cria os avisos
+// (fechada no horário por 10 min / reaberta). Aqui: o sino no topo e o quadro na Sala iFood.
+const HORA_LOJA = ['11:00', '23:00']; // horário em que robô e Gestor precisam estar funcionando
+const FORA_HORARIO = /(outside|no)\.opening-hours|churn/;
+function dentroDoHorario() {
+  const [h, m] = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Sao_Paulo' }).split(':').map(Number);
+  const min = h * 60 + m, [a, b] = HORA_LOJA.map((t) => { const [x, y] = t.split(':').map(Number); return x * 60 + y; });
+  return min >= a && min < b;
+}
+function demoSino() {
+  const ag = Date.now(), iso = (min) => new Date(ag - min * 60e3).toISOString();
+  return {
+    lojas: [
+      { merchant_id: 'demo-cib', nome: 'China in Box', disponivel: true, codigos: [], motivo: 'Loja aberta', visto_em: iso(0.5), fechada_desde: null },
+      { merchant_id: 'demo-gokei', nome: 'Gokei Sushi', disponivel: false, codigos: ['is.connected.config'], motivo: 'Gestor de Pedidos desconectado', visto_em: iso(0.4), fechada_desde: iso(14) },
+    ],
+    avisos: [
+      { id: 3, criado_em: iso(4), tipo: 'ifood_fechada', titulo: '🔴 Gokei Sushi fechada no iFood', texto: `Fechada dentro do horário desde ${hhmm(iso(14))}. Motivo: Gestor de Pedidos desconectado. Confira o Gestor de Pedidos.` },
+      { id: 2, criado_em: iso(130), tipo: 'ifood_reaberta', titulo: '🟢 China in Box reaberta no iFood', texto: `Ficou fechada 18 min (desde ${hhmm(iso(148))}).` },
+      { id: 1, criado_em: iso(138), tipo: 'ifood_fechada', titulo: '🔴 China in Box fechada no iFood', texto: `Fechada dentro do horário desde ${hhmm(iso(148))}. Motivo: Loja pausada. Confira o Gestor de Pedidos.` },
+    ],
+    hist: [
+      { id: 2, merchant_id: 'demo-gokei', fechou_em: iso(14), reabriu_em: null, minutos: null, motivo: 'Gestor de Pedidos desconectado', como_terminou: null },
+      { id: 1, merchant_id: 'demo-cib', fechou_em: iso(148), reabriu_em: iso(130), minutos: 18, motivo: 'Loja pausada', como_terminou: 'Reabriu' },
+    ],
+  };
+}
+const sino = {
+  avisos: [], ate: 0, lojas: [], roboEst: null, canal: null, aberto: false, ac: null,
+  som: (() => { try { return localStorage.getItem('sinoSom') !== 'nao'; } catch { return true; } })(),
+  pode: () => DEMO || podeGuia('ifood'),
+  async iniciar() {
+    $('sinoWrap').classList.toggle('hidden', !this.pode());
+    if (!this.pode()) return;
+    await this.buscar();
+    this.ouvir();
+  },
+  async buscar() {
+    if (!this.pode()) return;
+    if (DEMO) {
+      if (!this.lojas.length) {
+        const d = demoSino(); this.avisos = d.avisos; this.lojas = d.lojas; this.ate = 1;
+        this.roboEst = { visto_em: new Date(Date.now() - (new URLSearchParams(location.search).has('parado') ? 25 : 0.5) * 60e3).toISOString(), info: { gestor: true } };
+      }
+    } else {
+      const [a, l, j, e] = await Promise.all([
+        sb.from('avisos').select('id,criado_em,tipo,titulo,texto').order('id', { ascending: false }).limit(30),
+        sb.from('avisos_lidos').select('ate').maybeSingle(),
+        sb.from('ifood_lojas').select('merchant_id,nome,disponivel,codigos,motivo,visto_em,fechada_desde'),
+        sb.from('robo_ifood_estado').select('visto_em,info').eq('id', 1).maybeSingle(),
+      ]);
+      if (a.error) console.error(a.error);
+      this.avisos = a.error ? [] : (a.data || []);
+      this.ate = Math.max(this.ate, Number(l.data?.ate || 0));
+      if (!j.error) this.lojas = j.data || [];
+      this.roboEst = e.error ? null : e.data;
+    }
+    this.render();
+  },
+  ouvir() {
+    if (this.canal || DEMO) return;
+    this.canal = sb.channel('sino')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'avisos' }, (p) => this.chegou(p.new))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'ifood_lojas' }, (p) => {
+        const n = p.new; if (!n || !n.merchant_id) return;
+        const i = this.lojas.findIndex((x) => x.merchant_id === n.merchant_id);
+        if (i >= 0) this.lojas[i] = { ...this.lojas[i], ...n }; else this.lojas.push(n);
+        this.render();
+      })
+      .subscribe();
+  },
+  parar() {
+    if (this.canal) { sb.removeChannel(this.canal); this.canal = null; }
+    this.avisos = []; this.lojas = []; this.ate = 0; this.fechar();
+  },
+  chegou(a) {
+    if (!a || this.avisos.some((x) => x.id === a.id)) return;
+    this.avisos.unshift(a); this.avisos = this.avisos.slice(0, 30);
+    if (this.aberto) this.marcarLidos(); else this.render();
+    aviso(a.titulo);
+    this.tocar();
+    this.notificar(a);
+  },
+  // Avisos que não vêm do banco: o próprio Painel percebe que o robô ou o Gestor pararam
+  sinteticos() {
+    const r = [], e = this.roboEst;
+    if (!dentroDoHorario()) return r;
+    const parado = (ts) => !ts || Date.now() - new Date(ts).getTime() > 10 * 60e3;
+    if (parado(e?.visto_em)) r.push({ titulo: '⚠️ Robô do iFood sem sinal', texto: (e?.visto_em ? `O PC da loja não dá notícia ${idadeTxt(e.visto_em)}.` : 'O PC da loja ainda não deu sinal.') + ' Sem ele, o aviso de loja fechada não funciona.' });
+    else if (e?.info?.gestor === false) r.push({ titulo: '⚠️ Gestor de Pedidos fechado', texto: 'O robô está ligado, mas o Gestor de Pedidos não está aberto no PC da loja. Sem ele a loja fecha no iFood.' });
+    else if (this.lojas.length && this.lojas.every((l) => parado(l.visto_em))) r.push({ titulo: '⚠️ Sem notícia das lojas no iFood', texto: 'O Gestor está aberto, mas a situação das lojas não chega há mais de 10 minutos.' });
+    return r;
+  },
+  render(ateLista = this.ate) {
+    if (!this.pode()) return;
+    const sint = this.sinteticos();
+    const n = this.avisos.filter((a) => a.id > this.ate).length + sint.length;
+    $('sinoN').textContent = n > 9 ? '9+' : String(n);
+    $('sinoN').classList.toggle('hidden', !n);
+    $('sino').classList.toggle('tem', n > 0);
+    $('sino').setAttribute('aria-label', n ? `Avisos: ${n} novo${n > 1 ? 's' : ''}` : 'Avisos');
+    $('sinoSom').textContent = this.som ? '🔔 Som ligado' : '🔕 Som desligado';
+    $('sinoPerm').classList.toggle('hidden', !('Notification' in window) || Notification.permission !== 'default');
+    $('sinoLista').innerHTML = [
+      ...sint.map((s) => `<li class="alerta"><b>${esc(s.titulo)}</b><small>${esc(s.texto)}</small></li>`),
+      ...this.avisos.map((a) => `<li class="${a.id > ateLista ? 'novo' : ''}"><b>${esc(a.titulo)}</b>${a.texto ? `<small>${esc(a.texto)}</small>` : ''}<small class="quando">${esc(quando(a.criado_em))}${isoSP(new Date(a.criado_em)) === isoSP(new Date()) ? '' : ' ' + esc(hhmm(a.criado_em))}</small></li>`),
+    ].join('') || '<li><small>Nenhum aviso por enquanto.</small></li>';
+    if (abaAtual === 'ifood') il.render();
+  },
+  marcarLidos() {
+    const antes = this.ate, max = this.avisos[0]?.id || 0;
+    if (max > this.ate) {
+      this.ate = max;
+      if (!DEMO) sb.rpc('avisos_marcar_lidos', { p_ate: max }).then(({ error }) => { if (error) console.error(error); });
+    }
+    this.render(antes);
+  },
+  abrir() {
+    this.aberto = true;
+    $('sinoPainel').classList.remove('hidden'); $('sino').setAttribute('aria-expanded', 'true');
+    this.marcarLidos();
+  },
+  fechar() {
+    this.aberto = false;
+    $('sinoPainel').classList.add('hidden'); $('sino').setAttribute('aria-expanded', 'false');
+  },
+  // O navegador só deixa tocar som depois de um toque na tela
+  liberarSom() {
+    try { this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)(); if (this.ac.state === 'suspended') this.ac.resume(); } catch {}
+  },
+  tocar() {
+    if (!this.som || !this.ac) return;
+    try {
+      const C = this.ac, t = C.currentTime;
+      [0, 0.28].forEach((d, i) => {
+        const o = C.createOscillator(), g = C.createGain();
+        o.frequency.value = i ? 660 : 880;
+        g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.3, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.24);
+        o.connect(g).connect(C.destination); o.start(t + d); o.stop(t + d + 0.26);
+      });
+    } catch {}
+  },
+  notificar(a) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const op = { body: a.texto || '', tag: 'aviso-' + a.id, icon: 'icones/icone-192.png' };
+    const simples = () => { try { new Notification(a.titulo, op); } catch {} };
+    if (navigator.serviceWorker?.controller) navigator.serviceWorker.ready.then((r) => r.showNotification(a.titulo, op)).catch(simples);
+    else simples();
+  },
+};
+$('sino').addEventListener('click', (ev) => { ev.stopPropagation(); sino.liberarSom(); sino.aberto ? sino.fechar() : sino.abrir(); });
+$('sinoPainel').addEventListener('click', (ev) => ev.stopPropagation());
+document.addEventListener('click', () => { if (sino.aberto) sino.fechar(); });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && sino.aberto) { sino.fechar(); $('sino').focus(); } });
+document.addEventListener('pointerdown', () => sino.liberarSom(), { once: true });
+$('sinoSom').addEventListener('click', () => {
+  sino.som = !sino.som; try { localStorage.setItem('sinoSom', sino.som ? 'sim' : 'nao'); } catch {}
+  sino.liberarSom(); sino.render(); if (sino.som) sino.tocar();
+});
+$('sinoPerm').addEventListener('click', async () => {
+  try { await Notification.requestPermission(); } catch {}
+  sino.render();
+});
+// Rebusca a cada 2 minutos (situação do robô) e redesenha a cada 30 s ("há X min")
+setInterval(() => { if (appAberto() && !document.hidden) sino.buscar().catch(console.error); }, 120000);
+setInterval(() => { if (appAberto() && !document.hidden) sino.render(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && appAberto()) sino.buscar().catch(console.error); });
+
+// ----- Quadro "Lojas no iFood" (Sala iFood) -----
+const il = {
+  hist: [],
+  async carregar() {
+    if (DEMO) { if (!this.hist.length) this.hist = demoSino().hist; await sino.buscar(); }
+    else {
+      const [h, l] = await Promise.all([
+        sb.from('ifood_fechamentos').select('id,merchant_id,fechou_em,reabriu_em,minutos,motivo,como_terminou').order('fechou_em', { ascending: false }).limit(20),
+        sb.from('ifood_lojas').select('merchant_id,nome,disponivel,codigos,motivo,visto_em,fechada_desde'),
+      ]);
+      if (h.error) console.error(h.error);
+      this.hist = h.error ? [] : (h.data || []);
+      if (!l.error) sino.lojas = l.data || [];
+    }
+    this.render();
+  },
+  nome: (id) => sino.lojas.find((x) => x.merchant_id === id)?.nome || 'Loja sem nome',
+  situacao(l) {
+    if (!l.visto_em || Date.now() - new Date(l.visto_em).getTime() > 10 * 60e3) return 'sem';
+    if (l.disponivel) return 'aberta';
+    return (l.codigos || []).some((c) => FORA_HORARIO.test(c)) ? 'fora' : 'fechada';
+  },
+  render() {
+    const L = [...sino.lojas].sort((a, b) => (a.nome || '~').localeCompare(b.nome || '~'));
+    const admin = eu.admin || DEMO;
+    $('ilLista').innerHTML = L.length ? L.map((l) => {
+      const s = this.situacao(l);
+      const txt = { aberta: 'Aberta', fora: 'Fechada (fora do horário)', sem: 'Sem notícia ' + (l.visto_em ? idadeTxt(l.visto_em) : 'ainda'),
+        fechada: 'Fechada dentro do horário' + (l.fechada_desde ? ' desde ' + hhmm(l.fechada_desde) : '') }[s];
+      const motivo = l.motivo && s !== 'aberta' ? ' · ' + l.motivo : '';
+      const sem = !l.nome && admin ? ` (código ${l.merchant_id.slice(0, 8)})` : '';
+      return `<li data-s="${s}"><span class="il-bola" aria-hidden="true"></span><div><b>${esc(l.nome || 'Loja sem nome')}${esc(sem)}</b><small>${esc(txt + motivo)}</small></div>${admin ? `<button type="button" class="il-nome" data-m="${esc(l.merchant_id)}">${l.nome ? 'Trocar nome' : 'Dar nome'}</button>` : ''}</li>`;
+    }).join('') : '<li><div><small>Ainda sem notícia das lojas. Assim que o robô do PC da loja for atualizado, elas aparecem aqui.</small></div></li>';
+    $('ilHist').innerHTML = this.hist.length ? this.hist.map((f) => {
+      const dia = isoSP(new Date(f.fechou_em)) === isoSP(new Date()) ? '' : new Date(f.fechou_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }) + ' · ';
+      const fim = !f.reabriu_em ? 'Ainda fechada' : `${f.como_terminou === 'Reabriu' ? 'Reabriu' : 'Saiu do horário fechada'} depois de ${f.minutos} min`;
+      return `<li><time>${hhmm(f.fechou_em)}</time><div>${esc(this.nome(f.merchant_id))}<small>${esc(dia + fim + (f.motivo ? ' · ' + f.motivo : ''))}</small></div>${f.reabriu_em ? '<span></span>' : '<span class="rtag falha">Fechada</span>'}</li>`;
+    }).join('') : '<li><span></span><span class="empty">Nenhum fechamento dentro do horário.</span><span></span></li>';
+  },
+  async nomear(id) {
+    const l = sino.lojas.find((x) => x.merchant_id === id); if (!l) return;
+    const n = prompt('Nome desta loja no iFood (ex.: China in Box ou Gokei Sushi):', l.nome || '');
+    if (n === null) return;
+    const nome = n.trim().slice(0, 60) || null;
+    if (!DEMO) {
+      const { error } = await sb.rpc('ifood_loja_nomear', { p_merchant: id, p_nome: n });
+      if (error) { aviso('Não consegui salvar: ' + error.message); return; }
+    }
+    l.nome = nome; this.render(); aviso('Nome salvo.');
+  },
+};
+$('ilLista').addEventListener('click', (ev) => { const b = ev.target.closest('.il-nome'); if (b) il.nomear(b.dataset.m); });
+
 // ================= USUÁRIOS (só admin) =================
 document.addEventListener('change', (e) => { // marcar "pagar/decidir" marca também a guia; tirar a guia tira o "pagar/decidir"
   const c = e.target, g = c.dataset?.g, box = c.closest?.('.guias'); if (!g || !box) return;
@@ -3636,7 +3896,7 @@ setInterval(() => {
   if (abaAtual === 'vendas') carregar().catch(console.error);
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
-  else if (abaAtual === 'ifood') robo.recarregar().catch(console.error);
+  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); }
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
 }, 120000);
 document.addEventListener('visibilitychange', () => {
@@ -3644,7 +3904,7 @@ document.addEventListener('visibilitychange', () => {
   if (abaAtual === 'vendas') carregar().catch(console.error);
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
-  else if (abaAtual === 'ifood') robo.recarregar().catch(console.error);
+  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); }
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
 });
 // ---------- Aplicativo instalável ----------

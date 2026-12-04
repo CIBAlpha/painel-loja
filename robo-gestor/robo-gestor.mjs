@@ -18,7 +18,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '3.0.0';
+const VERSAO = '3.1.0';
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
 const PORTA = 9222;                 // porta de controle do Gestor
 const PORTA_TRAVA = 9333;           // impede dois robôs ao mesmo tempo
@@ -108,11 +108,15 @@ async function conectar(alvo) {
         m.error ? p.erro(new Error(m.error.message)) : p.ok(m.result);
       } else if (m.method === 'Runtime.bindingCalled' && m.params.name === '__roboNode') {
         atenderPedido(m.params).catch((e) => log('Erro:', e.message));
+      } else if (m.method && m.method.startsWith('Network.')) {
+        ouvirRede(m);
       }
     };
   });
   await cdp('Runtime.enable');
   await cdp('Runtime.addBinding', { name: '__roboNode' });
+  // escuta (só lê) as respostas que o Gestor já recebe, para saber se as lojas estão abertas
+  try { await cdp('Network.enable', { maxTotalBufferSize: 4e6, maxResourceBufferSize: 4e5 }); } catch (e) { log('Aviso: sem escuta da situação das lojas:', e.message); }
   // faz a tela achar que está em foco mesmo com outra janela na frente
   try { await cdp('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch {}
   conectadoEm = Date.now();
@@ -168,6 +172,60 @@ async function mensagem(m) {
       return enviarAviso('✅ Teste: o aviso do Robô de Mensagens iFood está funcionando.');
   }
   return { ok: false, error: 'pedido desconhecido' };
+}
+
+// ---------------- situação das lojas no iFood (só escuta) ----------------
+// O Gestor pergunta ao iFood, sozinho, se cada loja está aberta. Aqui só lemos essa resposta
+// (nenhuma consulta nova ao iFood, nenhum clique) e mandamos ao Painel: na mudança ou a cada 2 min.
+const RE_STATUS = /^https:\/\/merchant-api\.ifood\.com\.br\/merchant\/v1\.0\/merchants\/([A-Za-z0-9-]{1,80})\/status\/delivery(?:\?|$)/;
+const statusPend = new Map();   // pedido de rede -> loja
+const lojasIfood = {};          // loja -> { ultima, enviadoEm }
+
+function ouvirRede(m) {
+  const p = m.params || {};
+  if (m.method === 'Network.responseReceived') {
+    const r = RE_STATUS.exec(p.response?.url || '');
+    if (r && p.response.status === 200) {
+      if (statusPend.size > 50) statusPend.clear();
+      statusPend.set(p.requestId, r[1]);
+    }
+  } else if (m.method === 'Network.loadingFinished' && statusPend.has(p.requestId)) {
+    const loja = statusPend.get(p.requestId); statusPend.delete(p.requestId);
+    cdp('Network.getResponseBody', { requestId: p.requestId })
+      .then((b) => situacaoLoja(loja, b.base64Encoded ? Buffer.from(b.body, 'base64').toString('utf8') : b.body))
+      .catch(() => {});
+  } else if (m.method === 'Network.loadingFailed') statusPend.delete(p.requestId);
+}
+
+// Lê a resposta do iFood: aberta?, estado, códigos do que não está OK e o motivo em português
+function lerSituacao(texto) {
+  let j; try { j = JSON.parse(texto); } catch { return null; }
+  const lista = Array.isArray(j) ? j : [j];
+  const s = lista.find((o) => o && o.operation === 'delivery' && (!o.salesChannel || o.salesChannel === 'ifood-app')) ||
+    lista.find((o) => o && o.operation === 'delivery') || lista[0];
+  if (!s || typeof s.available !== 'boolean') return null;
+  const ruins = (Array.isArray(s.validations) ? s.validations : []).filter((v) => v && v.state && v.state !== 'OK');
+  const titulo = (msg) => [msg?.title, msg?.subtitle].filter(Boolean).join(' — ');
+  return {
+    disponivel: s.available,
+    estado: String(s.state || '').slice(0, 20),
+    codigos: ruins.map((v) => String(v.code || v.id || '').slice(0, 80)).filter(Boolean).slice(0, 20),
+    motivo: (ruins.map((v) => titulo(v.message)).find(Boolean) || titulo(s.message) || '').slice(0, 200) || null,
+  };
+}
+
+async function situacaoLoja(loja, texto) {
+  const s = lerSituacao(texto);
+  if (!s) return;
+  const L = lojasIfood[loja] || (lojasIfood[loja] = { ultima: '', enviadoEm: 0 });
+  const chave = JSON.stringify(s);
+  const mudou = chave !== L.ultima;
+  if (!mudou && Date.now() - L.enviadoEm < 2 * 60000) return;
+  if (mudou) log(`Loja ${loja.slice(0, 8)} no iFood: ${s.disponivel ? 'ABERTA' : 'FECHADA'}${s.motivo ? ' (' + s.motivo + ')' : ''}`);
+  L.ultima = chave; L.enviadoEm = Date.now();
+  try {
+    await rpc('ifood_loja_situacao', { p_chave: P.chave, p_merchant: loja, p_disponivel: s.disponivel, p_estado: s.estado, p_codigos: s.codigos, p_motivo: s.motivo });
+  } catch (e) { L.enviadoEm = 0; L.ultima = ''; log('Painel (situação da loja):', e.message); }
 }
 
 // ---------------- colocar o robô dentro da tela ----------------
