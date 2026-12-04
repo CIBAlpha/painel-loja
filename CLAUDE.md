@@ -18,6 +18,7 @@ Este arquivo é o "manual" para o Claude entender o projeto. Leia antes de mexer
 | **Etiqueta Fácil** | `etiquetas/` (`index.html`, `banco.sql`) | Tela de etiquetas de validade. Impressora Brother QL-800 "(Copiar 1)", rolo 62 mm contínuo preto/vermelho. Lista de produtos vem da planilha mensal da etiquetadora. |
 | **Robô do Gcom** | `coletar.mjs`, `vigia.mjs`, `rodar-oculto.vbs`, `rodar-vigia.vbs`, `instalar*.bat`, `config.env.exemplo`, `schema.sql`, `acessos.sql` | Entra no Gcom (sistema de gestão) com usuário só de consulta, puxa as vendas e grava no Supabase. Roda no PC da loja a cada 15 min, escondido, pausando das 2h às 10h. O `vigia.mjs` atende o botão "Atualizar agora" do Painel. |
 | **Robô de mensagens do iFood** | `robo-gestor/` | Manda mensagens no chat do iFood quando o pedido está quase pronto, sai "Em rota" e quando é "Finalizado" (pedindo avaliação). Vale para todas as lojas do Gestor (China in Box e Gokei Sushi Alphaville). Roda dentro do programa **Gestor de Pedidos** do Windows (porta de controle 9222). Liga/desliga e modo teste/real pela guia Sala iFood do Painel. Detalhes em `robo-gestor/LEIA-ME.txt`. |
+| **Atualizador dos robôs** | `atualizar.ps1`, `rodar-atualizar.vbs`, `instalar-atualizador.bat` | Todo dia às 4h o PC da loja baixa o `main` do GitHub, compara os arquivos dos robôs (lista fechada `$ARQUIVOS` dentro do `atualizar.ps1`), confere se os novos não têm defeito, guarda cópia dos antigos em `C:\pc-loja\copias`, troca e reinicia o robô de mensagens. Se der errado, volta a versão antiga. Registro em `C:\pc-loja\atualizador-log.txt`. Conferir sem trocar: `atualizar.ps1 -Ensaio`. |
 
 ## Onde cada coisa roda
 
@@ -27,7 +28,11 @@ Este arquivo é o "manual" para o Claude entender o projeto. Leia antes de mexer
   - Robô do Gcom: pasta `C:\pc-loja` (Agendador de Tarefas).
   - Robô de mensagens: pasta `C:\pc-loja\robo-gestor` (tarefa "Robo Mensagens Gestor", confere a cada 5 min). A antiga extensão do Chrome está desligada em `C:\pc-loja\robo-ifood` (cópia de segurança em `backup-v2.0.2`).
   - O GitHub Actions (`.github/workflows/coletar.yml`) **não funciona** para o Gcom: o Gcom bloqueia IP dos EUA. Por isso o robô roda no PC da loja.
-- **Atenção:** mudar arquivos de robô aqui no GitHub **não** muda o PC da loja sozinho. Depois de mudar, é preciso copiar os arquivos para a pasta do PC (pelo app Claude no computador, com a pasta liberada, ou à mão pela área de trabalho remota) e reiniciar o robô.
+- **Atualização dos robôs:** depois que o `instalar-atualizador.bat` foi rodado uma vez no PC da loja, o que entra no `main` chega sozinho ao PC na madrugada seguinte (tarefa "Atualizador Robos", 4h). Cuidados:
+  - Arquivo novo de robô precisa entrar na lista `$ARQUIVOS` do `atualizar.ps1`, senão não é copiado.
+  - Os textos das mensagens (`robo-gestor/config.js`) valem os do GitHub: mudança feita direto no PC é trocada (fica cópia em `C:\pc-loja\copias`).
+  - Para valer na hora, sem esperar a madrugada: rodar `C:\pc-loja\rodar-atualizar.vbs` no PC da loja.
+  - Se o atualizador ainda não foi instalado, copie os arquivos à mão como antes.
 
 ## Segredos (muito importante: este repositório é PÚBLICO)
 
