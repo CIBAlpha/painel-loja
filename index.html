@@ -156,6 +156,7 @@
   .side p{margin:0;font-size:14px;opacity:.85}
   .side strong{display:block;font:600 44px/1.05 var(--display);margin:2px 0 4px}
   .side span{font-size:13px;opacity:.85}
+  @media (max-width:640px){.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .side strong{font-size:clamp(24px,8.5vw,36px);white-space:nowrap}}
 
   /* ---------- Corpo ---------- */
   main.wrap{padding-top:20px;padding-bottom:40px}
@@ -551,10 +552,10 @@
     .wrap{padding:0 16px}
     .vhero{padding:0 20px;border-radius:16px}
     .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);
-      padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;overflow-x:auto;scrollbar-width:none}
-    .bottomnav::-webkit-scrollbar{display:none}
-    .bottomnav a{flex:1 0 58px;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600;padding:6px 2px;border-radius:10px;min-height:48px}
-    .bottomnav a svg{width:22px;height:22px}
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+    .bottomnav a,.bottomnav .nav-mais{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--muted);font-weight:600;font-size:12px;font-family:inherit;padding:6px 2px;border-radius:10px;min-height:52px;background:none;border:0;cursor:pointer}
+    .bottomnav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .bottomnav a svg,.bottomnav .nav-mais svg{width:24px;height:24px;flex:none}
     .bottomnav a[aria-current="page"]{color:var(--red)}
     .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     .card-link{min-height:0}
@@ -846,6 +847,14 @@
   .at-acoes{display:flex;gap:6px;flex-wrap:wrap}
   .es-info{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
   @media (max-width:640px){.es-frl{grid-template-columns:1fr 78px 78px 28px}}
+  .mais-dlg{margin:auto 0 0;width:100%;max-width:none;max-height:85vh;border:0;border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);box-sizing:border-box}
+  .mais-dlg::backdrop{background:rgba(0,0,0,.5)}
+  .mais-top{display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px;font:600 17px var(--display)}
+  .mais-x{border:0;background:var(--soft);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:15px;cursor:pointer}
+  .mais-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .mais-grade a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 4px;border-radius:14px;background:var(--soft);color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;text-align:center;min-height:78px}
+  .mais-grade a svg{width:26px;height:26px}
+  .mais-grade a[aria-current="page"]{color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
 </style>
 </head>
 <body>
@@ -1352,6 +1361,10 @@
   </main>
   </div>
   <nav class="bottomnav" id="bottomNav" aria-label="Guias"></nav>
+  <dialog class="mais-dlg" id="dlgMais" aria-labelledby="maisTit">
+    <div class="mais-top"><span id="maisTit">Todas as guias</span><button class="mais-x" type="button" data-fechar="dlgMais" aria-label="Fechar">✕</button></div>
+    <nav class="mais-grade" id="maisGrade" aria-label="Todas as guias"></nav>
+  </dialog>
 </div>
 <div class="mc-modo hidden" id="mcModo" role="dialog" aria-modal="true" aria-labelledby="mcModoTit">
   <div class="mc-mtop">
@@ -1970,12 +1983,34 @@ function dataHoje() {
   return d.charAt(0).toUpperCase() + d.slice(1);
 }
 
+// Celular: barra de baixo com 4 guias + "Mais" (abre todas as guias em grade). A guia aberta sempre aparece na barra.
+const NAV_CEL_PRIORIDADE = ['inicio', 'vendas', 'ifood', 'mercado', 'os', 'escala', 'despesas', 'manutencao', 'equipe', 'atestados', 'etiquetas', 'escritorio'];
+const ICO_MAIS = svg('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>');
+function navCel() {
+  const abas = abasPermitidas().filter(noMenu);
+  const link = (a) => `<a href="#${a}" data-aba="${a}">${ICO[a]}<span>${CURTOS[a]}</span></a>`;
+  if (abas.length <= 5) { $('bottomNav').innerHTML = abas.map(link).join(''); return; }
+  const ordem = [...abas].sort((a, b) => (NAV_CEL_PRIORIDADE.indexOf(a) + 1 || 99) - (NAV_CEL_PRIORIDADE.indexOf(b) + 1 || 99));
+  const vis = ordem.slice(0, 4);
+  if (abaAtual && abas.includes(abaAtual) && !vis.includes(abaAtual)) vis[3] = abaAtual;
+  vis.sort((a, b) => abas.indexOf(a) - abas.indexOf(b));
+  $('bottomNav').innerHTML = vis.map(link).join('') + `<button type="button" class="nav-mais" id="navMais" aria-haspopup="dialog">${ICO_MAIS}<span>Mais</span></button>`;
+  $('maisGrade').innerHTML = abas.map((a) => `<a href="#${a}" data-aba="${a}">${ICO[a]}<span>${NOMES[a]}</span></a>`).join('')
+    + (pode('usuarios') ? `<a href="#usuarios" data-aba="usuarios">${ICO.usuarios}<span>Configurações</span></a>` : '');
+}
+$('bottomNav').addEventListener('click', (ev) => { if (ev.target.closest('#navMais')) { navCel(); marcarAtual(); $('dlgMais').showModal(); } });
+$('maisGrade').addEventListener('click', (ev) => { if (ev.target.closest('a')) $('dlgMais').close(); });
+$('dlgMais').addEventListener('click', (ev) => { if (ev.target === $('dlgMais')) $('dlgMais').close(); }); // tocar fora fecha
+function marcarAtual() {
+  document.querySelectorAll('#tabs a, #bottomNav a, #maisGrade a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === abaAtual ? 'page' : 'false'));
+}
+
 function montarAbas() {
   const todas = abasPermitidas(), abas = todas.filter(noMenu);
   $('cfgLink').classList.toggle('hidden', !pode('usuarios'));
   $('cfgTop').classList.toggle('hidden', !pode('usuarios'));
   $('tabs').innerHTML = abas.map((a) => `<a href="#${a}" data-aba="${a}">${ICO[a]}<span>${NOMES[a]}</span></a>`).join('');
-  $('bottomNav').innerHTML = abas.map((a) => `<a href="#${a}" data-aba="${a}">${ICO[a]}<span>${CURTOS[a]}</span></a>`).join('');
+  navCel();
   $('bottomNav').classList.toggle('hidden', abas.length < 2);
   const nome = DEMO ? 'Demonstração' : (primeiroNome() || eu.email || '');
   $('quem').textContent = nome;
@@ -2000,7 +2035,7 @@ function irAba() {
   $('tabSemAcesso').classList.toggle('hidden', !!a);
   $('status').classList.toggle('hidden', a !== 'vendas');
   $('btnAtualizar').classList.toggle('hidden', a !== 'vendas' || !eu.admin || DEMO);
-  document.querySelectorAll('#tabs a, #bottomNav a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
+  navCel(); marcarAtual();
   $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
   $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : a === 'escritorio' ? 'Sua loja ao vivo: os bonecos mostram o que está acontecendo' : dataHoje();
   $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.', os: 'As OS ficam salvas no banco; só quem tem a guia OS vê.', manutencao: 'Os chamados atualizam sozinhos na tela de todo mundo.', despesas: 'As notas ficam guardadas num cofre privado; só quem tem a guia vê.', equipe: 'Dados pessoais protegidos: só quem tem a guia Equipe vê; o salário, só o administrador.', escala: 'A escala atualiza sozinha na tela de todo mundo.', atestados: 'Atestado é dado de saúde: fica num cofre privado e não passa por IA.' }[a] || '';
