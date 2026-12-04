@@ -77,7 +77,7 @@ begin
   end if;
   select coalesce(array_agg(distinct x), '{}') into g
   from unnest(coalesce(p_guias, '{}')) as x
-  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar','manutencao','manutencao_gerir','despesas');
+  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar','manutencao','manutencao_gerir','despesas','equipe');
   if 'os_pagar' = any(g) and not 'os' = any(g) then g := g || 'os'::text; end if; -- quem paga também vê
   if 'manutencao_gerir' = any(g) and not 'manutencao' = any(g) then g := g || 'manutencao'::text; end if; -- quem decide também vê
 
@@ -957,3 +957,144 @@ begin
   alter publication supabase_realtime add table public.ifood_lojas;
 exception when duplicate_object then null; when undefined_object then null;
 end $$;
+
+-- 16) Equipe: cadastro dos funcionários e pasta de documentos (guia "equipe")
+--    Dados pessoais (LGPD): só quem tem a guia vê; o salário fica numa tabela à parte que só o
+--    administrador vê; os documentos ficam no cofre privado "equipe". Quem sai vira "desligado"
+--    (nunca apagado); excluir de vez é só para erro de cadastro (só administrador).
+create or replace function public.cpf_ok(c text) returns boolean
+language plpgsql immutable as $$
+declare s int; d1 int; d2 int;
+begin
+  if c is null or c !~ '^\d{11}$' or c ~ '^(\d)\1{10}$' then return false; end if;
+  s := 0; for i in 1..9 loop s := s + substr(c, i, 1)::int * (11 - i); end loop;
+  d1 := (s * 10) % 11; if d1 = 10 then d1 := 0; end if;
+  s := 0; for i in 1..10 loop s := s + substr(c, i, 1)::int * (12 - i); end loop;
+  d2 := (s * 10) % 11; if d2 = 10 then d2 := 0; end if;
+  return d1 = substr(c, 10, 1)::int and d2 = substr(c, 11, 1)::int;
+end $$;
+
+create table if not exists public.equipe (
+  id               bigserial primary key,
+  nome             text not null check (char_length(nome) between 2 and 80),
+  cargo            text not null check (cargo in ('Gerente','Subgerente','Cozinha','Atendimento','Caixa','Entregador','Auxiliar','Estagiário')),
+  situacao         text not null default 'ativo' check (situacao in ('ativo','afastado','desligado')),
+  inicio_teste     date,
+  admissao         date,
+  venc_experiencia date,
+  prorrogacao      date,
+  saida            date,
+  nascimento       date,
+  cpf              text unique check (cpf is null or public.cpf_ok(cpf)),
+  rg               text check (rg is null or char_length(rg) between 4 and 20),
+  rg_orgao         text check (rg_orgao is null or char_length(rg_orgao) <= 20),
+  rg_uf            text check (rg_uf is null or rg_uf ~ '^[A-Z]{2}$'),
+  telefone         text check (telefone is null or telefone ~ '^\d{10,11}$'),
+  email            text check (email is null or (char_length(email) <= 120 and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$')),
+  emerg_nome       text check (emerg_nome is null or char_length(emerg_nome) <= 80),
+  emerg_tel        text check (emerg_tel is null or emerg_tel ~ '^\d{10,11}$'),
+  emerg_parentesco text check (emerg_parentesco is null or emerg_parentesco in ('Mãe','Pai','Cônjuge','Companheiro(a)','Filho(a)','Irmão(ã)','Avô/Avó','Tio(a)','Primo(a)','Amigo(a)','Outro')),
+  alergias         text check (alergias is null or char_length(alergias) <= 300),
+  tam_calca        text check (tam_calca is null or tam_calca in ('36','38','40','42','44','46','48','50','52')),
+  tam_camiseta     text check (tam_camiseta is null or tam_camiseta in ('PP','P','M','G','GG','XG','XGG')),
+  tam_calcado      text check (tam_calcado is null or tam_calcado ~ '^(3[3-9]|4[0-6])$'),
+  obs              text check (obs is null or char_length(obs) <= 500),
+  criado_em        timestamptz not null default now(),
+  criado_por       text,
+  atualizado_em    timestamptz,
+  atualizado_por   text
+);
+create table if not exists public.equipe_salario (
+  pessoa_id     bigint primary key references public.equipe(id) on delete cascade,
+  valor         numeric(12,2) not null check (valor >= 0),
+  atualizado_em timestamptz not null default now()
+);
+create table if not exists public.equipe_docs (
+  id         bigserial primary key,
+  pessoa_id  bigint not null references public.equipe(id) on delete cascade,
+  tipo       text not null check (tipo in ('foto','documento','contrato','aso','endereco','epi','uniforme','demissao','outros')),
+  caminho    text not null unique check (caminho like 'pessoas/%'),
+  nome       text check (nome is null or char_length(nome) <= 120),
+  enviado_em timestamptz not null default now(),
+  enviado_por text
+);
+create index if not exists equipe_docs_pessoa_idx on public.equipe_docs (pessoa_id);
+
+-- Confere as datas, limpa os textos e registra quem mexeu
+create or replace function public.equipe_confere() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare hoje date := (now() at time zone 'America/Sao_Paulo')::date; quem text;
+begin
+  quem := (select coalesce(nome, email) from public.usuarios where user_id = auth.uid());
+  new.nome := regexp_replace(trim(new.nome), '\s+', ' ', 'g');
+  new.emerg_nome := nullif(regexp_replace(trim(coalesce(new.emerg_nome, '')), '\s+', ' ', 'g'), '');
+  new.rg_uf := nullif(upper(trim(coalesce(new.rg_uf, ''))), '');
+  new.rg_orgao := nullif(upper(trim(coalesce(new.rg_orgao, ''))), '');
+  new.email := nullif(lower(trim(coalesce(new.email, ''))), '');
+  if new.nascimento is not null and (new.nascimento >= hoje or new.nascimento < date '1930-01-01') then raise exception 'Data de nascimento inválida.'; end if;
+  if new.admissao is not null and new.admissao > hoje then raise exception 'A admissão não pode ser no futuro.'; end if;
+  if new.inicio_teste is not null and new.admissao is not null and new.inicio_teste > new.admissao then raise exception 'O início do teste não pode ser depois da admissão.'; end if;
+  if new.venc_experiencia is not null and new.admissao is not null and new.venc_experiencia < new.admissao then raise exception 'O fim da experiência não pode ser antes da admissão.'; end if;
+  if new.prorrogacao is not null and (new.venc_experiencia is null or new.prorrogacao < new.venc_experiencia) then raise exception 'A prorrogação tem que ser depois do fim da experiência.'; end if;
+  if new.situacao = 'desligado' then
+    if new.saida is null then raise exception 'Informe a data de saída de quem foi desligado.'; end if;
+    if new.saida > hoje then raise exception 'A data de saída não pode ser no futuro.'; end if;
+    if new.saida < coalesce(new.admissao, new.inicio_teste, new.saida) then raise exception 'A saída não pode ser antes da entrada.'; end if;
+  else
+    new.saida := null;
+  end if;
+  if tg_op = 'INSERT' then
+    new.criado_em := now(); new.criado_por := quem; new.atualizado_em := null; new.atualizado_por := null;
+  else
+    new.criado_em := old.criado_em; new.criado_por := old.criado_por; new.atualizado_em := now(); new.atualizado_por := quem;
+  end if;
+  return new;
+end $$;
+drop trigger if exists equipe_confere on public.equipe;
+create trigger equipe_confere before insert or update on public.equipe
+  for each row execute function public.equipe_confere();
+
+create or replace function public.equipe_doc_auto() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.enviado_em := now();
+  new.enviado_por := (select coalesce(nome, email) from public.usuarios where user_id = auth.uid());
+  if new.caminho not like 'pessoas/' || new.pessoa_id || '/%' then raise exception 'Arquivo no lugar errado.'; end if;
+  return new;
+end $$;
+drop trigger if exists equipe_doc_auto on public.equipe_docs;
+create trigger equipe_doc_auto before insert on public.equipe_docs
+  for each row execute function public.equipe_doc_auto();
+
+alter table public.equipe         enable row level security;
+alter table public.equipe_salario enable row level security;
+alter table public.equipe_docs    enable row level security;
+drop policy if exists "equipe ver" on public.equipe;
+drop policy if exists "equipe incluir" on public.equipe;
+drop policy if exists "equipe mudar" on public.equipe;
+drop policy if exists "equipe apagar" on public.equipe;
+create policy "equipe ver" on public.equipe for select to authenticated using (public.tenho_guia('equipe'));
+create policy "equipe incluir" on public.equipe for insert to authenticated with check (public.tenho_guia('equipe'));
+create policy "equipe mudar" on public.equipe for update to authenticated using (public.tenho_guia('equipe')) with check (public.tenho_guia('equipe'));
+create policy "equipe apagar" on public.equipe for delete to authenticated using (public.sou_admin());
+drop policy if exists "so admin" on public.equipe_salario;
+create policy "so admin" on public.equipe_salario for all to authenticated using (public.sou_admin()) with check (public.sou_admin());
+drop policy if exists "docs ver" on public.equipe_docs;
+drop policy if exists "docs incluir" on public.equipe_docs;
+drop policy if exists "docs apagar" on public.equipe_docs;
+create policy "docs ver" on public.equipe_docs for select to authenticated using (public.tenho_guia('equipe'));
+create policy "docs incluir" on public.equipe_docs for insert to authenticated with check (public.tenho_guia('equipe'));
+create policy "docs apagar" on public.equipe_docs for delete to authenticated using (public.tenho_guia('equipe'));
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('equipe', 'equipe', false, 15728640, array['image/jpeg','image/png','image/webp','image/heic','image/heif','application/pdf'])
+on conflict (id) do nothing;
+drop policy if exists "equipe docs ver" on storage.objects;
+drop policy if exists "equipe docs enviar" on storage.objects;
+drop policy if exists "equipe docs apagar" on storage.objects;
+create policy "equipe docs ver" on storage.objects for select to authenticated
+  using (bucket_id = 'equipe' and public.tenho_guia('equipe'));
+create policy "equipe docs enviar" on storage.objects for insert to authenticated
+  with check (bucket_id = 'equipe' and public.tenho_guia('equipe') and name like 'pessoas/%');
+create policy "equipe docs apagar" on storage.objects for delete to authenticated
+  using (bucket_id = 'equipe' and public.tenho_guia('equipe'));
