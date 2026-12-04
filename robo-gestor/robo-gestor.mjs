@@ -18,7 +18,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '3.2.0';
+const VERSAO = '3.2.1';
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
 const PORTA = 9222;                 // porta de controle do Gestor
 const PORTA_TRAVA = 9333;           // impede dois robôs ao mesmo tempo
@@ -244,7 +244,7 @@ function pegarSessao(req) {
   if (!url.startsWith(IFOOD_API + '/')) return;
   const l = RE_LOJA.exec(url); if (l && lojasVistas.size < 20) lojasVistas.add(l[1]);
   const h = req.headers || {}, a = h.Authorization || h.authorization;
-  if (typeof a === 'string' && /^bearer [A-Za-z0-9._~+\/=-]{20,4000}$/i.test(a)) { bearer = a; bearerEm = Date.now(); }
+  if (typeof a === 'string' && /^bearer [A-Za-z0-9._~+\/=-]{20,16000}$/i.test(a)) { bearer = a; bearerEm = Date.now(); }
 }
 
 async function ifoodGet(caminho) {
