@@ -813,3 +813,147 @@ end $$;
 drop trigger if exists os_premio_confere on public.os_lancamentos;
 create trigger os_premio_confere before insert or update on public.os_lancamentos
   for each row execute function public.os_premio_confere();
+
+-- 15) Loja fechada no iFood + sino de avisos
+--    * O robô de mensagens (PC da loja) só ESCUTA a situação que o Gestor de Pedidos já recebe do
+--      iFood (não faz consulta nova) e manda aqui a cada mudança ou a cada 2 minutos.
+--    * Fechada DENTRO do horário por 10 minutos -> aviso no sino; reabriu -> aviso "reaberta".
+--      Fechada fora do horário (ou loja desativada) não avisa.
+--    * O sino mostra os avisos das guias que a pessoa tem; cada um marca até onde já leu.
+create table if not exists public.ifood_lojas (
+  merchant_id   text primary key check (merchant_id ~ '^[A-Za-z0-9-]{1,80}$'),
+  nome          text check (nome is null or char_length(nome) between 1 and 60),
+  disponivel    boolean,
+  estado        text,
+  codigos       text[] not null default '{}',
+  motivo        text,
+  visto_em      timestamptz,
+  fechada_desde timestamptz,           -- fechada DENTRO do horário desde (null = aberta ou fora do horário)
+  avisado       boolean not null default false,
+  criado_em     timestamptz not null default now()
+);
+create table if not exists public.ifood_fechamentos (
+  id            bigserial primary key,
+  merchant_id   text not null references public.ifood_lojas(merchant_id) on delete cascade,
+  fechou_em     timestamptz not null,
+  reabriu_em    timestamptz,
+  minutos       int,
+  motivo        text,
+  como_terminou text check (como_terminou in ('Reabriu', 'Saiu do horário fechada'))
+);
+create index if not exists ifood_fechamentos_idx on public.ifood_fechamentos (fechou_em desc);
+create table if not exists public.avisos (
+  id        bigserial primary key,
+  criado_em timestamptz not null default now(),
+  guia      text not null,               -- quem tem essa guia vê
+  tipo      text not null,
+  titulo    text not null check (char_length(titulo) <= 120),
+  texto     text check (char_length(texto) <= 400),
+  chave     text unique                  -- evita aviso repetido da mesma ocorrência
+);
+create index if not exists avisos_idx on public.avisos (criado_em desc);
+create table if not exists public.avisos_lidos (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  ate     bigint not null default 0      -- último aviso já visto
+);
+
+alter table public.ifood_lojas       enable row level security;
+alter table public.ifood_fechamentos enable row level security;
+alter table public.avisos            enable row level security;
+alter table public.avisos_lidos      enable row level security;
+drop policy if exists "guia ifood" on public.ifood_lojas;
+create policy "guia ifood" on public.ifood_lojas for select to authenticated using (public.tenho_guia('ifood'));
+drop policy if exists "guia ifood" on public.ifood_fechamentos;
+create policy "guia ifood" on public.ifood_fechamentos for select to authenticated using (public.tenho_guia('ifood'));
+drop policy if exists "pela guia" on public.avisos;
+create policy "pela guia" on public.avisos for select to authenticated using (public.tenho_guia(guia));
+drop policy if exists "o meu" on public.avisos_lidos;
+create policy "o meu" on public.avisos_lidos for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- O robô manda a situação de uma loja do iFood
+create or replace function public.ifood_loja_situacao(p_chave uuid, p_merchant text, p_disponivel boolean,
+  p_estado text default null, p_codigos text[] default '{}', p_motivo text default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare l public.ifood_lojas; esperado boolean; fechada boolean; agora timestamptz := now(); nome text; mins int;
+begin
+  if not exists (select 1 from public.robo_ifood_chave where id = 1 and chave = p_chave) then
+    raise exception 'Chave do robô inválida';
+  end if;
+  if p_merchant is null or p_merchant !~ '^[A-Za-z0-9-]{1,80}$' or p_disponivel is null then
+    raise exception 'Situação inválida';
+  end if;
+  insert into public.ifood_lojas (merchant_id) values (p_merchant) on conflict (merchant_id) do nothing;
+  select * into l from public.ifood_lojas where merchant_id = p_merchant for update;
+  -- fora do horário, sem horário cadastrado ou loja desativada: fechada "de propósito"
+  esperado := exists (select 1 from unnest(coalesce(p_codigos, '{}')) c where c ~ '(outside|no)\.opening-hours|churn');
+  fechada := not p_disponivel and not esperado;
+  nome := coalesce(l.nome, 'Loja do iFood');
+  if fechada then
+    if l.fechada_desde is null then l.fechada_desde := agora; l.avisado := false; end if;
+    if not l.avisado and agora - l.fechada_desde >= interval '10 minutes' then
+      insert into public.avisos (guia, tipo, titulo, texto, chave)
+      values ('ifood', 'ifood_fechada', left('🔴 ' || nome || ' fechada no iFood', 120),
+        left('Fechada dentro do horário desde ' || to_char(l.fechada_desde at time zone 'America/Sao_Paulo', 'HH24:MI')
+          || coalesce('. Motivo: ' || nullif(trim(p_motivo), ''), '') || '. Confira o Gestor de Pedidos.', 400),
+        'ifood-fechada-' || p_merchant || '-' || extract(epoch from l.fechada_desde)::bigint)
+      on conflict (chave) do nothing;
+      insert into public.ifood_fechamentos (merchant_id, fechou_em, motivo) values (p_merchant, l.fechada_desde, left(p_motivo, 200));
+      l.avisado := true;
+    end if;
+  elsif l.fechada_desde is not null then
+    if l.avisado then
+      mins := greatest(1, round(extract(epoch from agora - l.fechada_desde) / 60)::int);
+      update public.ifood_fechamentos
+         set reabriu_em = agora, minutos = mins,
+             como_terminou = case when p_disponivel then 'Reabriu' else 'Saiu do horário fechada' end
+       where merchant_id = p_merchant and reabriu_em is null;
+      if p_disponivel then
+        insert into public.avisos (guia, tipo, titulo, texto, chave)
+        values ('ifood', 'ifood_reaberta', left('🟢 ' || nome || ' reaberta no iFood', 120),
+          'Ficou fechada ' || mins || ' min (desde ' || to_char(l.fechada_desde at time zone 'America/Sao_Paulo', 'HH24:MI') || ').',
+          'ifood-reaberta-' || p_merchant || '-' || extract(epoch from l.fechada_desde)::bigint)
+        on conflict (chave) do nothing;
+      end if;
+    end if;
+    l.fechada_desde := null; l.avisado := false;
+  end if;
+  update public.ifood_lojas
+     set disponivel = p_disponivel, estado = left(p_estado, 20), codigos = coalesce(p_codigos[1:20], '{}'),
+         motivo = left(p_motivo, 200), visto_em = agora, fechada_desde = l.fechada_desde, avisado = l.avisado
+   where merchant_id = p_merchant;
+  delete from public.avisos where criado_em < agora - interval '90 days';
+  delete from public.ifood_fechamentos where fechou_em < agora - interval '180 days';
+end $$;
+revoke all on function public.ifood_loja_situacao(uuid, text, boolean, text, text[], text) from public;
+grant execute on function public.ifood_loja_situacao(uuid, text, boolean, text, text[], text) to anon, authenticated;
+
+-- Dar nome a cada loja do iFood (só admin)
+create or replace function public.ifood_loja_nomear(p_merchant text, p_nome text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.sou_admin() then raise exception 'Só o administrador dá nome às lojas'; end if;
+  update public.ifood_lojas set nome = nullif(left(trim(p_nome), 60), '') where merchant_id = p_merchant;
+end $$;
+revoke all on function public.ifood_loja_nomear(text, text) from public, anon;
+grant execute on function public.ifood_loja_nomear(text, text) to authenticated;
+
+-- Marcar os avisos como lidos (até um número)
+create or replace function public.avisos_marcar_lidos(p_ate bigint)
+returns void language sql security definer set search_path = public as $$
+  insert into public.avisos_lidos (user_id, ate) select auth.uid(), p_ate where auth.uid() is not null
+  on conflict (user_id) do update set ate = greatest(public.avisos_lidos.ate, excluded.ate);
+$$;
+revoke all on function public.avisos_marcar_lidos(bigint) from public, anon;
+grant execute on function public.avisos_marcar_lidos(bigint) to authenticated;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.avisos;
+exception when duplicate_object then null; when undefined_object then null;
+end $$;
+do $$
+begin
+  alter publication supabase_realtime add table public.ifood_lojas;
+exception when duplicate_object then null; when undefined_object then null;
+end $$;
