@@ -723,3 +723,93 @@ end $$;
 drop trigger if exists mercado_vira_despesa on public.mercado_compras;
 create trigger mercado_vira_despesa after insert on public.mercado_compras
   for each row execute function public.mercado_vira_despesa();
+
+-- 14) Prêmio de meta semanal (dentro da OS)
+--   Semana = segunda a domingo. Faturado = soma das vendas do Gcom (vendas_dia) nos 7 dias.
+--   Três metas e três prêmios por pessoa; vale a configuração mais recente até a semana.
+--   O banco confere a meta AO LANÇAR e DE NOVO AO PAGAR, e não deixa a mesma pessoa
+--   receber dois prêmios na mesma semana.
+create table if not exists public.premio_metas (
+  desde  date primary key check (extract(day from desde) = 1),
+  meta1  numeric(12,2) not null check (meta1 > 0),
+  meta2  numeric(12,2) not null,
+  meta3  numeric(12,2) not null,
+  v1     numeric(8,2)  not null check (v1 > 0),
+  v2     numeric(8,2)  not null,
+  v3     numeric(8,2)  not null,
+  check (meta1 < meta2 and meta2 < meta3 and v1 < v2 and v2 < v3)
+);
+insert into public.premio_metas (desde, meta1, meta2, meta3, v1, v2, v3)
+values ('2026-12-01', 50000, 55000, 60000, 50, 75, 100) on conflict (desde) do nothing;
+alter table public.premio_metas enable row level security;
+drop policy if exists "premio metas ver" on public.premio_metas;
+drop policy if exists "premio metas admin" on public.premio_metas;
+create policy "premio metas ver" on public.premio_metas for select to authenticated using (public.tenho_guia('os') or public.tenho_guia('os_pagar'));
+create policy "premio metas admin" on public.premio_metas for all to authenticated using (public.sou_admin()) with check (public.sou_admin());
+
+alter table public.os_lancamentos drop constraint if exists os_lancamentos_categoria_check;
+alter table public.os_lancamentos add constraint os_lancamentos_categoria_check
+  check (categoria in ('gas','mercado','manutencao','transporte','limpeza','outros','premio'));
+alter table public.os_lancamentos add column if not exists premio_semana date;
+create unique index if not exists os_premio_uk on public.os_lancamentos (lower(trim(nome)), premio_semana)
+  where categoria = 'premio' and status <> 'cancelado';
+
+-- Conta da semana (uso interno: mostra o faturado). Não é liberada para a tela.
+create or replace function public.premio_interno(p_seg date) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare m public.premio_metas; fat numeric; dias int; nivel int := 0;
+begin
+  select * into m from public.premio_metas where desde <= p_seg + 6 order by desde desc limit 1;
+  select coalesce(sum(vl_fat), 0), count(*) into fat, dias from public.vendas_dia where dia between p_seg and p_seg + 6;
+  if m.desde is not null then
+    nivel := case when fat >= m.meta3 - 0.01 then 3 when fat >= m.meta2 - 0.01 then 2 when fat >= m.meta1 - 0.01 then 1 else 0 end;
+  end if;
+  return jsonb_build_object('seg', p_seg, 'fim', p_seg + 6, 'faturado', round(fat, 2), 'dias', dias, 'tem_meta', m.desde is not null,
+    'metas', jsonb_build_array(m.meta1, m.meta2, m.meta3), 'premios', jsonb_build_array(m.v1, m.v2, m.v3), 'nivel', nivel,
+    'liberado', case nivel when 3 then m.v3 when 2 then m.v2 when 1 then m.v1 else 0 end);
+end $$;
+revoke all on function public.premio_interno(date) from public, anon, authenticated;
+
+-- Para a tela: só quem tem a guia Vendas vê quanto faturou; os outros veem só quais metas bateram.
+create or replace function public.premio_semana(p_seg date) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare r jsonb;
+begin
+  if not (public.tenho_guia('os') or public.tenho_guia('os_pagar')) then raise exception 'Sem permissão'; end if;
+  if extract(isodow from p_seg) <> 1 then raise exception 'A semana começa na segunda-feira.'; end if;
+  r := public.premio_interno(p_seg);
+  if not public.tenho_guia('vendas') then r := r - 'faturado'; end if;
+  return r;
+end $$;
+revoke all on function public.premio_semana(date) from public, anon;
+grant execute on function public.premio_semana(date) to authenticated;
+
+create or replace function public.os_premio_confere() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare c jsonb; premios numeric[];
+begin
+  if new.categoria is distinct from 'premio' then return new; end if;
+  if tg_op = 'UPDATE' and old.categoria = 'premio' and new.premio_semana is distinct from old.premio_semana then
+    raise exception 'Não dá para trocar a semana de um prêmio. Cancele e lance de novo.';
+  end if;
+  if new.premio_semana is null or extract(isodow from new.premio_semana) <> 1 then
+    raise exception 'Escolha a semana do prêmio (de segunda a domingo).';
+  end if;
+  if tg_op = 'INSERT' or (new.status = 'pago' and old.status is distinct from 'pago')
+     or (tg_op = 'UPDATE' and old.status = 'cancelado' and new.status <> 'cancelado') then
+    c := public.premio_interno(new.premio_semana);
+    if not (c->>'tem_meta')::boolean then raise exception 'Ainda não há metas cadastradas para essa semana.'; end if;
+    premios := array[(c->'premios'->>0)::numeric, (c->'premios'->>1)::numeric, (c->'premios'->>2)::numeric];
+    if not (new.valor = any(premios)) then
+      raise exception 'O prêmio tem que ser de R$ %, R$ % ou R$ %.', premios[1], premios[2], premios[3];
+    end if;
+    if new.valor > (c->>'liberado')::numeric then
+      raise exception 'Na semana de % a % a loja ainda não bateu a meta desse prêmio. Liberado até R$ %.',
+        to_char(new.premio_semana, 'DD/MM'), to_char(new.premio_semana + 6, 'DD/MM'), (c->>'liberado')::numeric;
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists os_premio_confere on public.os_lancamentos;
+create trigger os_premio_confere before insert or update on public.os_lancamentos
+  for each row execute function public.os_premio_confere();
