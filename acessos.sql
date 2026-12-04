@@ -1484,3 +1484,76 @@ create policy "atestados enviar" on storage.objects for insert to authenticated
   with check (bucket_id = 'atestados' and public.tenho_guia('atestados') and name like 'pessoas/%');
 create policy "atestados apagar" on storage.objects for delete to authenticated
   using (bucket_id = 'atestados' and public.sou_admin());
+
+-- 19) Avaliações dos clientes no iFood (guia "ifood")
+--    * O robô do PC da loja lê as avaliações dos últimos 7 dias de cada loja (usando o login que o Gestor de Pedidos
+--      já tem aberto; nada de senha ou chave guardada) e manda para cá por ifood_avaliacoes_gravar.
+--    * Guarda só: primeiro nome do cliente, nota, comentário, marcações, número curto do pedido, data, situação e a
+--      resposta da loja. O id da avaliação no iFood serve para responder depois.
+--    * Nota 1 ou 2 nova cria aviso no sino de quem tem a guia iFood.
+create table if not exists public.ifood_avaliacoes (
+  review_id     text primary key check (review_id ~ '^[A-Za-z0-9-]{1,80}$'),
+  merchant_id   text not null check (merchant_id ~ '^[A-Za-z0-9-]{1,80}$'),
+  nota          smallint not null check (nota between 1 and 5),
+  comentario    text check (char_length(comentario) <= 1500),
+  marcacoes     text[] not null default '{}',
+  cliente       text check (char_length(cliente) <= 40),
+  pedido_curto  text check (char_length(pedido_curto) <= 20),
+  avaliada_em   timestamptz not null,
+  status        text check (char_length(status) <= 30),
+  resposta      text check (char_length(resposta) <= 1500),
+  nota_mudou    boolean not null default false,
+  versao        text check (char_length(versao) <= 40),
+  lida_em       timestamptz not null default now(),
+  atualizada_em timestamptz not null default now()
+);
+create index if not exists ifood_avaliacoes_idx on public.ifood_avaliacoes (avaliada_em desc);
+alter table public.ifood_avaliacoes enable row level security;
+drop policy if exists "guia ifood" on public.ifood_avaliacoes;
+create policy "guia ifood" on public.ifood_avaliacoes for select to authenticated using (public.tenho_guia('ifood'));
+
+-- O robô manda a lista de uma loja. Campos de detalhe (comentário, marcações, cliente) só vêm quando o robô
+-- leu o detalhe; se não vierem, fica o que já estava guardado.
+create or replace function public.ifood_avaliacoes_gravar(p_chave uuid, p_merchant text, p_itens jsonb)
+returns int language plpgsql security definer set search_path = public as $$
+declare it jsonb; n int := 0; nova boolean; nome_loja text; rid text; nt int;
+begin
+  if not exists (select 1 from public.robo_ifood_chave where id = 1 and chave = p_chave) then
+    raise exception 'Chave do robô inválida';
+  end if;
+  if p_merchant is null or p_merchant !~ '^[A-Za-z0-9-]{1,80}$' then raise exception 'Loja inválida'; end if;
+  if jsonb_typeof(p_itens) is distinct from 'array' or jsonb_array_length(p_itens) > 600 then raise exception 'Lista inválida'; end if;
+  insert into public.ifood_lojas (merchant_id) values (p_merchant) on conflict (merchant_id) do nothing;
+  select coalesce(nome, 'Loja ' || left(p_merchant, 8)) into nome_loja from public.ifood_lojas where merchant_id = p_merchant;
+  for it in select * from jsonb_array_elements(p_itens) loop
+    rid := it->>'id'; nt := (it->>'nota')::int;
+    if rid is null or rid !~ '^[A-Za-z0-9-]{1,80}$' or nt is null or nt not between 1 and 5 or (it->>'avaliada_em') is null then continue; end if;
+    nova := not exists (select 1 from public.ifood_avaliacoes where review_id = rid);
+    insert into public.ifood_avaliacoes as a (review_id, merchant_id, nota, comentario, marcacoes, cliente, pedido_curto, avaliada_em, status, resposta, nota_mudou, versao)
+    values (rid, p_merchant, nt,
+      left(nullif(trim(it->>'comentario'), ''), 1500),
+      coalesce(array(select left(x, 80) from jsonb_array_elements_text(case when jsonb_typeof(it->'marcacoes') = 'array' then it->'marcacoes' else '[]' end) x limit 20), '{}'),
+      left(nullif(trim(it->>'cliente'), ''), 40),
+      left(it->>'pedido_curto', 20), (it->>'avaliada_em')::timestamptz, left(it->>'status', 30),
+      left(nullif(trim(it->>'resposta'), ''), 1500), coalesce((it->>'nota_mudou')::boolean, false), left(it->>'versao', 40))
+    on conflict (review_id) do update set
+      nota = excluded.nota, status = excluded.status, nota_mudou = excluded.nota_mudou, versao = excluded.versao,
+      comentario  = case when it ? 'comentario' then excluded.comentario else a.comentario end,
+      marcacoes   = case when it ? 'marcacoes' then excluded.marcacoes else a.marcacoes end,
+      cliente     = case when it ? 'cliente' then excluded.cliente else a.cliente end,
+      resposta    = case when it ? 'resposta' then excluded.resposta else a.resposta end,
+      atualizada_em = now();
+    n := n + 1;
+    if nova and nt <= 2 and (it->>'avaliada_em')::timestamptz > now() - interval '3 days' then
+      insert into public.avisos (guia, tipo, titulo, texto, chave)
+      values ('ifood', 'avaliacao', '⭐ Avaliação nota ' || nt || ' · ' || left(nome_loja, 60),
+        coalesce(left(nullif(trim(it->>'comentario'), ''), 300), 'Sem comentário.') || coalesce(' · pedido ' || (it->>'pedido_curto'), ''),
+        'aval-' || rid)
+      on conflict (chave) do nothing;
+    end if;
+  end loop;
+  delete from public.ifood_avaliacoes where avaliada_em < now() - interval '180 days';
+  return n;
+end $$;
+revoke all on function public.ifood_avaliacoes_gravar(uuid, text, jsonb) from public, authenticated;
+grant execute on function public.ifood_avaliacoes_gravar(uuid, text, jsonb) to anon;
