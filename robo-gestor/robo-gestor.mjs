@@ -18,7 +18,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '3.1.0';
+const VERSAO = '3.2.0';
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
 const PORTA = 9222;                 // porta de controle do Gestor
 const PORTA_TRAVA = 9333;           // impede dois robôs ao mesmo tempo
@@ -97,7 +97,7 @@ async function conectar(alvo) {
     w.onopen = () => { ws = w; ok(); };
     w.onerror = (e) => erro(new Error('não consegui ligar no Gestor'));
     w.onclose = () => {
-      if (ws === w) { ws = null; conectadoEm = null; log('Ligação com o Gestor caiu.'); }
+      if (ws === w) { ws = null; conectadoEm = null; bearer = null; log('Ligação com o Gestor caiu.'); }
       for (const p of pend.values()) p.erro(new Error('ligação caiu'));
       pend.clear();
     };
@@ -183,6 +183,7 @@ const lojasIfood = {};          // loja -> { ultima, enviadoEm }
 
 function ouvirRede(m) {
   const p = m.params || {};
+  if (m.method === 'Network.requestWillBeSent') { pegarSessao(p.request); return; }
   if (m.method === 'Network.responseReceived') {
     const r = RE_STATUS.exec(p.response?.url || '');
     if (r && p.response.status === 200) {
@@ -226,6 +227,82 @@ async function situacaoLoja(loja, texto) {
   try {
     await rpc('ifood_loja_situacao', { p_chave: P.chave, p_merchant: loja, p_disponivel: s.disponivel, p_estado: s.estado, p_codigos: s.codigos, p_motivo: s.motivo });
   } catch (e) { L.enviadoEm = 0; L.ultima = ''; log('Painel (situação da loja):', e.message); }
+}
+
+// ---------------- avaliações dos clientes ----------------
+// O Gestor já manda ao iFood, em cada consulta, o "crachá" (Bearer) da sessão logada. O robô usa esse mesmo
+// crachá para ler as avaliações. Fica SÓ na memória (nunca gravado, nunca vai ao Painel nem ao registro),
+// é descartado quando a ligação cai e não é usado se o Gestor passou 3 minutos sem consultar o iFood.
+const IFOOD_API = 'https://merchant-api.ifood.com.br';
+const RE_LOJA = /^https:\/\/merchant-api\.ifood\.com\.br\/merchant\/v1\.0\/merchants\/([A-Za-z0-9-]{1,80})\//;
+const AVAL_INTERVALO = 2 * 3600e3;   // lê de 2 em 2 horas
+let bearer = null, bearerEm = 0;
+const lojasVistas = new Set();
+
+function pegarSessao(req) {
+  const url = req?.url || '';
+  if (!url.startsWith(IFOOD_API + '/')) return;
+  const l = RE_LOJA.exec(url); if (l && lojasVistas.size < 20) lojasVistas.add(l[1]);
+  const h = req.headers || {}, a = h.Authorization || h.authorization;
+  if (typeof a === 'string' && /^bearer [A-Za-z0-9._~+\/=-]{20,4000}$/i.test(a)) { bearer = a; bearerEm = Date.now(); }
+}
+
+async function ifoodGet(caminho) {
+  const r = await fetch(IFOOD_API + caminho, { headers: { Authorization: bearer, Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error('iFood respondeu ' + r.status);
+  return r.json();
+}
+
+function detalheAval(d) {
+  const resp = (Array.isArray(d.replies) ? d.replies : []).map((x) => x && (x.text || x.message || x.reply)).filter((x) => typeof x === 'string' && x.trim());
+  return {
+    comentario: typeof d.comment === 'string' ? d.comment.slice(0, 1500) : '',
+    cliente: String(d.customerName || '').trim().split(/\s+/)[0].slice(0, 40),   // só o primeiro nome
+    marcacoes: (Array.isArray(d.questions) ? d.questions : []).flatMap((q) => (Array.isArray(q?.answers) ? q.answers : []).map((a) => a?.title))
+      .filter((x) => typeof x === 'string' && x.trim()).map((x) => x.slice(0, 80)).slice(0, 20),
+    resposta: (resp[resp.length - 1] || '').slice(0, 1500),
+  };
+}
+
+async function lerAvaliacoes() {
+  if (new Date().getHours() < 8) return;
+  if (!bearer || Date.now() - bearerEm > 3 * 60000 || !lojasVistas.size) return;
+  if (Date.now() - (dados.avalLidaEm || 0) < AVAL_INTERVALO) return;
+  dados.avalLidaEm = Date.now(); gravar();
+  const antes = dados.avalVersoes || {}, depois = {};
+  const ate = new Date().toISOString(), de = new Date(Date.now() - 7 * 864e5).toISOString();
+  for (const loja of lojasVistas) {
+    try {
+      const itens = [], vers = {};
+      for (let pg = 1; pg <= 10; pg++) {
+        const j = await ifoodGet(`/review/v2.0/merchants/${loja}/reviews?page=${pg}&pageSize=50&addCount=true&dateFrom=${encodeURIComponent(de)}&dateTo=${encodeURIComponent(ate)}&sort=DESC&sortBy=CREATED_AT`);
+        const revs = Array.isArray(j?.reviews) ? j.reviews : [];
+        for (const r of revs) {
+          if (!r || typeof r.id !== 'string' || !/^[A-Za-z0-9-]{1,80}$/.test(r.id)) continue;
+          const it = { id: r.id, nota: r.score, avaliada_em: r.createdAt, status: String(r.status || '').slice(0, 30), pedido_curto: String(r.order?.shortId || '').slice(0, 20) || null, nota_mudou: !!r.hasScoreChanged, versao: String(r.version || '').slice(0, 40) };
+          const ver = `${r.version}|${r.status}|${(r.replies || []).length}`;
+          if (antes[r.id] !== ver) {   // nova ou mudou: lê o detalhe (comentário, marcações, resposta)
+            try { Object.assign(it, detalheAval(await ifoodGet(`/review/v2.0/merchants/${loja}/reviews/${r.id}`))); vers[r.id] = ver; } catch (e) { if (/ 40[13]/.test(e.message)) throw e; }
+            await sleep(400);
+          } else vers[r.id] = ver;
+          itens.push(it);
+        }
+        if (revs.length < 50 || pg >= (Number(j?.pageCount) || 1)) break;
+        await sleep(800);
+      }
+      if (itens.length) {
+        const n = await rpc('ifood_avaliacoes_gravar', { p_chave: P.chave, p_merchant: loja, p_itens: itens });
+        log(`Avaliações da loja ${loja.slice(0, 8)}: ${n} lidas.`);
+      }
+      Object.assign(depois, vers);
+    } catch (e) {
+      log(`Avaliações da loja ${loja.slice(0, 8)}:`, e.message);
+      for (const k in antes) if (!(k in depois)) depois[k] = antes[k];   // mantém o que já tinha sido lido
+      if (/ 40[13]/.test(e.message)) { bearer = null; dados.avalLidaEm = Date.now() - AVAL_INTERVALO + 10 * 60000; break; } // tenta de novo em 10 min
+    }
+    await sleep(1500);
+  }
+  dados.avalVersoes = depois; gravar();
 }
 
 // ---------------- colocar o robô dentro da tela ----------------
@@ -382,6 +459,7 @@ async function vigiar() {
 log(`Robô de Mensagens (programa) versão ${VERSAO} iniciado.`);
 setInterval(sinalDeVida, 30000);
 setInterval(() => vigiar().catch(() => {}), 60000);
+setInterval(() => lerAvaliacoes().catch((e) => log('Avaliações:', e.message)), 60000);
 sinalDeVida();
 
 while (true) {

@@ -847,6 +847,26 @@
   .at-acoes{display:flex;gap:6px;flex-wrap:wrap}
   .es-info{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
   @media (max-width:640px){.es-frl{grid-template-columns:1fr 78px 78px 28px}}
+  .av-resumo{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0}
+  .av-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+  .av-card b{font-weight:600;font-size:14px}
+  .av-media{font:600 26px var(--display);color:var(--good)} .av-media i{font-style:normal;font-size:20px;color:#F5A623}
+  .av-media.ruim{color:var(--red)}
+  .av-card small{color:var(--muted)} .av-card em{font-style:normal;color:var(--red);font-weight:600}
+  .av-filtros{margin:6px 0 12px}
+  .av-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .av-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .av-item.n1,.av-item.n2{border-color:var(--red);background:var(--soft)}
+  .av-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .av-est{color:#F5A623;font-size:18px;letter-spacing:1px}
+  .av-tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#FFF1D6;color:#8A5A00}
+  .av-tag.cinza{background:var(--neutral);color:var(--muted)}
+  .av-quem{display:block;color:var(--muted);margin-top:2px}
+  .av-com{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .av-com.vazio{color:var(--muted);font-style:italic}
+  .av-marcas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .av-marcas span{font-size:12px;background:var(--neutral);border-radius:999px;padding:3px 9px}
+  .av-resp{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--good);background:var(--soft);border-radius:6px;font-size:14px}
   .mais-dlg{margin:auto 0 0;width:100%;max-width:none;max-height:85vh;border:0;border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);box-sizing:border-box}
   .mais-dlg::backdrop{background:rgba(0,0,0,.5)}
   .mais-top{display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px;font:600 17px var(--display)}
@@ -1002,6 +1022,21 @@
         <ul class="il-lista" id="ilLista"><li><div><small>Carregando…</small></div></li></ul>
         <h3 class="il-h3">Fechamentos dentro do horário</h3>
         <ul class="rlist" id="ilHist"></ul>
+      </section>
+      <section class="panel" id="avBox" style="margin-bottom:16px">
+        <div class="meta-top" style="align-items:flex-end;flex-wrap:wrap;gap:8px">
+          <div><h2 style="margin:0">Avaliações dos clientes</h2><p class="sub" style="margin:4px 0 0" id="avSub"></p></div>
+          <select id="avLoja" aria-label="Loja" style="width:auto;margin:0"></select>
+        </div>
+        <div class="av-resumo" id="avResumo"></div>
+        <div class="os-abas av-filtros" role="tablist" aria-label="Filtrar avaliações" id="avFiltros">
+          <button type="button" role="tab" data-avf="todas" aria-selected="true">Todas <span class="os-cont"></span></button>
+          <button type="button" role="tab" data-avf="baixas" aria-selected="false">Nota ≤ 3 <span class="os-cont"></span></button>
+          <button type="button" role="tab" data-avf="coment" aria-selected="false">Comentário <span class="os-cont"></span></button>
+          <button type="button" role="tab" data-avf="aguard" aria-selected="false">Sem resposta <span class="os-cont"></span></button>
+        </div>
+        <ul class="av-lista" id="avLista"><li class="empty">Carregando…</li></ul>
+        <button class="btn-leve hidden" type="button" id="avMais" style="margin-top:10px">Mostrar mais</button>
       </section>
       <section class="panel rhero" id="rHero" data-e="nunca">
         <div class="rbot" aria-hidden="true"><svg viewBox="0 0 70 70"><line x1="35" y1="6" x2="35" y2="16" stroke="#6E6866" stroke-width="3"/><circle class="luz" cx="35" cy="6" r="5"/><rect x="12" y="16" width="46" height="36" rx="10" fill="#D9DEE3" stroke="#8B95A0" stroke-width="2.5"/><rect x="18" y="24" width="34" height="18" rx="6" fill="#2B2F36"/><circle class="olho" cx="28" cy="33" r="4"/><circle class="olho" cx="42" cy="33" r="4"/><rect x="20" y="52" width="30" height="16" rx="5" fill="#C8102E"/></svg></div>
@@ -2052,7 +2087,7 @@ function atualizarAba() {
   if (abaAtual === 'vendas') carregar().catch((e) => { setStatus('bad', 'Não foi possível carregar os dados'); console.error(e); });
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.carregar();
-  else if (abaAtual === 'ifood') { robo.carregar().catch(console.error); il.carregar().catch(console.error); }
+  else if (abaAtual === 'ifood') { robo.carregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); }
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
   else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
   else if (abaAtual === 'os') os.carregar();
@@ -4898,6 +4933,75 @@ $('atFaltas').addEventListener('click', (ev) => {
 });
 $('esAtestado').addEventListener('click', () => { const c = es.cel; $('dlgEs').close(); at.abrir(null, { pessoa_id: c.pid, data: c.d }); });
 
+// ================= AVALIAÇÕES DOS CLIENTES (iFood) =================
+// O robô do PC da loja lê as avaliações de 2 em 2 horas; aqui só mostramos o que está guardado.
+function avDemo() {
+  const h = Date.now(), lojas = demoSino().lojas.map((l) => l.merchant_id);
+  const c = [
+    [5, 'Ana', 'Chegou quentinho e muito bem embalado. Yakisoba perfeito!', ['Comida saborosa', 'Embalagem caprichada'], 'PUBLISHED'],
+    [2, 'Rafael', 'Demorou mais de 1 hora e o frango veio frio.', ['Entrega demorada', 'Comida fria'], 'NOT_REPLIED'],
+    [4, 'Juliana', '', ['Comida saborosa'], 'PUBLISHED'],
+    [5, 'Marcos', 'Melhor rolinho primavera da região.', [], 'PUBLISHED'],
+    [3, 'Patrícia', 'Gostoso, mas veio faltando o molho.', ['Pedido incompleto'], 'NOT_REPLIED'],
+    [5, 'Bruno', '', [], 'PUBLISHED'],
+    [1, 'Carla', 'Pedido errado, veio outro prato.', ['Pedido errado'], 'NOT_REPLIED'],
+  ];
+  return c.map(([nota, cliente, comentario, marcacoes, status], i) => ({ review_id: 'demo' + i, merchant_id: lojas[i % 2 === 0 ? 0 : Math.min(1, lojas.length - 1)], nota, cliente, comentario, marcacoes, status,
+    pedido_curto: String(4100 + i * 37), avaliada_em: new Date(h - (i * 9 + 2) * 3600e3).toISOString(), resposta: i === 0 ? 'Obrigado, Ana! Ficamos felizes que gostou.' : null, atualizada_em: new Date(h - 40 * 60e3).toISOString() }));
+}
+
+const AV_FILTROS = { todas: () => true, baixas: (a) => a.nota <= 3, coment: (a) => !!(a.comentario || '').trim(), aguard: (a) => a.status === 'NOT_REPLIED' };
+const av = {
+  lista: [], filtro: 'todas', loja: '', mostrar: 30, lidoEm: 0,
+  async carregar(forcar) {
+    if (!forcar && Date.now() - this.lidoEm < 5 * 60e3 && this.lista.length) { this.render(); return; }
+    if (DEMO) { if (!this.lista.length) this.lista = avDemo(); }
+    else {
+      const desde = new Date(Date.now() - 30 * 864e5).toISOString();
+      const r = await sb.from('ifood_avaliacoes').select('review_id,merchant_id,nota,comentario,marcacoes,cliente,pedido_curto,avaliada_em,status,resposta,nota_mudou,atualizada_em')
+        .gte('avaliada_em', desde).order('avaliada_em', { ascending: false }).limit(1000);
+      if (r.error) { console.error(r.error); $('avLista').innerHTML = `<li class="empty">${/relation|does not exist|schema cache/.test(r.error.message || '') ? 'Falta preparar o banco de dados (passo do administrador).' : 'Não consegui carregar as avaliações.'}</li>`; return; }
+      this.lista = r.data || [];
+    }
+    this.lidoEm = Date.now();
+    this.render();
+  },
+  estrelas: (n) => '★'.repeat(n) + '☆'.repeat(5 - n),
+  render() {
+    const L = this.lista, sete = Date.now() - 7 * 864e5;
+    const lojas = [...new Set(L.map((a) => a.merchant_id))];
+    const antes = $('avLoja').value;
+    $('avLoja').innerHTML = `<option value="">Todas as lojas</option>` + lojas.map((m) => `<option value="${esc(m)}">${esc(il.nome(m))}</option>`).join('');
+    $('avLoja').value = lojas.includes(antes) ? antes : '';
+    this.loja = $('avLoja').value;
+    $('avLoja').classList.toggle('hidden', lojas.length < 2);
+    const ult = L.reduce((m, a) => Math.max(m, new Date(a.atualizada_em).getTime()), 0);
+    $('avSub').textContent = L.length ? `Últimos 30 dias · o robô lê de 2 em 2 horas · última leitura ${idadeTxt(new Date(ult).toISOString())}` : '';
+    // resumo dos últimos 7 dias por loja
+    const res = lojas.map((m) => {
+      const s = L.filter((a) => a.merchant_id === m && new Date(a.avaliada_em).getTime() >= sete);
+      const media = s.length ? s.reduce((t, a) => t + a.nota, 0) / s.length : 0;
+      return { m, n: s.length, media, baixas: s.filter((a) => a.nota <= 3).length, aguard: L.filter((a) => a.merchant_id === m && a.status === 'NOT_REPLIED').length };
+    }).filter((x) => x.n || x.aguard).sort((a, b) => b.n - a.n);
+    $('avResumo').innerHTML = res.map((x) => `<div class="av-card"><b>${esc(il.nome(x.m))}</b><span class="av-media ${x.media && x.media < 4.5 ? 'ruim' : ''}">${x.n ? x.media.toFixed(2).replace('.', ',') : '—'} <i>★</i></span><small>${x.n} avaliaç${x.n === 1 ? 'ão' : 'ões'} em 7 dias${x.baixas ? ` · <em>${x.baixas} nota ≤ 3</em>` : ''}${x.aguard ? ` · ${x.aguard} aguardando resposta` : ''}</small></div>`).join('');
+    const cont = Object.fromEntries(Object.entries(AV_FILTROS).map(([k, f]) => [k, L.filter((a) => (!this.loja || a.merchant_id === this.loja) && f(a)).length]));
+    document.querySelectorAll('#avFiltros [data-avf]').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.avf === this.filtro)); b.querySelector('span').textContent = cont[b.dataset.avf] ? cont[b.dataset.avf] : ''; });
+    const vis = L.filter((a) => (!this.loja || a.merchant_id === this.loja) && AV_FILTROS[this.filtro](a));
+    vis.sort((a, b) => this.filtro === 'todas' ? 0 : a.nota - b.nota || new Date(b.avaliada_em) - new Date(a.avaliada_em));
+    $('avLista').innerHTML = vis.length ? vis.slice(0, this.mostrar).map((a) => `<li class="av-item n${a.nota}">
+      <div class="av-top"><span class="av-est" aria-label="Nota ${a.nota} de 5">${this.estrelas(a.nota)}</span>${a.status === 'NOT_REPLIED' ? '<span class="av-tag">Aguardando resposta</span>' : ''}${a.nota_mudou ? '<span class="av-tag cinza">nota mudou</span>' : ''}</div>
+      <small class="av-quem">${esc(a.cliente || 'Cliente')}${a.pedido_curto ? ' · pedido ' + esc(a.pedido_curto) : ''} · ${esc(il.nome(a.merchant_id))} · ${quando(a.avaliada_em)}</small>
+      ${(a.comentario || '').trim() ? `<p class="av-com">${esc(a.comentario)}</p>` : '<p class="av-com vazio">Sem comentário.</p>'}
+      ${(a.marcacoes || []).length ? `<div class="av-marcas">${a.marcacoes.map((m) => `<span>${esc(m)}</span>`).join('')}</div>` : ''}
+      ${a.resposta ? `<p class="av-resp"><b>Resposta da loja:</b> ${esc(a.resposta)}</p>` : ''}</li>`).join('')
+      : `<li class="empty">${L.length ? 'Nenhuma avaliação neste filtro.' : 'Ainda não chegou nenhuma avaliação. O robô do PC da loja lê de 2 em 2 horas (das 8h à meia-noite).'}</li>`;
+    $('avMais').classList.toggle('hidden', vis.length <= this.mostrar);
+  },
+};
+$('avFiltros').addEventListener('click', (ev) => { const b = ev.target.closest('[data-avf]'); if (!b) return; av.filtro = b.dataset.avf; av.mostrar = 30; av.render(); });
+$('avLoja').addEventListener('change', () => { av.mostrar = 30; av.render(); });
+$('avMais').addEventListener('click', () => { av.mostrar += 30; av.render(); });
+
 // ================= SINO DE AVISOS + LOJAS NO iFOOD =================
 // O robô do PC da loja manda a situação de cada loja do iFood; o banco cria os avisos
 // (fechada no horário por 10 min / reaberta). Aqui: o sino no topo e o quadro na Sala iFood.
@@ -5213,7 +5317,7 @@ setInterval(() => {
   if (abaAtual === 'vendas') carregar().catch(console.error);
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
-  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); }
+  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); }
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
 }, 120000);
 document.addEventListener('visibilitychange', () => {
@@ -5221,7 +5325,7 @@ document.addEventListener('visibilitychange', () => {
   if (abaAtual === 'vendas') carregar().catch(console.error);
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
-  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); }
+  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); }
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
 });
 // ---------- Aplicativo instalável ----------
