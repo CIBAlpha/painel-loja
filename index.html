@@ -867,6 +867,13 @@
   .av-marcas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .av-marcas span{font-size:12px;background:var(--neutral);border-radius:999px;padding:3px 9px}
   .av-resp{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--good);background:var(--soft);border-radius:6px;font-size:14px}
+  .av-acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+  .av-env{color:var(--muted)} .av-env.ok{color:var(--good);font-weight:600} .av-env.erro{color:var(--red);font-weight:600}
+  .av-sugs{display:grid;gap:8px;margin:8px 0}
+  .av-sug{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;cursor:pointer}
+  .av-sug:hover,.av-sug[aria-pressed="true"]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+  .av-conta{font-size:12px;color:var(--muted);text-align:right;margin-top:-6px}
+  .av-conta.ruim{color:var(--red)}
   .mais-dlg{margin:auto 0 0;width:100%;max-width:none;max-height:85vh;border:0;border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);box-sizing:border-box}
   .mais-dlg::backdrop{background:rgba(0,0,0,.5)}
   .mais-top{display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px;font:600 17px var(--display)}
@@ -1535,6 +1542,24 @@
       <button class="btn" type="submit" id="eqBtn">Salvar</button>
       <button class="btn-leve" type="button" data-fechar="dlgEq">Cancelar</button>
       <button class="btn-leve eq-apagar hidden" type="button" id="eqApagar">Excluir cadastro (erro de cadastro)</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="dlg" id="dlgAvResp" aria-labelledby="dlgAvRespTit">
+  <form id="fAvResp" autocomplete="off" novalidate>
+    <h3 id="dlgAvRespTit">Responder avaliação</h3>
+    <div class="es-info" id="avRespInfo"></div>
+    <button class="btn-leve" type="button" id="avSugerir">✨ Sugerir respostas com IA</button>
+    <p class="sub" style="margin:4px 0 0">A IA recebe só a nota, o comentário e as marcações (sem o nome do cliente). Toque numa sugestão para usar e depois ajuste se quiser.</p>
+    <div class="av-sugs" id="avSugs"></div>
+    <label for="avTexto">Sua resposta</label>
+    <textarea id="avTexto" maxlength="300" rows="4"></textarea>
+    <div class="av-conta" id="avConta">0/300</div>
+    <p class="sub" style="margin:4px 0 0">Não peça contato (chat, WhatsApp, telefone): no iFood o cliente não consegue responder à resposta da loja. A resposta fica pública.</p>
+    <div class="err" id="avRespErr" role="alert" style="margin:10px 0 0"></div>
+    <div class="dlg-acoes">
+      <button class="btn" type="submit" id="avEnviar">Enviar para o iFood</button>
+      <button class="btn-leve" type="button" data-fechar="dlgAvResp">Cancelar</button>
     </div>
   </form>
 </dialog>
@@ -4950,7 +4975,12 @@ function avDemo() {
     pedido_curto: String(4100 + i * 37), avaliada_em: new Date(h - (i * 9 + 2) * 3600e3).toISOString(), resposta: i === 0 ? 'Obrigado, Ana! Ficamos felizes que gostou.' : null, atualizada_em: new Date(h - 40 * 60e3).toISOString() }));
 }
 
-const AV_FILTROS = { todas: () => true, baixas: (a) => a.nota <= 3, coment: (a) => !!(a.comentario || '').trim(), aguard: (a) => a.status === 'NOT_REPLIED' };
+// Dá para responder: o iFood diz NOT_REPLIED, a loja ainda não respondeu e não há envio em andamento/feito
+const avAberta = (a) => a.status === 'NOT_REPLIED' && !a.resposta && a.envio_situacao !== 'enviada';
+const AV_PROIBIDO = /(\bchat\b|whats|\bzap|telefone|celular|\bligu[ea]\b|liga[cç][aã]o|e-?mail|fale conosco|fale com a gente|entre em contato|\bcontate|\bcontat[ea] (a gente|a loja|o restaurante)|nos conte|mais detalhes|envie (uma )?mensagem|mande (uma )?mensagem|direct|instagram|\binsta\b|https?:\/\/|www\.|@|\d{4,})/i;
+const avProblema = (t) => t.length < 10 ? 'A resposta precisa ter pelo menos 10 letras.' : t.length > 300 ? 'No máximo 300 letras.'
+  : AV_PROIBIDO.test(t) ? 'Não peça contato nem coloque telefone, e-mail ou site: no iFood o cliente não consegue responder à resposta da loja.' : null;
+const AV_FILTROS = { todas: () => true, baixas: (a) => a.nota <= 3, coment: (a) => !!(a.comentario || '').trim(), aguard: (a) => avAberta(a) };
 const av = {
   lista: [], filtro: 'todas', loja: '', mostrar: 30, lidoEm: 0,
   async carregar(forcar) {
@@ -4958,7 +4988,7 @@ const av = {
     if (DEMO) { if (!this.lista.length) this.lista = avDemo(); }
     else {
       const desde = new Date(Date.now() - 30 * 864e5).toISOString();
-      const r = await sb.from('ifood_avaliacoes').select('review_id,merchant_id,nota,comentario,marcacoes,cliente,pedido_curto,avaliada_em,status,resposta,nota_mudou,atualizada_em')
+      const r = await sb.from('ifood_avaliacoes').select('review_id,merchant_id,nota,comentario,marcacoes,cliente,pedido_curto,avaliada_em,status,resposta,nota_mudou,atualizada_em,sugestoes,envio_texto,envio_situacao,envio_erro,envio_por,envio_pedido_em')
         .gte('avaliada_em', desde).order('avaliada_em', { ascending: false }).limit(1000);
       if (r.error) { console.error(r.error); $('avLista').innerHTML = `<li class="empty">${/relation|does not exist|schema cache/.test(r.error.message || '') ? 'Falta preparar o banco de dados (passo do administrador).' : 'Não consegui carregar as avaliações.'}</li>`; return; }
       this.lista = r.data || [];
@@ -4967,6 +4997,64 @@ const av = {
     this.render();
   },
   estrelas: (n) => '★'.repeat(n) + '☆'.repeat(5 - n),
+  acoes(a) {
+    const por = a.envio_por ? ` · por ${esc(a.envio_por)}` : '';
+    if (a.envio_situacao === 'na fila') return `<div class="av-acoes"><span class="av-env">⏳ Na fila: o robô publica em instantes${por}</span><button type="button" class="btn-leve" data-avcanc="${esc(a.review_id)}">Cancelar</button></div>`;
+    if (a.envio_situacao === 'enviando') return `<div class="av-acoes"><span class="av-env">⏳ Publicando no iFood…${por}</span></div>`;
+    if (a.envio_situacao === 'enviada') return `<div class="av-acoes"><span class="av-env ok">✓ Publicada no iFood${por}</span></div>`;
+    if (a.envio_situacao === 'falhou') return `<div class="av-acoes"><span class="av-env erro">⚠ Não publicou: ${esc(a.envio_erro || 'erro')}</span>${avAberta(a) ? `<button type="button" class="btn-leve" data-avresp="${esc(a.review_id)}">Tentar de novo</button>` : ''}<button type="button" class="btn-leve" data-avcanc="${esc(a.review_id)}">Descartar</button></div>`;
+    return avAberta(a) ? `<div class="av-acoes"><button type="button" class="btn-copiar" data-avresp="${esc(a.review_id)}">Responder</button></div>` : '';
+  },
+  atual: null,
+  abrirResp(id) {
+    const a = this.lista.find((x) => x.review_id === id); if (!a) return;
+    this.atual = a;
+    $('avRespInfo').innerHTML = `<span class="av-est">${this.estrelas(a.nota)}</span> · ${esc(il.nome(a.merchant_id))} · ${quando(a.avaliada_em)}<br>${(a.comentario || '').trim() ? esc(a.comentario) : '<i>Sem comentário.</i>'}${(a.marcacoes || []).length ? '<br><small>' + a.marcacoes.map(esc).join(' · ') + '</small>' : ''}`;
+    $('avTexto').value = a.envio_situacao === 'falhou' ? (a.envio_texto || '') : '';
+    this.mostrarSugs(a.sugestoes || []);
+    $('avRespErr').textContent = ''; this.contar();
+    $('dlgAvResp').showModal();
+  },
+  mostrarSugs(l) {
+    $('avSugs').innerHTML = l.map((s, i) => `<button type="button" class="av-sug" data-avsug="${i}" aria-pressed="false">${esc(s)}</button>`).join('');
+    this.sugs = l;
+  },
+  contar() { const n = $('avTexto').value.trim().length; $('avConta').textContent = `${n}/300`; $('avConta').classList.toggle('ruim', n > 0 && (n < 10 || n > 300)); },
+  async sugerir() {
+    const a = this.atual; if (!a) return;
+    const b = $('avSugerir'); b.disabled = true; b.textContent = 'Pensando…'; $('avRespErr').textContent = '';
+    try {
+      let l;
+      if (DEMO) { await new Promise((r) => setTimeout(r, 600)); l = ['Olá! Sentimos muito pela experiência. Vamos rever o tempo de preparo e a embalagem para que seu próximo pedido chegue como deve.', 'Obrigado pela avaliação. Lamentamos que o pedido não tenha chegado do jeito certo; já passamos o seu relato para a cozinha.', 'Olá! Pedimos desculpas pelo ocorrido. Sua opinião nos ajuda a melhorar e esperamos ter a chance de atender você melhor.']; }
+      else {
+        const { data, error } = await sb.functions.invoke('sugerir-resposta', { body: { review_id: a.review_id } });
+        if (error) { let m = 'A IA não conseguiu sugerir agora.'; try { m = (await error.context.json()).erro || m; } catch {} throw new Error(m); }
+        l = data.sugestoes || [];
+      }
+      a.sugestoes = l; this.mostrarSugs(l);
+    } catch (e) { $('avRespErr').textContent = e.message; }
+    finally { b.disabled = false; b.textContent = '✨ Sugerir de novo'; }
+  },
+  async enviar() {
+    const a = this.atual; if (!a) return;
+    const texto = $('avTexto').value.replace(/\s+/g, ' ').trim(), prob = avProblema(texto);
+    if (prob) { $('avRespErr').textContent = prob; return; }
+    $('avEnviar').disabled = true;
+    try {
+      if (DEMO) { Object.assign(a, { envio_texto: texto, envio_situacao: 'na fila', envio_por: eu.nome }); setTimeout(() => { Object.assign(a, { envio_situacao: 'enviada', resposta: texto, status: 'PUBLISHED' }); this.render(); }, 4000); }
+      else { const r = await sb.rpc('ifood_avaliacao_responder', { p_review: a.review_id, p_texto: texto }); if (r.error) throw r.error; }
+      $('dlgAvResp').close(); aviso('Resposta na fila: o robô publica no iFood em instantes.');
+      await this.carregar(true);
+    } catch (e) { $('avRespErr').textContent = e.message || 'Não consegui enviar.'; }
+    finally { $('avEnviar').disabled = false; }
+  },
+  async cancelar(id) {
+    try {
+      if (DEMO) { const a = this.lista.find((x) => x.review_id === id); Object.assign(a, { envio_situacao: null, envio_texto: null }); }
+      else { const r = await sb.rpc('ifood_avaliacao_cancelar', { p_review: id }); if (r.error) throw r.error; }
+      await this.carregar(true);
+    } catch (e) { aviso(e.message || 'Não consegui cancelar.'); }
+  },
   render() {
     const L = this.lista, sete = Date.now() - 7 * 864e5;
     const lojas = [...new Set(L.map((a) => a.merchant_id))];
@@ -4993,14 +5081,29 @@ const av = {
       <small class="av-quem">${esc(a.cliente || 'Cliente')}${a.pedido_curto ? ' · pedido ' + esc(a.pedido_curto) : ''} · ${esc(il.nome(a.merchant_id))} · ${quando(a.avaliada_em)}</small>
       ${(a.comentario || '').trim() ? `<p class="av-com">${esc(a.comentario)}</p>` : '<p class="av-com av-sem">Sem comentário.</p>'}
       ${(a.marcacoes || []).length ? `<div class="av-marcas">${a.marcacoes.map((m) => `<span>${esc(m)}</span>`).join('')}</div>` : ''}
-      ${a.resposta ? `<p class="av-resp"><b>Resposta da loja:</b> ${esc(a.resposta)}</p>` : ''}</li>`).join('')
+      ${a.resposta ? `<p class="av-resp"><b>Resposta da loja:</b> ${esc(a.resposta)}</p>` : ''}${this.acoes(a)}</li>`).join('')
       : `<li class="empty">${L.length ? 'Nenhuma avaliação neste filtro.' : 'Ainda não chegou nenhuma avaliação. O robô do PC da loja lê de 2 em 2 horas (das 8h à meia-noite).'}</li>`;
     $('avMais').classList.toggle('hidden', vis.length <= this.mostrar);
+    clearTimeout(this._t);
+    if (!DEMO && L.some((a) => a.envio_situacao === 'na fila' || a.envio_situacao === 'enviando'))
+      this._t = setTimeout(() => { if (abaAtual === 'ifood' && !$('dlgAvResp').open) this.carregar(true).catch(console.error); }, 15000);
   },
 };
 $('avFiltros').addEventListener('click', (ev) => { const b = ev.target.closest('[data-avf]'); if (!b) return; av.filtro = b.dataset.avf; av.mostrar = 30; av.render(); });
 $('avLoja').addEventListener('change', () => { av.mostrar = 30; av.render(); });
 $('avMais').addEventListener('click', () => { av.mostrar += 30; av.render(); });
+$('avLista').addEventListener('click', (ev) => {
+  const r = ev.target.closest('[data-avresp]'), c = ev.target.closest('[data-avcanc]');
+  if (r) av.abrirResp(r.dataset.avresp); else if (c) av.cancelar(c.dataset.avcanc);
+});
+$('avSugerir').addEventListener('click', () => av.sugerir());
+$('avSugs').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-avsug]'); if (!b) return;
+  $('avTexto').value = av.sugs[Number(b.dataset.avsug)] || ''; av.contar();
+  document.querySelectorAll('#avSugs [data-avsug]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+});
+$('avTexto').addEventListener('input', () => av.contar());
+$('fAvResp').addEventListener('submit', (ev) => { ev.preventDefault(); av.enviar(); });
 
 // ================= SINO DE AVISOS + LOJAS NO iFOOD =================
 // O robô do PC da loja manda a situação de cada loja do iFood; o banco cria os avisos

@@ -1557,3 +1557,98 @@ begin
 end $$;
 revoke all on function public.ifood_avaliacoes_gravar(uuid, text, jsonb) from public, authenticated;
 grant execute on function public.ifood_avaliacoes_gravar(uuid, text, jsonb) to anon;
+
+-- 20) Responder avaliações do iFood (guia "ifood")
+--    * A pessoa escreve (ou escolhe uma das 3 sugestões da IA, função "sugerir-resposta") e toca em Enviar:
+--      a resposta entra na fila (envio_situacao = 'na fila'); o robô do PC da loja publica no iFood e confirma.
+--    * Regras da resposta (aqui no banco, além da tela): 10 a 300 letras e NUNCA pedir contato
+--      (no iFood o cliente não consegue responder à resposta da loja).
+--    * Só avaliação que o iFood marca como NOT_REPLIED e ainda sem resposta da loja.
+alter table public.ifood_avaliacoes add column if not exists sugestoes text[] not null default '{}';
+alter table public.ifood_avaliacoes add column if not exists sugerido_em timestamptz;
+alter table public.ifood_avaliacoes add column if not exists envio_texto text check (envio_texto is null or char_length(envio_texto) between 10 and 300);
+alter table public.ifood_avaliacoes add column if not exists envio_situacao text check (envio_situacao is null or envio_situacao in ('na fila','enviando','enviada','falhou'));
+alter table public.ifood_avaliacoes add column if not exists envio_erro text check (char_length(envio_erro) <= 200);
+alter table public.ifood_avaliacoes add column if not exists envio_por text;
+alter table public.ifood_avaliacoes add column if not exists envio_uid uuid;
+alter table public.ifood_avaliacoes add column if not exists envio_pedido_em timestamptz;
+alter table public.ifood_avaliacoes add column if not exists envio_em timestamptz;
+
+-- Confere o texto; devolve null se está tudo certo, ou o motivo
+create or replace function public.ifood_resposta_problema(t text)
+returns text language sql immutable set search_path = public as $$
+  select case
+    when t is null or char_length(trim(t)) < 10 then 'A resposta precisa ter pelo menos 10 letras.'
+    when char_length(trim(t)) > 300 then 'A resposta pode ter no máximo 300 letras.'
+    when lower(t) ~ '(\mchat\M|whats|\mzap|telefone|celular|\mligu[ea]\M|liga[cç][aã]o|e-?mail|fale conosco|fale com a gente|entre em contato|\mcontate|\mcontat[ea] (a gente|a loja|o restaurante)|nos conte|mais detalhes|envie (uma )?mensagem|mande (uma )?mensagem|direct|instagram|insta\M|https?://|www\.|@|\d{4,})'
+      then 'Não peça contato nem coloque telefone, e-mail ou site: no iFood o cliente não consegue responder à resposta da loja.'
+    else null end;
+$$;
+grant execute on function public.ifood_resposta_problema(text) to authenticated, anon;
+
+create or replace function public.ifood_avaliacao_responder(p_review text, p_texto text)
+returns void language plpgsql security definer set search_path = public as $$
+declare a public.ifood_avaliacoes; prob text; t text := trim(regexp_replace(coalesce(p_texto, ''), '\s+', ' ', 'g'));
+begin
+  if not public.tenho_guia('ifood') then raise exception 'Sem permissão.'; end if;
+  select * into a from public.ifood_avaliacoes where review_id = p_review for update;
+  if not found then raise exception 'Avaliação não encontrada.'; end if;
+  if a.status is distinct from 'NOT_REPLIED' or a.resposta is not null then raise exception 'Esta avaliação não aceita mais resposta.'; end if;
+  if a.envio_situacao in ('na fila', 'enviando', 'enviada') then raise exception 'Já existe uma resposta para esta avaliação (%).', a.envio_situacao; end if;
+  prob := public.ifood_resposta_problema(t);
+  if prob is not null then raise exception '%', prob; end if;
+  update public.ifood_avaliacoes set envio_texto = t, envio_situacao = 'na fila', envio_erro = null, envio_em = null,
+    envio_por = (select coalesce(nome, email) from public.usuarios where user_id = auth.uid()), envio_uid = auth.uid(), envio_pedido_em = now()
+   where review_id = p_review;
+end $$;
+revoke all on function public.ifood_avaliacao_responder(text, text) from public, anon;
+grant execute on function public.ifood_avaliacao_responder(text, text) to authenticated;
+
+create or replace function public.ifood_avaliacao_cancelar(p_review text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.tenho_guia('ifood') then raise exception 'Sem permissão.'; end if;
+  update public.ifood_avaliacoes set envio_situacao = null, envio_texto = null, envio_erro = null
+   where review_id = p_review and envio_situacao in ('na fila', 'falhou');
+  if not found then raise exception 'Não dá mais para cancelar: o robô já está enviando.'; end if;
+end $$;
+revoke all on function public.ifood_avaliacao_cancelar(text) from public, anon;
+grant execute on function public.ifood_avaliacao_cancelar(text) to authenticated;
+
+-- Robô: pega a fila (e marca como "enviando")
+create or replace function public.ifood_respostas_fila(p_chave uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r jsonb;
+begin
+  if not exists (select 1 from public.robo_ifood_chave where id = 1 and chave = p_chave) then raise exception 'Chave do robô inválida'; end if;
+  -- "enviando" há mais de 30 min sem resposta do robô: não sabemos se entrou
+  update public.ifood_avaliacoes set envio_situacao = 'falhou', envio_erro = 'Sem confirmação do robô. Confira no iFood antes de tentar de novo.'
+   where envio_situacao = 'enviando' and envio_em < now() - interval '30 minutes';
+  with f as (
+    update public.ifood_avaliacoes set envio_situacao = 'enviando', envio_em = now()
+     where review_id in (select review_id from public.ifood_avaliacoes where envio_situacao = 'na fila' order by envio_pedido_em limit 10)
+    returning review_id, merchant_id, envio_texto
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('id', review_id, 'loja', merchant_id, 'texto', envio_texto)), '[]') into r from f;
+  return r;
+end $$;
+revoke all on function public.ifood_respostas_fila(uuid) from public, authenticated;
+grant execute on function public.ifood_respostas_fila(uuid) to anon;
+
+-- Robô: resultado do envio
+create or replace function public.ifood_resposta_resultado(p_chave uuid, p_review text, p_ok boolean, p_erro text default null, p_resposta text default null, p_status text default null)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.robo_ifood_chave where id = 1 and chave = p_chave) then raise exception 'Chave do robô inválida'; end if;
+  if p_ok then
+    update public.ifood_avaliacoes set envio_situacao = 'enviada', envio_erro = null, envio_em = now(),
+      resposta = left(coalesce(nullif(trim(p_resposta), ''), envio_texto), 1500), status = coalesce(left(p_status, 30), status), atualizada_em = now()
+     where review_id = p_review and envio_situacao = 'enviando';
+  else
+    update public.ifood_avaliacoes set envio_situacao = 'falhou', envio_erro = left(coalesce(p_erro, 'Erro ao enviar.'), 200),
+      status = coalesce(left(p_status, 30), status), resposta = coalesce(left(nullif(trim(p_resposta), ''), 1500), resposta)
+     where review_id = p_review and envio_situacao = 'enviando';
+  end if;
+end $$;
+revoke all on function public.ifood_resposta_resultado(uuid, text, boolean, text, text, text) from public, authenticated;
+grant execute on function public.ifood_resposta_resultado(uuid, text, boolean, text, text, text) to anon;

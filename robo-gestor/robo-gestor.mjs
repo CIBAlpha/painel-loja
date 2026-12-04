@@ -18,7 +18,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '3.2.1';
+const VERSAO = '3.3.0';
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
 const PORTA = 9222;                 // porta de controle do Gestor
 const PORTA_TRAVA = 9333;           // impede dois robôs ao mesmo tempo
@@ -253,14 +253,50 @@ async function ifoodGet(caminho) {
   return r.json();
 }
 
+async function ifoodPost(caminho, corpo) {
+  const r = await fetch(IFOOD_API + caminho, { method: 'POST', headers: { Authorization: bearer, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), redirect: 'error', signal: AbortSignal.timeout(20000) });
+  if (!r.ok) { const t = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 120); throw new Error('iFood respondeu ' + r.status + (t ? ': ' + t : '')); }
+  return r.text();
+}
+
+// Publica no iFood as respostas que alguém mandou pelo Painel (fila no banco). Antes de publicar,
+// relê a avaliação: se já tem resposta ou não aceita mais, não publica.
+const normal = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+async function enviarRespostas() {
+  if (!bearer || Date.now() - bearerEm > 3 * 60000) return;
+  const fila = await rpc('ifood_respostas_fila', { p_chave: P.chave });
+  for (const f of Array.isArray(fila) ? fila : []) {
+    if (!/^[A-Za-z0-9-]{1,80}$/.test(f.id || '') || !/^[A-Za-z0-9-]{1,80}$/.test(f.loja || '')) continue;
+    const caminho = `/review/v2.0/merchants/${f.loja}/reviews/${f.id}`;
+    let ok = false, erro = null, resp = null, status = null;
+    try {
+      const antes = await ifoodGet(caminho);
+      const d0 = detalheAval(antes); status = String(antes.status || '').slice(0, 30) || null;
+      if (d0.resposta) { ok = normal(d0.resposta) === normal(f.texto); resp = d0.resposta; if (!ok) erro = 'Já tinha outra resposta no iFood.'; }
+      else if (antes.status !== 'NOT_REPLIED') erro = 'O iFood não aceita mais resposta nesta avaliação.';
+      else {
+        await ifoodPost(caminho + '/answers', { text: f.texto });
+        await sleep(2000);
+        const depois = await ifoodGet(caminho), d1 = detalheAval(depois);
+        status = String(depois.status || '').slice(0, 30) || status;
+        ok = true; resp = d1.resposta || f.texto;
+      }
+    } catch (e) { erro = e.message.slice(0, 200); }
+    log(`Resposta da avaliação ${f.id.slice(0, 8)}: ${ok ? 'PUBLICADA' : 'não publicada (' + erro + ')'}`);
+    try { await rpc('ifood_resposta_resultado', { p_chave: P.chave, p_review: f.id, p_ok: ok, p_erro: erro, p_resposta: resp, p_status: status }); } catch (e) { log('Painel (resultado da resposta):', e.message); }
+    if (erro && / 40[13]/.test(erro)) { bearer = null; break; }
+    await sleep(1500);
+  }
+}
+
 function detalheAval(d) {
-  const resp = (Array.isArray(d.replies) ? d.replies : []).map((x) => x && (x.text || x.message || x.reply)).filter((x) => typeof x === 'string' && x.trim());
+  const resp = (Array.isArray(d.replies) ? d.replies : []).map((x) => x && (x.text || x.message || x.answer || (typeof x.reply === 'string' ? x.reply : x.reply?.text))).filter((x) => typeof x === 'string' && x.trim());
   return {
     comentario: typeof d.comment === 'string' ? d.comment.slice(0, 1500) : '',
     cliente: String(d.customerName || '').trim().split(/\s+/)[0].slice(0, 40),   // só o primeiro nome
     marcacoes: (Array.isArray(d.questions) ? d.questions : []).flatMap((q) => (Array.isArray(q?.answers) ? q.answers : []).map((a) => a?.title))
       .filter((x) => typeof x === 'string' && x.trim()).map((x) => x.slice(0, 80)).slice(0, 20),
-    resposta: (resp[resp.length - 1] || '').slice(0, 1500),
+    ...(resp.length ? { resposta: resp[resp.length - 1].slice(0, 1500) } : {}),   // sem resposta lida: não mexe na guardada
   };
 }
 
@@ -460,6 +496,7 @@ log(`Robô de Mensagens (programa) versão ${VERSAO} iniciado.`);
 setInterval(sinalDeVida, 30000);
 setInterval(() => vigiar().catch(() => {}), 60000);
 setInterval(() => lerAvaliacoes().catch((e) => log('Avaliações:', e.message)), 60000);
+setInterval(() => enviarRespostas().catch((e) => log('Respostas:', e.message)), 45000);
 sinalDeVida();
 
 while (true) {
