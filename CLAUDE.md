@@ -50,4 +50,4 @@ Nunca coloque senha ou chave secreta em arquivo do GitHub.
 3. Teste o robô de mensagens sempre em **modo teste** primeiro (digita mas não envia).
 4. No fim, diga ao dono em 1–2 frases o que mudou e se ele precisa fazer algo no PC da loja.
 5. **O GitHub precisa estar sempre atualizado (pedido do dono).** Mudou qualquer coisa no PC da loja (robôs, Painel, etiquetas)? Mande para o GitHub logo em seguida, sem esperar ele pedir: ramo novo, pull request e juntar no `main` (já autorizado). Motivo: o atualizador das 4h troca os robôs do PC pela versão do GitHub, então mudança que fica só no PC some na madrugada. Para achar mudança do PC que ainda não foi: `powershell -File C:\pc-loja\atualizar.ps1 -Ensaio`.
-   - O Claude do app e o JARVIS (Telegram, manual em `C:\pc-loja\CLAUDE.md`, que fica só no PC) rodam no próprio PC da loja; a cópia do projeto lá fica em `C:\Users\USER\Documents\Analista\painel-loja`.
+   - O Claude do app e o JARVIS (Telegram, manual em `C:\pc-loja\CLAUDE.md`, que fica só no PC) rodam no próprio PC da loja; a cópia do projeto lá fica em `C:\Users\USER\Documents\CIB ALPHA\painel-loja`.
