@@ -647,6 +647,58 @@
     .fat{animation:sobe .5s ease-out both}
     @keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   }
+  /* ---------- Manutenção ---------- */
+  .mt-filtros{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .mt-filtros .os-cats{margin:0}
+  .mt-hist{display:inline-flex;align-items:center;gap:8px;font:500 14px var(--body);color:var(--muted);margin:0 0 0 auto;cursor:pointer}
+  .mt-hist input{width:18px;height:18px;margin:0}
+  .mt-aviso{display:flex;gap:10px;align-items:center;background:#FFF4DB;color:#7A5200;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:15px;border:0;width:100%;text-align:left;cursor:pointer}
+  @media (prefers-color-scheme:dark){.mt-aviso{background:#3A2E12;color:#F2D28A}}
+  .mt-lista{display:grid;gap:10px}
+  .mt-card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bar);border-radius:14px;padding:13px 15px;cursor:pointer;color:var(--ink);font:inherit}
+  .mt-card:hover{border-color:var(--red)}
+  .mt-card.p-alta{border-left-color:var(--warn)} .mt-card.p-urgente{border-left-color:var(--red)} .mt-card.p-baixa{border-left-color:var(--line)}
+  .mt-card.fim{opacity:.7}
+  .mt-c1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .mt-c1 b{font:600 19px/1.15 var(--display);overflow-wrap:anywhere}
+  .mt-c1 span{color:var(--muted);font-size:13px;white-space:nowrap}
+  .mt-desc{margin:4px 0 8px;color:var(--muted);font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .mt-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+  .mt-tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--neutral);color:var(--ink);white-space:nowrap}
+  .mt-tag.pr-alta{background:#FFF0D6;color:#8A5A00} .mt-tag.pr-urgente{background:var(--soft);color:var(--soft-ink)}
+  .mt-tag.st-concluido{background:var(--good-soft);color:var(--good)} .mt-tag.st-cancelado{color:var(--muted)}
+  @media (prefers-color-scheme:dark){.mt-tag.pr-alta{background:#3A2E12;color:#F2D28A}}
+  .mt-fotos{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .mt-fotos a,.mt-fotos span{display:block;width:76px;height:76px;border-radius:10px;overflow:hidden;background:var(--neutral);position:relative}
+  .mt-fotos img{width:100%;height:100%;object-fit:cover;display:block}
+  .mt-fotos button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:13px;line-height:1}
+  .mt-addfoto{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed var(--line);border-radius:10px;padding:9px 13px;cursor:pointer;font:500 14px var(--body);color:var(--muted);margin:0 0 12px}
+  .mt-addfoto input{position:absolute;opacity:0;width:1px;height:1px}
+  .dlg textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px/1.4 var(--body);margin:0 0 14px;resize:vertical;min-height:84px}
+  .dlg textarea:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 3px rgba(200,16,46,.15)}
+  .mt-conversa{display:grid;gap:8px;margin:14px 0;padding:12px;background:var(--neutral);border-radius:12px;max-height:340px;overflow:auto}
+  .mt-msg{background:var(--card);border-radius:12px;padding:8px 11px;max-width:88%;justify-self:start;font-size:15px;overflow-wrap:anywhere}
+  .mt-msg.minha{justify-self:end;background:var(--soft);color:var(--ink)}
+  .mt-msg.auto{justify-self:center;background:none;color:var(--muted);font-size:13px;text-align:center;font-style:italic;padding:2px}
+  .mt-msg small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+  .mt-msg .mt-fotos a{width:64px;height:64px}
+  .mt-gerir{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px 2px;margin:12px 0}
+  .mt-gerir h4,.mt-sec h4{margin:0 0 10px;font:600 17px var(--display)}
+  .mt-gerir select,.mt-gerir input{margin-bottom:12px}
+  .mt-plano{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
+  .mt-plano.perto{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,179,61,.35)}
+  .mt-plano.pausado{opacity:.55}
+  .mt-plano h3{margin:0;font:600 20px/1.15 var(--display)}
+  .mt-plano p{margin:0;font-size:14px;color:var(--muted)}
+  .mt-plano .quando{font:600 16px var(--body);color:var(--ink)}
+  .mt-plano .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .mt-plano a[href^="tel"]{color:var(--red);font-weight:600}
+  .mt-sec-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+  .mt-sec-top p{margin:0;color:var(--muted);font-size:14px}
+  .mt-chk{display:flex;align-items:center;gap:8px;font-weight:500;margin:0 0 14px}
+  .mt-chk input{width:18px;height:18px;margin:0}
+  .dlg .dlg-c #fMtMsg{padding:0}
+  @media (max-width:520px){.mt-hist{margin-left:0}}
 </style>
 </head>
 <body>
@@ -916,6 +968,47 @@
       </div>
     </div>
 
+    <!-- ===== MANUTENÇÃO ===== -->
+    <div id="tabManutencao" class="hidden">
+      <div class="os-top">
+        <div class="os-abas" role="tablist" aria-label="Partes da Manutenção">
+          <button type="button" role="tab" data-mtaba="chamados" aria-selected="true">Chamados <span class="os-cont" id="mtCont"></span></button>
+          <button type="button" role="tab" data-mtaba="prev" aria-selected="false">Preventiva <span class="os-cont" id="mtContPrev"></span></button>
+          <button type="button" role="tab" data-mtaba="prest" aria-selected="false">Prestadores</button>
+        </div>
+        <button class="btn btn-sm os-nova" type="button" id="mtNovo">+ Abrir chamado</button>
+      </div>
+
+      <div id="mtAbaChamados">
+        <div id="mtAvisoPrev"></div>
+        <div class="mt-filtros">
+          <div class="os-cats" id="mtFTipo">
+            <label><input type="radio" name="mtFTipo" value="" checked>Tudo</label>
+            <label><input type="radio" name="mtFTipo" value="manutencao">🔧 Manutenção</label>
+            <label><input type="radio" name="mtFTipo" value="compra">🛒 Compra</label>
+          </div>
+          <label class="mt-hist"><input type="checkbox" id="mtHist">Mostrar concluídos e cancelados</label>
+        </div>
+        <div class="mt-lista" id="mtLista"><p class="empty">Carregando…</p></div>
+      </div>
+
+      <div id="mtAbaPrev" class="hidden">
+        <div class="mt-sec-top">
+          <p>Serviços que se repetem. O Painel avisa 7 dias antes de cada visita.</p>
+          <button class="btn-copiar" type="button" id="mtNovoPlano">+ Novo plano</button>
+        </div>
+        <div class="mt-lista" id="mtPrev"><p class="empty">Carregando…</p></div>
+      </div>
+
+      <div id="mtAbaPrest" class="hidden">
+        <div class="mt-sec-top">
+          <p>Quem chamar para cada tipo de serviço. Toque no telefone para ligar.</p>
+          <button class="btn-copiar" type="button" id="mtNovoPrest">+ Novo prestador</button>
+        </div>
+        <div class="mt-lista" id="mtPrest"><p class="empty">Carregando…</p></div>
+      </div>
+    </div>
+
     <!-- ===== ETIQUETA FÁCIL ===== -->
     <div id="tabEtiquetas" class="hidden">
       <div class="etq-top"><a class="link" href="etiquetas/?painel" target="_blank" rel="noopener">Abrir em tela cheia</a></div>
@@ -1025,6 +1118,92 @@
     <button class="dlg-x" type="button" data-fechar="dlgDet" aria-label="Fechar">✕</button>
     <div id="detCorpo"></div>
   </div>
+</dialog>
+<dialog class="dlg lg" id="dlgMtNovo" aria-labelledby="dlgMtNovoTit">
+  <form id="fMt" autocomplete="off" novalidate>
+    <h3 id="dlgMtNovoTit">Abrir chamado</h3>
+    <p class="sub">Peça um conserto ou uma compra. Quem decide recebe na hora.</p>
+    <label>É conserto ou compra?</label>
+    <div class="os-cats" id="mtTipo">
+      <label><input type="radio" name="mtTipo" value="manutencao">🔧 Manutenção (conserto)</label>
+      <label><input type="radio" name="mtTipo" value="compra">🛒 Compra</label>
+    </div>
+    <label for="mtItem">Equipamento, item ou serviço</label>
+    <input id="mtItem" list="mtItens" maxlength="80" placeholder="Ex.: Freezer da cozinha"><datalist id="mtItens"></datalist>
+    <label for="mtDesc">O que está acontecendo?</label>
+    <textarea id="mtDesc" maxlength="1000" placeholder="Desde quando, o que já tentaram, se atrapalha o atendimento"></textarea>
+    <label>Prioridade</label>
+    <div class="os-cats" id="mtPrio"></div>
+    <label class="mt-addfoto"><input type="file" id="mtFotosArq" accept="image/*" multiple>📷 Adicionar fotos (até 6)</label>
+    <div class="mt-fotos" id="mtFotosPrev"></div>
+    <div class="err" id="mtErr" role="alert" style="margin:10px 0 0"></div>
+    <div class="dlg-acoes">
+      <button class="btn" type="submit" id="mtBtn">Abrir chamado</button>
+      <button class="btn-leve" type="button" data-fechar="dlgMtNovo">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="dlg lg" id="dlgMt" aria-labelledby="dlgMtTit">
+  <div class="dlg-c" style="position:relative">
+    <button class="dlg-x" type="button" data-fechar="dlgMt" aria-label="Fechar">✕</button>
+    <div id="mtDet"></div>
+    <div class="mt-conversa" id="mtConversa"></div>
+    <form id="fMtMsg" autocomplete="off" novalidate>
+      <label for="mtMsg">Escrever no chamado</label>
+      <textarea id="mtMsg" maxlength="1000" placeholder="Uma atualização, uma pergunta, uma foto…" style="min-height:64px"></textarea>
+      <label class="mt-addfoto"><input type="file" id="mtMsgArq" accept="image/*" multiple>📷 Fotos</label>
+      <div class="mt-fotos" id="mtMsgPrev"></div>
+      <div class="err" id="mtMsgErr" role="alert" style="margin:6px 0 0"></div>
+      <button class="btn" type="submit" id="mtMsgBtn">Enviar</button>
+    </form>
+    <div id="mtGerir"></div>
+  </div>
+</dialog>
+<dialog class="dlg lg" id="dlgMtPlano" aria-labelledby="dlgMtPlanoTit">
+  <form id="fMtPlano" autocomplete="off" novalidate>
+    <h3 id="dlgMtPlanoTit">Novo plano</h3>
+    <label for="mpServico">Serviço</label>
+    <input id="mpServico" list="mpServicos" maxlength="80" placeholder="Ex.: Limpeza da exaustão"><datalist id="mpServicos"></datalist>
+    <label for="mpPrest">Prestador</label>
+    <select id="mpPrest"></select>
+    <div class="os-2col">
+      <div><label for="mpCada">A cada (meses)</label><input id="mpCada" type="number" inputmode="numeric" min="1" max="24" value="3"></div>
+      <div><label for="mpData">Próxima visita</label><input id="mpData" type="date"></div>
+    </div>
+    <div class="os-2col">
+      <div><label for="mpValor">Valor por visita (R$)</label><input id="mpValor" inputmode="decimal" placeholder="opcional"></div>
+      <div><label for="mpVezes">Pago em (vezes)</label><input id="mpVezes" type="number" inputmode="numeric" min="1" max="12" value="1"></div>
+    </div>
+    <label for="mpObs">Observação</label>
+    <textarea id="mpObs" maxlength="500" style="min-height:60px"></textarea>
+    <label class="mt-chk hidden" id="mpAtivoBox"><input type="checkbox" id="mpAtivo" checked>Plano ativo (desmarque para pausar)</label>
+    <div class="err" id="mpErr" role="alert" style="margin:10px 0 0"></div>
+    <div class="dlg-acoes">
+      <button class="btn" type="submit" id="mpBtn">Salvar plano</button>
+      <button class="btn-leve hidden" type="button" id="mpExcluir" style="color:var(--bad)">Excluir plano</button>
+      <button class="btn-leve" type="button" data-fechar="dlgMtPlano">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="dlg" id="dlgMtPrest" aria-labelledby="dlgMtPrestTit">
+  <form id="fMtPrest" autocomplete="off" novalidate>
+    <h3 id="dlgMtPrestTit">Novo prestador</h3>
+    <label for="psNome">Nome ou empresa</label><input id="psNome" maxlength="80">
+    <label for="psRamo">Ramo</label><input id="psRamo" list="psRamos" maxlength="40" placeholder="Ex.: Refrigeração"><datalist id="psRamos"></datalist>
+    <div class="os-2col">
+      <div><label for="psTel">Telefone</label><input id="psTel" type="tel" maxlength="40"></div>
+      <div><label for="psContato">Falar com</label><input id="psContato" maxlength="80"></div>
+    </div>
+    <label for="psEmail">E-mail</label><input id="psEmail" type="email" maxlength="120">
+    <label for="psPix">Chave Pix <span style="font-weight:400;color:var(--muted)">(só quem decide vê)</span></label><input id="psPix" maxlength="120">
+    <label for="psObs">Observação</label><textarea id="psObs" maxlength="500" style="min-height:60px"></textarea>
+    <label class="mt-chk hidden" id="psAtivoBox"><input type="checkbox" id="psAtivo" checked>Ativo (desmarque se não trabalha mais com vocês)</label>
+    <div class="err" id="psErr" role="alert" style="margin:10px 0 0"></div>
+    <div class="dlg-acoes">
+      <button class="btn" type="submit" id="psBtn">Salvar</button>
+      <button class="btn-leve" type="button" data-fechar="dlgMtPrest">Cancelar</button>
+    </div>
+  </form>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1295,9 +1474,12 @@ const GUIAS = [
   { id: 'ifood', nome: 'Sala iFood' },
   { id: 'os', nome: 'OS (lançar e ver)' },
   { id: 'os_pagar', nome: 'OS: pagar e alterar' },
+  { id: 'manutencao', nome: 'Manutenção' },
+  { id: 'manutencao_gerir', nome: 'Manutenção: decidir' },
 ];
-const NOMES = { os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
-const CURTOS = { os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
+const GUIA_MAE = { os_pagar: 'os', manutencao_gerir: 'manutencao' }; // quem tem a de baixo também vê a de cima
+const NOMES = { manutencao: 'Manutenção', os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
+const CURTOS = { manutencao: 'Manut.', os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {
   inicio: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
@@ -1307,12 +1489,13 @@ const ICO = {
   mercado: svg('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.2"/><circle cx="17" cy="20.5" r="1.2"/>'),
   etiquetas: svg('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
   os: svg('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/>'),
+  manutencao: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
   usuarios: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
 };
-const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'usuarios'];
+const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'manutencao', 'usuarios'];
 const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
-const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a) || (a === 'os' && eu.guias.includes('os_pagar')));
+const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a) || Object.entries(GUIA_MAE).some(([f, m]) => a === m && eu.guias.includes(f)));
 const podePagarOS = () => DEMO || eu.admin || eu.guias.includes('os_pagar'); // gerente só lança; quem paga mexe
 const pode = (a) => a === 'escritorio' ? (eu.admin || DEMO) : a === 'inicio' ? ['vendas', 'ifood', 'mercado', 'etiquetas'].filter(podeGuia).length >= 2 : podeGuia(a);
 const noMenu = (a) => a !== 'usuarios'; // Configurações fica separado, perto do nome
@@ -1375,7 +1558,7 @@ function irAba() {
   document.querySelectorAll('#tabs a, #bottomNav a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
   $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
   $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : a === 'escritorio' ? 'Sua loja ao vivo: os bonecos mostram o que está acontecendo' : dataHoje();
-  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.', os: 'As OS ficam salvas no banco; só quem tem a guia OS vê.' }[a] || '';
+  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.', os: 'As OS ficam salvas no banco; só quem tem a guia OS vê.', manutencao: 'Os chamados atualizam sozinhos na tela de todo mundo.' }[a] || '';
   document.title = a && a !== 'inicio' ? NOMES[a] + ' · Painel Alphaville' : 'Painel Alphaville';
   if (a !== 'mercado') merc.parar();
   if (a !== 'ifood' && a !== 'inicio' && a !== 'escritorio') robo.parar();
@@ -1392,6 +1575,7 @@ function atualizarAba() {
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
   else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
   else if (abaAtual === 'os') os.carregar();
+  else if (abaAtual === 'manutencao') mt.carregar();
   else if (abaAtual === 'usuarios') usu.carregar();
 }
 
@@ -1747,7 +1931,7 @@ function mostrarApp() {
 }
 
 async function iniciar() {
-  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas', 'os'] }); return mostrarApp(); }
+  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'manutencao'] }); return mostrarApp(); }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return mostrarLogin();
   await carregarPerfil(session);
@@ -2362,8 +2546,489 @@ $('osRelMes').addEventListener('change', () => os.carregar());
 ['osBusca', 'osFStatus', 'osFCat'].forEach((k) => $(k).addEventListener(k === 'osBusca' ? 'input' : 'change', () => os.renderHist()));
 $('osExportar').addEventListener('click', () => os.exportar());
 
+// ================= MANUTENÇÃO =================
+// Chamados (conserto/compra) com fotos e conversa, agenda da preventiva e prestadores.
+// Guia "manutencao" abre e conversa; "manutencao_gerir" decide (situação, prioridade, cadastros, valores).
+const MT_TIPOS = { manutencao: { nome: 'Manutenção', ico: '🔧' }, compra: { nome: 'Compra', ico: '🛒' } };
+const MT_PRIO = [{ id: 'urgente', nome: 'Urgente' }, { id: 'alta', nome: 'Alta' }, { id: 'media', nome: 'Média' }, { id: 'baixa', nome: 'Baixa' }];
+const MT_ST = [
+  { id: 'aberto', nome: 'Aberto' }, { id: 'analise', nome: 'Em análise' }, { id: 'aguardando', nome: 'Aguardando informação' }, { id: 'aprovado', nome: 'Aprovado' },
+  { id: 'comprado', nome: 'Comprado - aguardando chegar' }, { id: 'execucao', nome: 'Em execução' }, { id: 'concluido', nome: 'Concluído' }, { id: 'cancelado', nome: 'Cancelado' },
+];
+const MT_FIM = ['concluido', 'cancelado'];
+const MT_SERVICOS = [['Limpeza da exaustão', 3], ['Limpeza do ar-condicionado', 3], ['Dedetização', 1], ['Refrigeração (câmaras e freezers)', 3],
+  ['Recarga dos extintores', 12], ['Limpeza da caixa d’água', 6], ['Limpeza da caixa de gordura', 1]];
+const mtNome = (lista, id) => (lista.find((x) => x.id === id) || {}).nome || id || '';
+const podeGerirMT = () => DEMO || eu.admin || eu.guias.includes('manutencao_gerir');
+const mtNovaChave = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
+
+// Agenda: data base + k × meses, mantendo o dia (ou o último dia do mês: 31/01 + 1 mês = 28/02; + 2 meses = 31/03)
+function somaMeses(iso, k) {
+  const [a, m, d] = iso.split('-').map(Number);
+  const t = new Date(Date.UTC(a, m - 1 + k, 1)), ult = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  t.setUTCDate(Math.min(d, ult)); return t.toISOString().slice(0, 10);
+}
+function proximasVisitas(base, cada, n = 3) {
+  const hoje = isoSP(new Date()), out = [];
+  for (let k = 0; out.length < n && k < 2000; k++) { const v = somaMeses(base, k * cada); if (v >= hoje) out.push(v); }
+  return out;
+}
+const diasAte = (d) => Math.round((new Date(d + 'T12:00:00') - new Date(isoSP(new Date()) + 'T12:00:00')) / 864e5);
+const emQuantos = (n) => n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `em ${n} dias`;
+const desdeQuando = (ts) => { const n = diasDesde(isoSP(new Date(ts))); return n === 0 ? 'hoje' : n === 1 ? 'ontem' : `há ${n} dias`; };
+const quandoCurto = (ts) => new Date(ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+const telLink = (t) => t ? `<a href="tel:${esc(String(t).replace(/[^\d+]/g, ''))}">📞 ${esc(t)}</a>` : '';
+
+// ---- Dados: banco de verdade, ou memória na demonstração ----
+const mtDb = {
+  demo: null,
+  iniciarDemo() {
+    if (this.demo) return;
+    const h = (n) => new Date(Date.now() - n * 3600e3).toISOString(), dia = (n) => isoSP(new Date(Date.now() + n * 864e5));
+    const ch = (id, tipo, item, descricao, prioridade, status, horas, extra = {}) => ({ id, tipo, item, descricao, prioridade, status, fotos: [], compra_ref: null, prestador_id: null, aberto_em: h(horas), aberto_por: 'Givanildo', atualizado_em: h(horas / 2), atualizado_por: 'Gustavo', finalizado_em: MT_FIM.includes(status) ? h(5) : null, ...extra });
+    this.demo = {
+      prest: [
+        { id: 1, nome: 'Frio Total Refrigeração', ramo: 'Refrigeração', telefone: '(11) 99999-0001', contato: 'Márcio', email: null, obs: 'Atende sábado de manhã', ativo: true },
+        { id: 2, nome: 'Dedetiza Já', ramo: 'Dedetização', telefone: '(11) 99999-0002', contato: null, email: 'contato@exemplo.com', obs: null, ativo: true },
+        { id: 3, nome: 'Zé Eletricista', ramo: 'Elétrica', telefone: '(11) 99999-0003', contato: 'Zé', email: null, obs: null, ativo: true },
+      ],
+      pix: { 1: '12.345.678/0001-90', 3: '(11) 99999-0003' },
+      cham: [
+        ch(1, 'manutencao', 'Freezer da cozinha', 'Não está gelando desde ontem à noite. Já mudamos as coisas para a câmara.', 'urgente', 'analise', 20, { prestador_id: 1 }),
+        ch(2, 'compra', 'Sifão da pia', 'O sifão da pia de lavagem quebrou, está vazando.', 'alta', 'comprado', 50, { compra_ref: '2000012345678' }),
+        ch(3, 'manutencao', 'Chapa', 'Um dos queimadores acende fraco.', 'media', 'aberto', 4),
+        ch(4, 'manutencao', 'Lâmpada do salão', 'Duas lâmpadas queimadas perto do caixa.', 'baixa', 'aberto', 80),
+        ch(5, 'manutencao', 'Torneira do banheiro', 'Pingando.', 'baixa', 'concluido', 200),
+      ],
+      msgs: [
+        { id: 1, chamado_id: 1, texto: 'Liguei para o Márcio, ele vem hoje às 15h.', fotos: [], auto: false, autor: 'Gustavo', em: h(18) },
+        { id: 2, chamado_id: 1, texto: 'Mudou situação para "Em análise", prestador para "Frio Total Refrigeração".', fotos: [], auto: true, autor: 'Gustavo', em: h(18) },
+        { id: 3, chamado_id: 1, texto: 'Ok, deixo a porta da cozinha aberta para ele.', fotos: [], auto: false, autor: 'Givanildo', em: h(17) },
+        { id: 4, chamado_id: 2, texto: 'Mudou situação para "Comprado - aguardando chegar".', fotos: [], auto: true, autor: 'Gustavo', em: h(40) },
+      ],
+      prev: [
+        { id: 1, servico: 'Dedetização', prestador_id: 2, a_cada_meses: 1, data_base: dia(4), obs: null, ativo: true },
+        { id: 2, servico: 'Limpeza da exaustão', prestador_id: null, a_cada_meses: 3, data_base: dia(-70), obs: 'Pedir para virem antes das 10h', ativo: true },
+        { id: 3, servico: 'Recarga dos extintores', prestador_id: null, a_cada_meses: 12, data_base: dia(150), obs: null, ativo: false },
+      ],
+      val: { 1: { valor: 280, vezes: 1 }, 2: { valor: 1500, vezes: 3 } },
+      arqs: {},
+    };
+  },
+  async chamados(historico) {
+    if (DEMO) { this.iniciarDemo(); return this.demo.cham.filter((c) => historico || !MT_FIM.includes(c.status)).map((c) => ({ ...c, n_msg: this.demo.msgs.filter((m) => m.chamado_id === c.id && !m.auto).length })); }
+    let q = sb.from('manut_chamados').select('*, manut_mensagens(count)').eq('manut_mensagens.auto', false);
+    q = historico ? q.order('aberto_em', { ascending: false }).limit(300) : q.not('status', 'in', '(concluido,cancelado)');
+    const r = await q; if (r.error) throw r.error;
+    return (r.data || []).map((c) => ({ ...c, n_msg: c.manut_mensagens?.[0]?.count || 0 }));
+  },
+  async itens() {
+    if (DEMO) return this.demo.cham.map((c) => c.item);
+    const r = await sb.from('manut_chamados').select('item').order('aberto_em', { ascending: false }).limit(300); if (r.error) throw r.error; return (r.data || []).map((x) => x.item);
+  },
+  async abrir(dados) {
+    if (DEMO) { const id = Math.max(0, ...this.demo.cham.map((c) => c.id)) + 1; this.demo.cham.push({ id, status: 'aberto', compra_ref: null, prestador_id: null, aberto_em: new Date().toISOString(), aberto_por: eu.nome, atualizado_em: new Date().toISOString(), finalizado_em: null, ...dados }); return id; }
+    const r = await sb.from('manut_chamados').insert(dados).select('id').single();
+    if (!r.error) return r.data.id;
+    if (r.error.code === '23505') { // a resposta tinha se perdido e a pessoa tocou de novo: o chamado já existe
+      const j = await sb.from('manut_chamados').select('id').eq('chave_envio', dados.chave_envio).eq('aberto_uid', eu.id).maybeSingle();
+      if (j.data) return j.data.id;
+    }
+    throw r.error;
+  },
+  async mudar(id, campos) {
+    if (DEMO) {
+      const c = this.demo.cham.find((x) => x.id === id), partes = [];
+      if ('status' in campos && campos.status !== c.status) partes.push(`situação para "${mtNome(MT_ST, campos.status)}"`);
+      if ('prioridade' in campos && campos.prioridade !== c.prioridade) partes.push(`prioridade para "${mtNome(MT_PRIO, campos.prioridade)}"`);
+      if ('compra_ref' in campos && campos.compra_ref !== c.compra_ref) partes.push(campos.compra_ref ? `nº da compra para "${campos.compra_ref}"` : 'tirou o nº da compra');
+      if ('prestador_id' in campos && campos.prestador_id !== c.prestador_id) partes.push(campos.prestador_id ? `prestador para "${mtNome(this.demo.prest, campos.prestador_id)}"` : 'tirou o prestador');
+      Object.assign(c, campos, { finalizado_em: MT_FIM.includes(campos.status ?? c.status) ? (c.finalizado_em || new Date().toISOString()) : null });
+      if (partes.length) this.demo.msgs.push({ id: Date.now(), chamado_id: id, texto: 'Mudou ' + partes.join(', ') + '.', fotos: [], auto: true, autor: eu.nome, em: new Date().toISOString() });
+      return;
+    }
+    const r = await sb.from('manut_chamados').update(campos).eq('id', id); if (r.error) throw r.error;
+  },
+  async apagar(id) {
+    if (DEMO) { this.demo.cham = this.demo.cham.filter((c) => c.id !== id); return; }
+    const r = await sb.from('manut_chamados').delete().eq('id', id); if (r.error) throw r.error;
+  },
+  async mensagens(id) {
+    if (DEMO) return this.demo.msgs.filter((m) => m.chamado_id === id).sort((a, b) => a.em.localeCompare(b.em));
+    const r = await sb.from('manut_mensagens').select('*').eq('chamado_id', id).order('em').order('id'); if (r.error) throw r.error; return r.data || [];
+  },
+  async escrever(chamado_id, texto, fotos) {
+    if (DEMO) { this.demo.msgs.push({ id: Date.now(), chamado_id, texto, fotos, auto: false, autor: eu.nome, autor_uid: eu.id, em: new Date().toISOString() }); return; }
+    const r = await sb.from('manut_mensagens').insert({ chamado_id, texto, fotos }); if (r.error) throw r.error;
+  },
+  async subir(arq) {
+    const caminho = `chamados/${isoSP(new Date()).slice(0, 7)}/${mtNovaChave()}.jpg`;
+    if (DEMO) { this.demo.arqs[caminho] = URL.createObjectURL(arq); return caminho; }
+    const r = await sb.storage.from('manutencao').upload(caminho, arq, { contentType: arq.type, upsert: false }); if (r.error) throw r.error; return caminho;
+  },
+  async links(caminhos) {
+    const m = {}; if (!caminhos.length) return m;
+    if (DEMO) { for (const c of caminhos) m[c] = this.demo.arqs[c]; return m; }
+    const r = await sb.storage.from('manutencao').createSignedUrls(caminhos, 3600); if (r.error) throw r.error;
+    for (const x of r.data || []) if (x.signedUrl) m[x.path] = x.signedUrl;
+    return m;
+  },
+  async prestadores() {
+    if (DEMO) return { lista: this.demo.prest.map((p) => ({ ...p })), pix: { ...this.demo.pix } };
+    const [r, p] = await Promise.all([sb.from('manut_prestadores').select('*').order('nome'), podeGerirMT() ? sb.from('manut_prestador_pix').select('*') : { data: [] }]);
+    if (r.error) throw r.error;
+    const pix = {}; for (const x of p.data || []) pix[x.prestador_id] = x.chave_pix;
+    return { lista: r.data || [], pix };
+  },
+  async salvarPrestador(id, dados, chave) {
+    if (DEMO) {
+      if (this.demo.prest.some((p) => p.id !== id && normal(p.nome) === normal(dados.nome))) throw { code: '23505' };
+      if (id) Object.assign(this.demo.prest.find((p) => p.id === id), dados); else { id = Math.max(0, ...this.demo.prest.map((p) => p.id)) + 1; this.demo.prest.push({ id, ...dados }); }
+      if (chave) this.demo.pix[id] = chave; else delete this.demo.pix[id]; return;
+    }
+    if (id) { const r = await sb.from('manut_prestadores').update(dados).eq('id', id); if (r.error) throw r.error; }
+    else { const r = await sb.from('manut_prestadores').insert(dados).select('id').single(); if (r.error) throw r.error; id = r.data.id; }
+    const r2 = chave ? await sb.from('manut_prestador_pix').upsert({ prestador_id: id, chave_pix: chave }) : await sb.from('manut_prestador_pix').delete().eq('prestador_id', id);
+    if (r2.error) throw r2.error;
+  },
+  async preventivas() {
+    if (DEMO) return { lista: this.demo.prev.map((p) => ({ ...p })), val: { ...this.demo.val } };
+    const [r, v] = await Promise.all([sb.from('manut_preventivas').select('*'), podeGerirMT() ? sb.from('manut_preventiva_valores').select('*') : { data: [] }]);
+    if (r.error) throw r.error;
+    const val = {}; for (const x of v.data || []) val[x.preventiva_id] = x;
+    return { lista: r.data || [], val };
+  },
+  async salvarPlano(id, dados, valores) {
+    if (DEMO) {
+      if (id) Object.assign(this.demo.prev.find((p) => p.id === id), dados); else { id = Math.max(0, ...this.demo.prev.map((p) => p.id)) + 1; this.demo.prev.push({ id, ...dados }); }
+      this.demo.val[id] = valores; return;
+    }
+    if (id) { const r = await sb.from('manut_preventivas').update(dados).eq('id', id); if (r.error) throw r.error; }
+    else { const r = await sb.from('manut_preventivas').insert(dados).select('id').single(); if (r.error) throw r.error; id = r.data.id; }
+    const r2 = await sb.from('manut_preventiva_valores').upsert({ preventiva_id: id, ...valores }); if (r2.error) throw r2.error;
+  },
+  async apagarPlano(id) {
+    if (DEMO) { this.demo.prev = this.demo.prev.filter((p) => p.id !== id); return; }
+    const r = await sb.from('manut_preventivas').delete().eq('id', id); if (r.error) throw r.error;
+  },
+};
+
+// ---- Fotos escolhidas (antes de enviar): reduz no aparelho e mostra prévia com "×" ----
+function mtFotos(inputId, prevId, errId) {
+  const f = { arqs: [],
+    limpar() { this.arqs = []; $(inputId).value = ''; this.render(); },
+    render() { $(prevId).innerHTML = this.arqs.map((a, i) => `<span><img src="${a.url}" alt="Foto ${i + 1}"><button type="button" data-tira="${i}" aria-label="Tirar foto">✕</button></span>`).join(''); },
+  };
+  $(inputId).addEventListener('change', async () => {
+    const novos = [...$(inputId).files]; $(inputId).value = '';
+    for (const a of novos) {
+      if (f.arqs.length >= 6) { $(errId).textContent = 'No máximo 6 fotos por vez.'; break; }
+      if (!a.type.startsWith('image/')) { $(errId).textContent = 'Só fotos (imagens).'; continue; }
+      const p = await prepararImagem(a); if (p.type !== 'image/jpeg') { $(errId).textContent = 'Não consegui ler uma das fotos. Tente tirar de novo.'; continue; }
+      f.arqs.push({ arq: p, url: URL.createObjectURL(p) });
+    }
+    f.render();
+  });
+  $(prevId).addEventListener('click', (e) => { const b = e.target.closest('[data-tira]'); if (b) { f.arqs.splice(Number(b.dataset.tira), 1); f.render(); } });
+  return f;
+}
+const mtFotosNovo = mtFotos('mtFotosArq', 'mtFotosPrev', 'mtErr');
+const mtFotosMsg = mtFotos('mtMsgArq', 'mtMsgPrev', 'mtMsgErr');
+const mtMiniaturas = (fotos, links) => fotos.length ? `<div class="mt-fotos">${fotos.map((c) => links[c] ? `<a href="${esc(links[c])}" target="_blank" rel="noopener"><img src="${esc(links[c])}" alt="Foto" loading="lazy"></a>` : '<span title="Foto indisponível"></span>').join('')}</div>` : '';
+
+// ---- Tela ----
+const mt = {
+  aba: 'chamados', cham: [], prest: [], pix: {}, prev: [], val: {}, iniciado: false, canal: null, t: null, aberto: null,
+  iniciar() {
+    if (this.iniciado) return; this.iniciado = true;
+    $('mtPrio').innerHTML = MT_PRIO.slice().reverse().map((p) => `<label><input type="radio" name="mtPrio" value="${p.id}" ${p.id === 'media' ? 'checked' : ''}>${p.nome}</label>`).join('');
+    $('mpServicos').innerHTML = MT_SERVICOS.map(([s]) => `<option value="${esc(s)}"></option>`).join('');
+    if (!DEMO) this.canal = sb.channel('manut')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'manut_chamados' }, () => this.recarregarLogo())
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'manut_mensagens' }, (p) => {
+        if (this.aberto && p.new?.chamado_id === this.aberto) this.carregarConversa(this.aberto);
+        this.recarregarLogo();
+      }).subscribe();
+  },
+  recarregarLogo() { clearTimeout(this.t); this.t = setTimeout(() => { if (abaAtual === 'manutencao') this.carregar(); }, 700); },
+  async carregar() {
+    this.iniciar();
+    const gerir = podeGerirMT();
+    ['mtNovoPlano', 'mtNovoPrest'].forEach((b) => $(b).classList.toggle('hidden', !gerir));
+    try {
+      let p, v;
+      [this.cham, p, v] = await Promise.all([mtDb.chamados($('mtHist').checked), mtDb.prestadores(), mtDb.preventivas()]);
+      this.prest = p.lista; this.pix = p.pix; this.prev = v.lista; this.val = v.val;
+    } catch (e) {
+      console.error(e);
+      const msg = /relation|does not exist|schema cache|column/i.test(e.message || '') ? 'O banco ainda não está pronto para a Manutenção (passo do administrador).' : 'Não consegui abrir a Manutenção. Confira a internet e tente de novo.';
+      $('mtLista').innerHTML = $('mtPrev').innerHTML = $('mtPrest').innerHTML = `<p class="empty">${msg}</p>`; return;
+    }
+    this.render();
+  },
+  render() { this.renderChamados(); this.renderPrev(); this.renderPrest(); },
+  trocarAba(a) {
+    this.aba = a;
+    document.querySelectorAll('[data-mtaba]').forEach((b) => b.setAttribute('aria-selected', b.dataset.mtaba === a));
+    $('mtAbaChamados').classList.toggle('hidden', a !== 'chamados'); $('mtAbaPrev').classList.toggle('hidden', a !== 'prev'); $('mtAbaPrest').classList.toggle('hidden', a !== 'prest');
+  },
+  achar(id) { return this.cham.find((c) => c.id === id); },
+  // visitas dos próximos 7 dias (planos ativos)
+  pertos() { return this.prev.filter((p) => p.ativo).map((p) => ({ p, d: proximasVisitas(p.data_base, p.a_cada_meses, 1)[0] })).filter((x) => x.d && diasAte(x.d) <= 7).sort((a, b) => a.d.localeCompare(b.d)); },
+  renderChamados() {
+    const abertos = this.cham.filter((c) => !MT_FIM.includes(c.status));
+    $('mtCont').textContent = abertos.length || '';
+    const pertos = this.pertos();
+    $('mtContPrev').textContent = pertos.length || '';
+    $('mtAvisoPrev').innerHTML = pertos.length ? `<button type="button" class="mt-aviso" data-irprev>📅 <span><b>Preventiva chegando:</b> ${pertos.map((x) => `${esc(x.p.servico)} ${emQuantos(diasAte(x.d))} (${dataBR(x.d)})`).join(' · ')}</span></button>` : '';
+    const tipo = document.querySelector('input[name="mtFTipo"]:checked')?.value || '';
+    const ordemP = (c) => MT_PRIO.findIndex((p) => p.id === c.prioridade);
+    const lista = this.cham.filter((c) => !tipo || c.tipo === tipo).sort((a, b) =>
+      (MT_FIM.includes(a.status) - MT_FIM.includes(b.status)) || (MT_FIM.includes(a.status) ? String(b.finalizado_em || '').localeCompare(String(a.finalizado_em || '')) : (ordemP(a) - ordemP(b))) || b.aberto_em.localeCompare(a.aberto_em));
+    $('mtLista').innerHTML = lista.map((c) => {
+      const fim = MT_FIM.includes(c.status), t = MT_TIPOS[c.tipo] || MT_TIPOS.manutencao;
+      return `<button type="button" class="mt-card p-${c.prioridade}${fim ? ' fim' : ''}" data-mt="${c.id}">
+        <div class="mt-c1"><b>${t.ico} ${esc(c.item)}</b><span>${fim && c.finalizado_em ? 'fechado em ' + dataBR(isoSP(new Date(c.finalizado_em))) : 'aberto ' + desdeQuando(c.aberto_em)}</span></div>
+        <p class="mt-desc">${esc(c.descricao)}</p>
+        <div class="mt-tags"><span class="mt-tag st-${c.status}">${esc(mtNome(MT_ST, c.status))}</span>${fim ? '' : `<span class="mt-tag pr-${c.prioridade}">${esc(mtNome(MT_PRIO, c.prioridade))}</span>`}
+          ${c.fotos?.length ? `<span>📷 ${c.fotos.length}</span>` : ''}${c.n_msg ? `<span>💬 ${c.n_msg}</span>` : ''}${c.compra_ref ? '<span>🚚 compra anotada</span>' : ''}<span>· ${esc(c.aberto_por || '')}</span></div>
+      </button>`;
+    }).join('') || `<p class="empty">${this.cham.length ? 'Nenhum chamado desse tipo.' : 'Nada em aberto. Use o botão "+ Abrir chamado" para pedir um conserto ou uma compra.'}</p>`;
+  },
+  renderPrev() {
+    const gerir = podeGerirMT();
+    const lista = this.prev.map((p) => ({ p, prox: proximasVisitas(p.data_base, p.a_cada_meses, 3) }))
+      .sort((a, b) => (b.p.ativo - a.p.ativo) || String(a.prox[0] || '9').localeCompare(String(b.prox[0] || '9')));
+    $('mtPrev').innerHTML = lista.map(({ p, prox }) => {
+      const ps = this.prest.find((x) => x.id === p.prestador_id), n = prox[0] ? diasAte(prox[0]) : null, v = this.val[p.id];
+      const valor = gerir && v?.valor != null ? `<p>💰 ${brl(v.valor)} por visita${v.vezes > 1 ? ` · ${v.vezes}x de ${brl(v.valor / v.vezes)}` : ''}</p>` : '';
+      return `<div class="mt-plano${p.ativo && n != null && n <= 7 ? ' perto' : ''}${p.ativo ? '' : ' pausado'}">
+        <h3>${esc(p.servico)}${p.ativo ? '' : ' <span class="mt-tag">pausado</span>'}</h3>
+        <p class="quando">Próxima visita: ${prox[0] ? `${emQuantos(n)} · ${dataBR(prox[0])}` : '—'}</p>
+        <p>A cada ${p.a_cada_meses} ${p.a_cada_meses === 1 ? 'mês' : 'meses'}${prox.length > 1 ? ' · depois: ' + prox.slice(1).map((d) => dataBR(d).slice(0, 5)).join(', ') : ''}</p>
+        <p>${ps ? `👷 ${esc(ps.nome)}${ps.contato ? ' (' + esc(ps.contato) + ')' : ''} ${telLink(ps.telefone)}` : '👷 Sem prestador definido'}</p>
+        ${p.obs ? `<p>📝 ${esc(p.obs)}</p>` : ''}${valor}
+        ${gerir ? `<div class="acoes"><button class="btn-copiar sec" type="button" data-plano="${p.id}">Editar / remarcar</button>${podeGuia('os') && v?.valor ? `<button class="btn-copiar sec" type="button" data-planoos="${p.id}">Lançar pagamento na OS</button>` : ''}</div>` : ''}
+      </div>`;
+    }).join('') || `<p class="empty">Nenhum plano ainda.${gerir ? ' Toque em "+ Novo plano" para cadastrar a dedetização, a exaustão etc.' : ''}</p>`;
+  },
+  renderPrest() {
+    const gerir = podeGerirMT();
+    const lista = this.prest.slice().sort((a, b) => (b.ativo - a.ativo) || a.ramo.localeCompare(b.ramo) || a.nome.localeCompare(b.nome));
+    $('mtPrest').innerHTML = lista.map((p) => `<div class="mt-plano${p.ativo ? '' : ' pausado'}">
+      <h3>${esc(p.nome)}${p.ativo ? '' : ' <span class="mt-tag">inativo</span>'}</h3>
+      <p>${esc(p.ramo)}${p.contato ? ' · falar com ' + esc(p.contato) : ''}</p>
+      ${p.telefone ? `<p>${telLink(p.telefone)}</p>` : ''}${p.email ? `<p>✉️ ${esc(p.email)}</p>` : ''}
+      ${gerir && this.pix[p.id] ? `<p>Pix: ${esc(this.pix[p.id])}</p>` : ''}${p.obs ? `<p>📝 ${esc(p.obs)}</p>` : ''}
+      ${gerir ? `<div class="acoes"><button class="btn-copiar sec" type="button" data-prest="${p.id}">Editar</button></div>` : ''}
+    </div>`).join('') || `<p class="empty">Nenhum prestador ainda.${gerir ? ' Toque em "+ Novo prestador".' : ''}</p>`;
+  },
+
+  // ---- Abrir chamado ----
+  chave: null,
+  abrirNovo() {
+    $('fMt').reset(); $('mtErr').textContent = ''; mtFotosNovo.limpar(); this.chave = mtNovaChave();
+    const tipo = document.querySelector('input[name="mtFTipo"]:checked')?.value;
+    if (tipo) document.querySelector(`input[name="mtTipo"][value="${tipo}"]`).checked = true;
+    mtDb.itens().then((itens) => { const vistos = new Map(); for (const i of itens) if (!vistos.has(normal(i))) vistos.set(normal(i), i); $('mtItens').innerHTML = [...vistos.values()].map((i) => `<option value="${esc(i)}"></option>`).join(''); }).catch(() => {});
+    $('dlgMtNovo').showModal();
+  },
+  async enviarNovo() {
+    $('mtErr').textContent = '';
+    const tipo = document.querySelector('input[name="mtTipo"]:checked')?.value, item = $('mtItem').value.trim().replace(/\s+/g, ' '), descricao = $('mtDesc').value.trim();
+    const prioridade = document.querySelector('input[name="mtPrio"]:checked')?.value || 'media';
+    if (!tipo) return ($('mtErr').textContent = 'Escolha se é conserto (manutenção) ou compra.');
+    if (item.length < 3) return ($('mtErr').textContent = 'Escreva qual é o equipamento ou item (pelo menos 3 letras).'), $('mtItem').focus();
+    if (descricao.length < 5) return ($('mtErr').textContent = 'Conte um pouco o que está acontecendo.'), $('mtDesc').focus();
+    const btn = $('mtBtn'); btn.disabled = true;
+    try {
+      const fotos = [];
+      for (const [i, f] of mtFotosNovo.arqs.entries()) { btn.textContent = `Enviando fotos… ${i + 1}/${mtFotosNovo.arqs.length}`; fotos.push(await mtDb.subir(f.arq)); }
+      btn.textContent = 'Abrindo…';
+      const id = await mtDb.abrir({ tipo, item: item.charAt(0).toUpperCase() + item.slice(1), descricao, prioridade, fotos, chave_envio: this.chave });
+      $('dlgMtNovo').close(); aviso('Chamado aberto'); this.trocarAba('chamados'); await this.carregar(); this.abrirDetalhe(id);
+    } catch (er) {
+      console.error(er);
+      $('mtErr').textContent = /policy|security|permission/i.test(er.message || '') ? 'Sua conta não tem permissão para abrir chamados.'
+        : 'Não consegui abrir. Pode ser que o chamado já tenha sido aberto: se tocar em "Abrir chamado" de novo, o sistema confere antes de criar outro.';
+    } finally { btn.disabled = false; btn.textContent = 'Abrir chamado'; }
+  },
+
+  // ---- Detalhe + conversa ----
+  async abrirDetalhe(id) {
+    const c = this.achar(id); if (!c) return;
+    this.aberto = id; const gerir = podeGerirMT(), t = MT_TIPOS[c.tipo] || MT_TIPOS.manutencao, ps = this.prest.find((x) => x.id === c.prestador_id);
+    $('mtMsg').value = ''; $('mtMsgErr').textContent = ''; mtFotosMsg.limpar();
+    $('mtDet').innerHTML = `<h3 id="dlgMtTit" style="padding-right:40px">${t.ico} ${esc(c.item)}</h3>
+      <p class="sub">${t.nome} · aberto em ${quandoCurto(c.aberto_em)} por ${esc(c.aberto_por || '—')}${c.finalizado_em ? ' · fechado em ' + quandoCurto(c.finalizado_em) : ''}</p>
+      <div class="mt-tags" style="margin-bottom:10px"><span class="mt-tag st-${c.status}">${esc(mtNome(MT_ST, c.status))}</span><span class="mt-tag pr-${c.prioridade}">Prioridade ${esc(mtNome(MT_PRIO, c.prioridade)).toLowerCase()}</span></div>
+      <p style="margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(c.descricao)}</p>
+      <div id="mtDetFotos">${c.fotos?.length ? '<p class="empty">Carregando fotos…</p>' : ''}</div>
+      ${ps ? `<p style="margin:6px 0 0;font-size:15px">👷 ${esc(ps.nome)} ${telLink(ps.telefone)}</p>` : ''}
+      ${c.compra_ref ? `<p style="margin:6px 0 0;font-size:15px;overflow-wrap:anywhere">🚚 Compra: ${/^https?:\/\//.test(c.compra_ref) ? `<a href="${esc(c.compra_ref)}" target="_blank" rel="noopener">abrir link</a>` : esc(c.compra_ref)}</p>` : ''}`;
+    $('mtGerir').innerHTML = gerir ? `<div class="mt-gerir"><h4>Decidir</h4>
+        <div class="os-2col">
+          <div><label for="mgSt">Situação</label><select id="mgSt">${MT_ST.map((s) => `<option value="${s.id}" ${s.id === c.status ? 'selected' : ''}>${s.nome}</option>`).join('')}</select></div>
+          <div><label for="mgPr">Prioridade</label><select id="mgPr">${MT_PRIO.map((s) => `<option value="${s.id}" ${s.id === c.prioridade ? 'selected' : ''}>${s.nome}</option>`).join('')}</select></div>
+        </div>
+        <label for="mgPs">Prestador</label><select id="mgPs"><option value="">— nenhum —</option>${this.prest.filter((p) => p.ativo || p.id === c.prestador_id).map((p) => `<option value="${p.id}" ${p.id === c.prestador_id ? 'selected' : ''}>${esc(p.nome)} (${esc(p.ramo)})</option>`).join('')}</select>
+        <label for="mgCompra">Nº ou link da compra <span style="font-weight:400;color:var(--muted)">(Mercado Livre etc., opcional)</span></label><input id="mgCompra" maxlength="200" value="${esc(c.compra_ref || '')}">
+        <button class="btn-pago" type="button" id="mgSalvar" style="width:100%">Salvar mudanças</button>
+        <div class="det-arq" style="margin:12px 0">
+          ${podeGuia('os') ? '<button class="btn-copiar sec" type="button" id="mgOs">💸 Lançar pagamento na OS</button>' : ''}
+          <button class="btn-leve" type="button" id="mgApagar" style="color:var(--bad)">Apagar chamado</button>
+        </div></div>` : '<p class="sub" style="margin:12px 0 0">Quem decide muda a situação do chamado. Você pode escrever e mandar fotos aqui.</p>';
+    if (!$('dlgMt').open) $('dlgMt').showModal();
+    $('mtConversa').innerHTML = '<p class="empty">Carregando conversa…</p>';
+    if (c.fotos?.length) mtDb.links(c.fotos).then((l) => { if (this.aberto === id) $('mtDetFotos').innerHTML = mtMiniaturas(c.fotos, l); }).catch(() => { $('mtDetFotos').innerHTML = '<p class="empty">Não consegui carregar as fotos.</p>'; });
+    await this.carregarConversa(id);
+  },
+  async carregarConversa(id) {
+    try {
+      const msgs = await mtDb.mensagens(id); if (this.aberto !== id) return;
+      const links = await mtDb.links(msgs.flatMap((m) => m.fotos || [])).catch(() => ({}));
+      const box = $('mtConversa');
+      box.innerHTML = msgs.map((m) => m.auto ? `<div class="mt-msg auto">${esc(m.autor || '')}: ${esc(m.texto)} · ${quandoCurto(m.em)}</div>`
+        : `<div class="mt-msg${(m.autor_uid && m.autor_uid === eu.id) || (DEMO && m.autor === eu.nome) ? ' minha' : ''}"><small>${esc(m.autor || '—')} · ${quandoCurto(m.em)}</small>${m.texto ? `<span style="white-space:pre-wrap">${esc(m.texto)}</span>` : ''}${mtMiniaturas(m.fotos || [], links)}</div>`).join('')
+        || '<p class="empty" style="margin:0">Nenhuma mensagem ainda.</p>';
+      box.scrollTop = box.scrollHeight;
+    } catch (e) { console.error(e); $('mtConversa').innerHTML = '<p class="empty">Não consegui carregar a conversa.</p>'; }
+  },
+  async enviarMsg() {
+    const id = this.aberto, texto = $('mtMsg').value.trim(); $('mtMsgErr').textContent = '';
+    if (!texto && !mtFotosMsg.arqs.length) return ($('mtMsgErr').textContent = 'Escreva algo ou adicione uma foto.');
+    const btn = $('mtMsgBtn'); btn.disabled = true;
+    try {
+      const fotos = [];
+      for (const [i, f] of mtFotosMsg.arqs.entries()) { btn.textContent = `Enviando fotos… ${i + 1}/${mtFotosMsg.arqs.length}`; fotos.push(await mtDb.subir(f.arq)); }
+      btn.textContent = 'Enviando…';
+      await mtDb.escrever(id, texto || null, fotos);
+      $('mtMsg').value = ''; mtFotosMsg.limpar(); await this.carregarConversa(id); if (DEMO) this.carregar();
+    } catch (er) { console.error(er); $('mtMsgErr').textContent = 'Não consegui enviar. Confira a internet e tente de novo.'; }
+    finally { btn.disabled = false; btn.textContent = 'Enviar'; }
+  },
+  async salvarDecisao() {
+    const id = this.aberto, c = this.achar(id); if (!c) return;
+    const campos = { status: $('mgSt').value, prioridade: $('mgPr').value, prestador_id: $('mgPs').value ? Number($('mgPs').value) : null, compra_ref: $('mgCompra').value.trim() || null };
+    for (const k of Object.keys(campos)) if (campos[k] === (c[k] ?? null)) delete campos[k];
+    if (!Object.keys(campos).length) return aviso('Nada mudou.');
+    const btn = $('mgSalvar'); btn.disabled = true; btn.textContent = 'Salvando…';
+    try { await mtDb.mudar(id, campos); aviso('Chamado atualizado'); await this.carregar(); if (this.achar(id)) await this.abrirDetalhe(id); else $('dlgMt').close(); }
+    catch (er) { console.error(er); aviso(/policy|security|permission/i.test(er.message || '') ? 'Só quem decide pode mudar o chamado.' : 'Não consegui salvar. Tente de novo.'); btn.disabled = false; btn.textContent = 'Salvar mudanças'; }
+  },
+  async apagarChamado() {
+    const c = this.achar(this.aberto); if (!c || !confirm(`Apagar o chamado "${c.item}" e toda a conversa? Não dá para desfazer.\n\nSe ele só foi resolvido, prefira mudar a situação para "Concluído".`)) return;
+    try { await mtDb.apagar(c.id); $('dlgMt').close(); aviso('Chamado apagado'); this.carregar(); } catch (er) { console.error(er); aviso('Não consegui apagar. Tente de novo.'); }
+  },
+
+  // ---- Preventiva ----
+  editando: null,
+  abrirPlano(id) {
+    const p = this.prev.find((x) => x.id === id), v = (p && this.val[p.id]) || {};
+    this.editando = p ? p.id : null; $('fMtPlano').reset(); $('mpErr').textContent = '';
+    $('dlgMtPlanoTit').textContent = p ? 'Editar / remarcar plano' : 'Novo plano';
+    $('mpPrest').innerHTML = '<option value="">— escolha —</option>' + this.prest.filter((x) => x.ativo || x.id === p?.prestador_id).map((x) => `<option value="${x.id}">${esc(x.nome)} (${esc(x.ramo)})</option>`).join('');
+    $('mpServico').value = p?.servico || ''; $('mpPrest').value = p?.prestador_id || ''; $('mpCada').value = p?.a_cada_meses || 3;
+    $('mpData').value = p ? (proximasVisitas(p.data_base, p.a_cada_meses, 1)[0] || p.data_base) : '';
+    $('mpValor').value = v.valor != null ? String(v.valor).replace('.', ',') : ''; $('mpVezes').value = v.vezes || 1; $('mpObs').value = p?.obs || '';
+    $('mpAtivo').checked = p ? p.ativo : true; $('mpAtivoBox').classList.toggle('hidden', !p); $('mpExcluir').classList.toggle('hidden', !p);
+    $('dlgMtPlano').showModal();
+  },
+  async salvarPlano() {
+    $('mpErr').textContent = '';
+    const servico = $('mpServico').value.trim(), prest = $('mpPrest').value, cada = Number($('mpCada').value), data = $('mpData').value, vezes = Number($('mpVezes').value || 1);
+    const valorTxt = $('mpValor').value.trim(), valor = valorTxt ? lerValor(valorTxt) : null;
+    if (servico.length < 2) return ($('mpErr').textContent = 'Escreva qual é o serviço.');
+    if (!prest) return ($('mpErr').textContent = this.prest.length ? 'Escolha o prestador.' : 'Cadastre primeiro o prestador na aba "Prestadores".');
+    if (!(Number.isInteger(cada) && cada >= 1 && cada <= 24)) return ($('mpErr').textContent = 'A frequência vai de 1 a 24 meses.');
+    if (!data) return ($('mpErr').textContent = 'Escolha a data da próxima visita.');
+    if (valorTxt && !(valor >= 0)) return ($('mpErr').textContent = 'Valor inválido. Use, por exemplo, 280,00.');
+    if (!(Number.isInteger(vezes) && vezes >= 1 && vezes <= 12)) return ($('mpErr').textContent = 'O número de vezes vai de 1 a 12.');
+    const btn = $('mpBtn'); btn.disabled = true; btn.textContent = 'Salvando…';
+    try {
+      await mtDb.salvarPlano(this.editando, { servico, prestador_id: Number(prest), a_cada_meses: cada, data_base: data, obs: $('mpObs').value.trim() || null, ativo: this.editando ? $('mpAtivo').checked : true }, { valor, vezes });
+      $('dlgMtPlano').close(); aviso('Plano salvo'); this.carregar();
+    } catch (er) { console.error(er); $('mpErr').textContent = 'Não consegui salvar. Confira a internet e tente de novo.'; }
+    finally { btn.disabled = false; btn.textContent = 'Salvar plano'; }
+  },
+  async excluirPlano() {
+    const p = this.prev.find((x) => x.id === this.editando); if (!p || !confirm(`Excluir o plano "${p.servico}"? A agenda dele some. Não dá para desfazer.\n\nPara só parar por um tempo, desmarque "Plano ativo".`)) return;
+    try { await mtDb.apagarPlano(p.id); $('dlgMtPlano').close(); aviso('Plano excluído'); this.carregar(); } catch (er) { console.error(er); $('mpErr').textContent = 'Não consegui excluir. Tente de novo.'; }
+  },
+
+  // ---- Prestadores ----
+  editPrest: null,
+  abrirPrest(id) {
+    const p = this.prest.find((x) => x.id === id); this.editPrest = p ? p.id : null;
+    $('fMtPrest').reset(); $('psErr').textContent = ''; $('dlgMtPrestTit').textContent = p ? 'Editar prestador' : 'Novo prestador';
+    $('psRamos').innerHTML = [...new Set(['Refrigeração', 'Elétrica', 'Hidráulica', 'Dedetização', 'Exaustão', 'Gás', 'Extintores', ...this.prest.map((x) => x.ramo)])].map((r) => `<option value="${esc(r)}"></option>`).join('');
+    $('psNome').value = p?.nome || ''; $('psRamo').value = p?.ramo || ''; $('psTel').value = p?.telefone || ''; $('psContato').value = p?.contato || '';
+    $('psEmail').value = p?.email || ''; $('psPix').value = (p && this.pix[p.id]) || ''; $('psObs').value = p?.obs || '';
+    $('psAtivo').checked = p ? p.ativo : true; $('psAtivoBox').classList.toggle('hidden', !p);
+    $('dlgMtPrest').showModal();
+  },
+  async salvarPrest() {
+    $('psErr').textContent = '';
+    const nome = $('psNome').value.trim().replace(/\s+/g, ' '), ramo = $('psRamo').value.trim(), email = $('psEmail').value.trim();
+    if (nome.length < 2) return ($('psErr').textContent = 'Escreva o nome ou a empresa.');
+    if (ramo.length < 2) return ($('psErr').textContent = 'Escreva o ramo (ex.: Refrigeração).');
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return ($('psErr').textContent = 'Confira o e-mail.');
+    if (this.prest.some((x) => x.id !== this.editPrest && normal(x.nome) === normal(nome))) return ($('psErr').textContent = `"${nome}" já está no cadastro.`);
+    const btn = $('psBtn'); btn.disabled = true; btn.textContent = 'Salvando…';
+    try {
+      await mtDb.salvarPrestador(this.editPrest, { nome, ramo: ramo.charAt(0).toUpperCase() + ramo.slice(1), telefone: $('psTel').value.trim() || null, contato: $('psContato').value.trim() || null, email: email || null, obs: $('psObs').value.trim() || null, ativo: this.editPrest ? $('psAtivo').checked : true }, $('psPix').value.trim() || null);
+      $('dlgMtPrest').close(); aviso('Prestador salvo'); this.carregar();
+    } catch (er) { console.error(er); $('psErr').textContent = er.code === '23505' ? `"${nome}" já está no cadastro.` : 'Não consegui salvar. Confira a internet e tente de novo.'; }
+    finally { btn.disabled = false; btn.textContent = 'Salvar'; }
+  },
+
+  // ---- Lançar pagamento na OS (só abre a OS preenchida; não grava nada sozinho) ----
+  lancarOS({ nome, chave, descricao, valor }) {
+    os.iniciar(); abrirNova();
+    $('osNome').value = nome || ''; $('osChave').value = chave || ''; $('osDesc').value = descricao || '';
+    $('osValor').value = valor ? valor.toFixed(2).replace('.', ',') : '';
+    const r = document.querySelector('input[name="osCat"][value="manutencao"]'); if (r) r.checked = true;
+  },
+};
+$('mtNovo').addEventListener('click', () => mt.abrirNovo());
+$('fMt').addEventListener('submit', (e) => { e.preventDefault(); mt.enviarNovo(); });
+$('fMtMsg').addEventListener('submit', (e) => { e.preventDefault(); mt.enviarMsg(); });
+$('mtHist').addEventListener('change', () => mt.carregar());
+$('mtFTipo').addEventListener('change', () => mt.renderChamados());
+document.querySelectorAll('[data-mtaba]').forEach((b) => b.addEventListener('click', () => mt.trocarAba(b.dataset.mtaba)));
+$('mtLista').addEventListener('click', (e) => { const b = e.target.closest('[data-mt]'); if (b) mt.abrirDetalhe(Number(b.dataset.mt)); });
+$('mtAvisoPrev').addEventListener('click', (e) => { if (e.target.closest('[data-irprev]')) mt.trocarAba('prev'); });
+$('dlgMt').addEventListener('close', () => { mt.aberto = null; });
+$('mtGerir').addEventListener('click', (e) => {
+  if (e.target.closest('#mgSalvar')) mt.salvarDecisao();
+  else if (e.target.closest('#mgApagar')) mt.apagarChamado();
+  else if (e.target.closest('#mgOs')) {
+    const c = mt.achar(mt.aberto), ps = c && mt.prest.find((x) => x.id === c.prestador_id); if (!c) return;
+    $('dlgMt').close(); mt.lancarOS({ nome: ps?.nome, chave: ps ? mt.pix[ps.id] : '', descricao: `${c.tipo === 'compra' ? 'Compra' : 'Conserto'}: ${c.item} (chamado #${c.id})` });
+  }
+});
+$('mtNovoPlano').addEventListener('click', () => mt.abrirPlano(null));
+$('fMtPlano').addEventListener('submit', (e) => { e.preventDefault(); mt.salvarPlano(); });
+$('mpExcluir').addEventListener('click', () => mt.excluirPlano());
+$('mpServico').addEventListener('change', () => { const s = MT_SERVICOS.find(([n]) => n === $('mpServico').value); if (s && !mt.editando) $('mpCada').value = s[1]; });
+$('mtPrev').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-plano]'); if (b) return mt.abrirPlano(Number(b.dataset.plano));
+  const o = e.target.closest('[data-planoos]'); if (!o) return;
+  const p = mt.prev.find((x) => x.id === Number(o.dataset.planoos)), v = mt.val[p.id] || {}, ps = mt.prest.find((x) => x.id === p.prestador_id);
+  mt.lancarOS({ nome: ps?.nome, chave: ps ? mt.pix[ps.id] : '', descricao: `Preventiva: ${p.servico}${v.vezes > 1 ? ` (parcela, ${v.vezes}x)` : ''}`, valor: v.valor ? v.valor / (v.vezes || 1) : null });
+});
+$('mtNovoPrest').addEventListener('click', () => mt.abrirPrest(null));
+$('fMtPrest').addEventListener('submit', (e) => { e.preventDefault(); mt.salvarPrest(); });
+$('mtPrest').addEventListener('click', (e) => { const b = e.target.closest('[data-prest]'); if (b) mt.abrirPrest(Number(b.dataset.prest)); });
+
 // ================= USUÁRIOS (só admin) =================
-document.addEventListener('change', (e) => { const c = e.target; if (c.matches?.('[data-g="os_pagar"]') && c.checked) { const o = c.closest('.guias')?.querySelector('[data-g="os"]'); if (o) o.checked = true; } if (c.matches?.('[data-g="os"]') && !c.checked) { const o = c.closest('.guias')?.querySelector('[data-g="os_pagar"]'); if (o) o.checked = false; } });
+document.addEventListener('change', (e) => { // marcar "pagar/decidir" marca também a guia; tirar a guia tira o "pagar/decidir"
+  const c = e.target, g = c.dataset?.g, box = c.closest?.('.guias'); if (!g || !box) return;
+  for (const [f, m] of Object.entries(GUIA_MAE)) {
+    if (g === f && c.checked) { const o = box.querySelector(`[data-g="${m}"]`); if (o) o.checked = true; }
+    if (g === m && !c.checked) { const o = box.querySelector(`[data-g="${f}"]`); if (o) o.checked = false; }
+  }
+});
 const chkGuias = (marcadas, travado) => GUIAS.map((g) =>
   `<label class="gchk"><input type="checkbox" data-g="${g.id}" ${marcadas.includes(g.id) ? 'checked' : ''} ${travado ? 'disabled' : ''}>${g.nome}</label>`).join('');
 const usu = {
