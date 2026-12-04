@@ -5186,6 +5186,7 @@ const il = {
       if (!l.error) sino.lojas = l.data || [];
     }
     this.render();
+    if (av.lidoEm) av.render(); // nomes das lojas chegaram: redesenha as avaliações
   },
   nome: (id) => sino.lojas.find((x) => x.merchant_id === id)?.nome || 'Loja sem nome',
   situacao(l) {
