@@ -1,10 +1,21 @@
-ROBO DE MENSAGENS iFOOD - VERSAO PROGRAMA GESTOR DE PEDIDOS (3.0.0)
+ROBO DE MENSAGENS iFOOD - VERSAO 4 "POR TRAS" (4.0.0)
 
-O robo agora trabalha dentro do programa "Gestor de Pedidos" do iFood (nao mais no Chrome).
+O robo trabalha dentro do programa "Gestor de Pedidos" do iFood, mas NAO mexe na tela:
+nao clica, nao abre pedido, nao abre chat e nao digita. A equipe pode usar o Gestor
+normalmente enquanto ele trabalha.
+- Pedidos: lidos da memoria do proprio Gestor (a mesma lista que desenha as colunas).
+  "Quase pronto" usa o cronometro escrito no cartao (so leitura).
+- Mensagens: saem pela conexao de chat que o Gestor ja mantem aberta. Pedido que ainda
+  nao tem chat: o robo pede ao iFood para criar o chat ja com a mensagem (o mesmo que o
+  Gestor faz na 1a mensagem). Antes de mandar, confere se a mesma mensagem ja esta no
+  chat, para nunca mandar repetida.
+- "Saiu para entrega" e "avaliacao" so saem se a mudanca do pedido foi ha menos de 60 min.
+- Caminho nao oficial do iFood: se o iFood mudar o Gestor, pode parar de funcionar
+  (o aviso de robo parado continua valendo).
 - Textos das mensagens e modo teste: config.js (mesmo jeito de antes).
 - Ligar/desligar e modo teste/real: Painel da Loja (guia Sala iFood), como antes.
 - O que o robo fez: log.txt
+- Quando a versao do robo muda, ele recarrega a pagina do Gestor uma vez para trocar.
 - Se o Gestor for aberto sem a "porta de controle" (ex.: depois de uma atualizacao do iFood),
   o robo fecha e reabre o Gestor sozinho (no maximo 1 vez a cada 10 min).
-- Voltar para a extensao do Chrome: copie os arquivos de C:\pc-loja\robo-ifood\backup-v2.0.2
-  de volta para C:\pc-loja\robo-ifood e apague a tarefa "Robo Mensagens Gestor" do Agendador.
+- Voltar para a versao que clicava na tela (3.3.0): ela fica em C:\pc-loja\copias.

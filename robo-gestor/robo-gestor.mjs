@@ -5,9 +5,12 @@
 //
 //  Como funciona, em poucas palavras:
 //   1. O Gestor de Pedidos é aberto com uma "porta de controle" (9222).
-//   2. Este programa se liga nessa porta e coloca o robô dentro da tela
-//      de pedidos (é o mesmo robô da extensão: robo.js + config.js).
-//   3. Os cliques e a digitação no chat são feitos daqui, "de verdade".
+//   2. Este programa se liga nessa porta e coloca o robô (robo.js + config.js)
+//      dentro do Gestor. Desde a versão 4 o robô trabalha POR TRÁS: lê os
+//      pedidos da memória do Gestor e manda as mensagens pela conexão de chat
+//      dele, sem clicar, sem abrir pedido e sem digitar na tela.
+//   3. Pedido ainda sem chat: daqui se pede ao iFood para criar o chat já com
+//      a mensagem (o mesmo que o Gestor faz na 1ª mensagem).
 //   4. Manda sinal de vida para o Painel da Loja e obedece o botão
 //      Ligar/Desligar e o modo teste/real de lá.
 // ============================================================
@@ -18,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '3.3.0';
+const VERSAO = '4.0.0';
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
 const PORTA = 9222;                 // porta de controle do Gestor
 const PORTA_TRAVA = 9333;           // impede dois robôs ao mesmo tempo
@@ -143,21 +146,9 @@ async function atenderPedido({ payload, executionContextId }) {
 }
 
 async function mensagem(m) {
-  const mouse = (type, x, y) => cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
-  const tecla = (type, key, code, vk, modifiers = 0) => cdp('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: vk, modifiers });
   switch (m.type) {
-    case 'click':
-      await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: m.x, y: m.y });
-      await mouse('mousePressed', m.x, m.y);
-      await mouse('mouseReleased', m.x, m.y);
-      return { ok: true };
-    case 'type':
-      await cdp('Input.insertText', { text: m.text });
-      return { ok: true };
-    case 'clear':
-      await tecla('keyDown', 'a', 'KeyA', 65, 2); await tecla('keyUp', 'a', 'KeyA', 65, 2);
-      await tecla('keyDown', 'Backspace', 'Backspace', 8); await tecla('keyUp', 'Backspace', 'Backspace', 8);
-      return { ok: true };
+    case 'criarChat':
+      return criarChat(m);
     case 'registrar':
       log(`${m.ok === false ? 'FALHA' : 'OK'} #${m.pedido} ${m.tipo} (${m.modo})${m.erro ? ' — ' + m.erro : ''}`);
       await rpc('robo_ifood_registrar', {
@@ -257,6 +248,27 @@ async function ifoodPost(caminho, corpo) {
   const r = await fetch(IFOOD_API + caminho, { method: 'POST', headers: { Authorization: bearer, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), redirect: 'error', signal: AbortSignal.timeout(20000) });
   if (!r.ok) { const t = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 120); throw new Error('iFood respondeu ' + r.status + (t ? ': ' + t : '')); }
   return r.text();
+}
+
+// Cria o chat de um pedido já com a 1ª mensagem (mesmo pedido que o Gestor faz).
+// Só para pedido + cliente com formato válido e texto curto; usa o crachá da sessão do Gestor.
+const ORDER_MANAGER = 'https://order-manager-api.ifood.com.br/orderManager/v1.0';
+async function criarChat(m) {
+  if (!/^[A-Za-z0-9-]{1,80}$/.test(m.pedido || '') || !/^[A-Za-z0-9-]{1,80}$/.test(m.cliente || '')) return { ok: false, error: 'pedido ou cliente inválido' };
+  if (typeof m.texto !== 'string' || !m.texto.trim() || m.texto.length > 1000) return { ok: false, error: 'texto inválido' };
+  if (!bearer || Date.now() - bearerEm > 3 * 60000) return { ok: false, error: 'sessão do Gestor ainda não vista' };
+  try {
+    const r = await fetch(`${ORDER_MANAGER}/chat/orders/${m.pedido}`, {
+      method: 'POST', headers: { Authorization: bearer, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ customerId: m.cliente, message: m.texto }), redirect: 'error', signal: AbortSignal.timeout(20000),
+    });
+    if (!r.ok) {
+      const t = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 120);
+      if (r.status === 401 || r.status === 403) bearer = null;
+      return { ok: false, error: 'iFood respondeu ' + r.status + (t ? ': ' + t : '') };
+    }
+    return { ok: true };
+  } catch (e) { return { ok: false, error: String(e.message || e).slice(0, 150) }; }
 }
 
 // Publica no iFood as respostas que alguém mandou pelo Painel (fila no banco). Antes de publicar,
@@ -369,14 +381,24 @@ const CALCO = `
   };
 })();`;
 
+let ultimoRecarregar = 0;
 async function injetarSePreciso() {
-  const estado = await avaliar(`JSON.stringify({ url: location.href, ja: !!window.__roboGestor })`);
-  const { url, ja } = JSON.parse(estado);
-  if (!url.startsWith(SITE) || ja) return;
+  const estado = await avaliar(`JSON.stringify({ url: location.href, ja: !!window.__roboGestor, versao: window.__roboVersao || null })`);
+  const { url, ja, versao } = JSON.parse(estado);
+  if (!url.startsWith(SITE)) return;
+  if (ja && versao === VERSAO) return;
+  if (ja) {
+    // a tela ainda tem o robô de uma versão antiga: recarrega a página uma vez para ele sair
+    if (Date.now() - ultimoRecarregar < 10 * 60000) return;
+    ultimoRecarregar = Date.now();
+    log(`Trocando o robô do Gestor (versão ${versao || 'antiga'} -> ${VERSAO}): recarregando a página.`);
+    await cdp('Page.reload', {});
+    return;
+  }
   const codigo = ler('config.js') + '\n' + CALCO + '\n' +
-    `(function (chrome) {\n${ler('robo.js')}\n})(window.__roboChrome);`;
+    `window.__roboVersao = '${VERSAO}';\n(function (chrome) {\n${ler('robo.js')}\n})(window.__roboChrome);`;
   await avaliar(codigo);
-  log('Robô colocado na tela do Gestor.');
+  log('Robô colocado no Gestor (trabalha por trás, sem mexer na tela).');
 }
 
 // ---------------- abrir o Gestor com a porta de controle ----------------
