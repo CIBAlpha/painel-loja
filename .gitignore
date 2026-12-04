@@ -3,3 +3,11 @@ node_modules/
 ultimo-log.txt
 erro-login.png
 package-lock.json
+
+# Robo do Gestor: chave secreta e arquivos que mudam sozinhos no PC da loja
+robo-gestor/painel.js
+robo-gestor/dados.json
+robo-gestor/log.txt
+robo-gestor/saida.txt
+robo-gestor/agendamento.txt
+ultimo-vigia.txt

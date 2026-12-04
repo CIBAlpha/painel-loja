@@ -1,0 +1,337 @@
+// ============================================================
+//  Robô de Mensagens iFood — versão para o PROGRAMA Gestor de Pedidos
+//  (antes rodava como extensão do Chrome; agora roda aqui e "conversa"
+//   com o programa do iFood instalado no PC)
+//
+//  Como funciona, em poucas palavras:
+//   1. O Gestor de Pedidos é aberto com uma "porta de controle" (9222).
+//   2. Este programa se liga nessa porta e coloca o robô dentro da tela
+//      de pedidos (é o mesmo robô da extensão: robo.js + config.js).
+//   3. Os cliques e a digitação no chat são feitos daqui, "de verdade".
+//   4. Manda sinal de vida para o Painel da Loja e obedece o botão
+//      Ligar/Desligar e o modo teste/real de lá.
+// ============================================================
+import fs from 'node:fs';
+import net from 'node:net';
+import path from 'node:path';
+import vm from 'node:vm';
+import { spawn, execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const VERSAO = '3.0.0';
+const PASTA = path.dirname(fileURLToPath(import.meta.url));
+const PORTA = 9222;                 // porta de controle do Gestor
+const PORTA_TRAVA = 9333;           // impede dois robôs ao mesmo tempo
+const EXE = 'C:\\Program Files (x86)\\Gestor de Pedidos\\Gestor de Pedidos.exe';
+const SITE = process.env.ROBO_SITE || 'https://gestordepedidos.ifood.com.br';  // ROBO_SITE só para teste
+const ARQ_DADOS = path.join(PASTA, 'dados.json');
+const ARQ_LOG = path.join(PASTA, 'log.txt');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------------- registro (log) ----------------
+function log(...a) {
+  const linha = `[${new Date().toLocaleString('pt-BR')}] ${a.join(' ')}\n`;
+  process.stdout.write(linha);
+  try {
+    if (fs.existsSync(ARQ_LOG) && fs.statSync(ARQ_LOG).size > 2e6) fs.renameSync(ARQ_LOG, ARQ_LOG + '.antigo');
+    fs.appendFileSync(ARQ_LOG, linha);
+  } catch {}
+}
+
+// ---------------- só um robô por vez ----------------
+await new Promise((ok) => {
+  const s = net.createServer();
+  s.once('error', () => { console.log('O robô já está rodando. Saindo.'); process.exit(0); });
+  s.listen(PORTA_TRAVA, '127.0.0.1', ok);
+});
+
+// ---------------- arquivos do robô ----------------
+const ler = (n) => fs.readFileSync(path.join(PASTA, n), 'utf8');
+const ctx = { self: {} };
+vm.runInNewContext(ler('aviso.js'), ctx);
+vm.runInNewContext(ler('painel.js'), ctx);
+const AVISO_PADRAO = ctx.self.AVISO_CONFIG;
+const P = ctx.self.PAINEL_CONFIG;
+
+// ---------------- memória (substitui o chrome.storage) ----------------
+let dados = {};
+try { dados = JSON.parse(fs.readFileSync(ARQ_DADOS, 'utf8')); } catch {}
+let gravarTimer = null;
+function gravar() {
+  clearTimeout(gravarTimer);
+  gravarTimer = setTimeout(() => {
+    try { fs.writeFileSync(ARQ_DADOS + '.tmp', JSON.stringify(dados)); fs.renameSync(ARQ_DADOS + '.tmp', ARQ_DADOS); } catch (e) { log('Erro ao gravar dados:', e.message); }
+  }, 300);
+}
+function storeGet(k) {
+  if (k === null || k === undefined) return { ...dados };
+  const ks = Array.isArray(k) ? k : typeof k === 'string' ? [k] : Object.keys(k);
+  const r = {};
+  for (const x of ks) if (x in dados) r[x] = dados[x];
+  return r;
+}
+
+// ---------------- conexão com o Gestor (porta de controle) ----------------
+let ws = null, seq = 0, pend = new Map(), conectadoEm = null;
+
+async function alvoGestor() {
+  const r = await fetch(`http://127.0.0.1:${PORTA}/json/list`, { signal: AbortSignal.timeout(3000) });
+  const lista = await r.json();
+  return lista.find((t) => t.type === 'page' && t.url.startsWith(SITE)) ||
+         lista.find((t) => t.type === 'page' && t.url.startsWith('file:')) || null;
+}
+
+function cdp(method, params = {}) {
+  return new Promise((ok, erro) => {
+    if (!ws || ws.readyState !== 1) return erro(new Error('sem conexão com o Gestor'));
+    const id = ++seq;
+    pend.set(id, { ok, erro });
+    ws.send(JSON.stringify({ id, method, params }));
+    setTimeout(() => { if (pend.has(id)) { pend.delete(id); erro(new Error('o Gestor não respondeu: ' + method)); } }, 20000);
+  });
+}
+
+async function conectar(alvo) {
+  await new Promise((ok, erro) => {
+    const w = new WebSocket(alvo.webSocketDebuggerUrl);
+    w.onopen = () => { ws = w; ok(); };
+    w.onerror = (e) => erro(new Error('não consegui ligar no Gestor'));
+    w.onclose = () => {
+      if (ws === w) { ws = null; conectadoEm = null; log('Ligação com o Gestor caiu.'); }
+      for (const p of pend.values()) p.erro(new Error('ligação caiu'));
+      pend.clear();
+    };
+    w.onmessage = (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.id && pend.has(m.id)) {
+        const p = pend.get(m.id); pend.delete(m.id);
+        m.error ? p.erro(new Error(m.error.message)) : p.ok(m.result);
+      } else if (m.method === 'Runtime.bindingCalled' && m.params.name === '__roboNode') {
+        atenderPedido(m.params).catch((e) => log('Erro:', e.message));
+      }
+    };
+  });
+  await cdp('Runtime.enable');
+  await cdp('Runtime.addBinding', { name: '__roboNode' });
+  // faz a tela achar que está em foco mesmo com outra janela na frente
+  try { await cdp('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch {}
+  conectadoEm = Date.now();
+  log('Ligado no Gestor de Pedidos.');
+}
+
+async function avaliar(expr, contextId) {
+  const r = await cdp('Runtime.evaluate', { expression: expr, ...(contextId ? { contextId } : {}), awaitPromise: false, returnByValue: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+  return r.result?.value;
+}
+
+// ---------------- o que a tela pede para cá ----------------
+async function atenderPedido({ payload, executionContextId }) {
+  const { id, msg } = JSON.parse(payload);
+  let res = null;
+  try {
+    if (msg.op === 'get') res = storeGet(msg.k);
+    else if (msg.op === 'set') { Object.assign(dados, msg.o); gravar(); }
+    else if (msg.op === 'remove') { for (const k of [].concat(msg.k)) delete dados[k]; gravar(); }
+    else if (msg.op === 'msg') res = await mensagem(msg.msg);
+  } catch (e) { res = { ok: false, error: String(e.message || e) }; }
+  try { await avaliar(`window.__roboResp && window.__roboResp(${id}, ${JSON.stringify(res ?? null)})`, executionContextId); } catch {}
+}
+
+async function mensagem(m) {
+  const mouse = (type, x, y) => cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+  const tecla = (type, key, code, vk, modifiers = 0) => cdp('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: vk, modifiers });
+  switch (m.type) {
+    case 'click':
+      await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: m.x, y: m.y });
+      await mouse('mousePressed', m.x, m.y);
+      await mouse('mouseReleased', m.x, m.y);
+      return { ok: true };
+    case 'type':
+      await cdp('Input.insertText', { text: m.text });
+      return { ok: true };
+    case 'clear':
+      await tecla('keyDown', 'a', 'KeyA', 65, 2); await tecla('keyUp', 'a', 'KeyA', 65, 2);
+      await tecla('keyDown', 'Backspace', 'Backspace', 8); await tecla('keyUp', 'Backspace', 'Backspace', 8);
+      return { ok: true };
+    case 'registrar':
+      log(`${m.ok === false ? 'FALHA' : 'OK'} #${m.pedido} ${m.tipo} (${m.modo})${m.erro ? ' — ' + m.erro : ''}`);
+      await rpc('robo_ifood_registrar', {
+        p_chave: P.chave, p_pedido: m.pedido || null, p_loja: m.loja || null, p_tipo: m.tipo,
+        p_modo: m.modo || null, p_ok: m.ok !== false, p_erro: m.erro || null,
+      }).catch(() => {});
+      return { ok: true };
+    case 'definirPC':
+      await rpc('robo_ifood_definir_pc', { p_chave: P.chave, p_ligado: !!m.ligado, p_modo: m.modo === 'real' ? 'real' : 'teste' }).catch(() => {});
+      return { ok: true };
+    case 'testeAviso':
+      return enviarAviso('✅ Teste: o aviso do Robô de Mensagens iFood está funcionando.');
+  }
+  return { ok: false, error: 'pedido desconhecido' };
+}
+
+// ---------------- colocar o robô dentro da tela ----------------
+const CALCO = `
+(() => {
+  if (window.__roboGestor) return;
+  window.__roboGestor = true;
+  let seq = 0; const pend = {};
+  window.__roboResp = (id, res) => { const p = pend[id]; if (p) { delete pend[id]; p(res); } };
+  const chamar = (msg) => new Promise((r) => { const id = ++seq; pend[id] = r; window.__roboNode(JSON.stringify({ id, msg })); });
+  const ouvintes = [];
+  window.__roboMudou = (m) => ouvintes.forEach((f) => { try { f(m); } catch (e) {} });
+  const cb = (f) => (v) => { if (typeof f === 'function') f(v); };
+  window.__roboChrome = {
+    storage: {
+      local: {
+        get: (k, f) => chamar({ op: 'get', k: k === undefined ? null : k }).then((v) => { v = v || {}; cb(f)(v); return v; }),
+        set: (o, f) => chamar({ op: 'set', o }).then(() => cb(f)()),
+        remove: (k, f) => chamar({ op: 'remove', k }).then(() => cb(f)()),
+      },
+      onChanged: { addListener: (f) => ouvintes.push(f) },
+    },
+    runtime: {
+      id: 'gestor-desktop',
+      sendMessage: (msg, f) => { chamar({ op: 'msg', msg }).then((r) => cb(f)(r)); },
+      getManifest: () => ({ version: '${VERSAO}' }),
+    },
+  };
+})();`;
+
+async function injetarSePreciso() {
+  const estado = await avaliar(`JSON.stringify({ url: location.href, ja: !!window.__roboGestor })`);
+  const { url, ja } = JSON.parse(estado);
+  if (!url.startsWith(SITE) || ja) return;
+  const codigo = ler('config.js') + '\n' + CALCO + '\n' +
+    `(function (chrome) {\n${ler('robo.js')}\n})(window.__roboChrome);`;
+  await avaliar(codigo);
+  log('Robô colocado na tela do Gestor.');
+}
+
+// ---------------- abrir o Gestor com a porta de controle ----------------
+let ultimaReabertura = 0, falhas = 0;
+const inicio = Date.now();
+async function portaResponde() {
+  try { await fetch(`http://127.0.0.1:${PORTA}/json/version`, { signal: AbortSignal.timeout(3000) }); return true; } catch { return false; }
+}
+function abrirGestor() {
+  log('Abrindo o Gestor de Pedidos com a porta de controle...');
+  try { execFileSync('taskkill', ['/f', '/im', 'Gestor de Pedidos.exe'], { stdio: 'ignore' }); } catch {}
+  setTimeout(() => {
+    const p = spawn(EXE, [`--remote-debugging-port=${PORTA}`], { detached: true, stdio: 'ignore', windowsHide: false });
+    p.unref();
+  }, 3000);
+  ultimaReabertura = Date.now();
+}
+
+async function garantirConexao() {
+  if (ws && ws.readyState === 1) return true;
+  if (!(await portaResponde())) {
+    falhas++;
+    // logo que o PC liga, espera 1 min e meio o Gestor abrir sozinho
+    const esperandoBoot = Date.now() - inicio < 90000;
+    if (!esperandoBoot && falhas >= 2 && Date.now() - ultimaReabertura > 10 * 60000) abrirGestor();
+    return false;
+  }
+  falhas = 0;
+  const alvo = await alvoGestor().catch(() => null);
+  if (!alvo) return false;
+  await conectar(alvo);
+  return true;
+}
+
+// ---------------- Painel da Loja ----------------
+async function rpc(nome, corpo) {
+  if (process.env.ROBO_SEM_PAINEL) return null; // só para teste
+  const r = await fetch(P.url + '/rest/v1/rpc/' + nome, {
+    method: 'POST',
+    headers: { apikey: P.chavePublica, 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
+    signal: AbortSignal.timeout(15000),
+  });
+  const t = await r.text();
+  if (!r.ok) throw new Error(nome + ' respondeu ' + r.status + ': ' + t.slice(0, 150));
+  return t ? JSON.parse(t) : null;
+}
+
+async function sinalDeVida() {
+  try {
+    const gestor = !!dados.vivo && Date.now() - dados.vivo < 2 * 60000;
+    const real = !!dados.modoReal;
+    const info = { gestor, versao: VERSAO + ' (programa)', local: { pausado: !!dados.pausado, real } };
+    const r = await rpc('robo_ifood_ping', { p_chave: P.chave, p_info: info });
+    if (!r) return;
+    if (!r.definido) {
+      await rpc('robo_ifood_definir_pc', { p_chave: P.chave, p_ligado: !dados.pausado, p_modo: real ? 'real' : 'teste' });
+    } else {
+      const pausado = !r.ligado, modoReal = r.modo === 'real';
+      const mud = {};
+      if (pausado !== !!dados.pausado) mud.pausado = { newValue: pausado };
+      if (modoReal !== real) mud.modoReal = { newValue: modoReal };
+      if (Object.keys(mud).length) {
+        dados.pausado = pausado; dados.modoReal = modoReal; gravar();
+        log('Painel mandou:', pausado ? 'PAUSADO' : 'LIGADO', '/', modoReal ? 'modo REAL' : 'modo TESTE');
+        try { await avaliar(`window.__roboMudou && window.__roboMudou(${JSON.stringify(mud)})`); } catch {}
+      }
+    }
+  } catch (e) { log('Painel:', e.message); }
+}
+
+// ---------------- aviso no celular quando o robô para ----------------
+const minutosDoDia = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+function cfgAviso() { return Object.assign({}, AVISO_PADRAO, dados.avisoConfig || {}); }
+
+async function enviarAviso(texto) {
+  const A = cfgAviso();
+  try {
+    if (A.canal === 'whatsapp' && A.whatsappTelefone && A.whatsappApikey) {
+      const url = 'https://api.callmebot.com/whatsapp.php?phone=' + encodeURIComponent(A.whatsappTelefone) +
+        '&text=' + encodeURIComponent(texto) + '&apikey=' + encodeURIComponent(A.whatsappApikey);
+      const r = await fetch(url);
+      return { ok: r.ok, error: r.ok ? null : 'WhatsApp respondeu ' + r.status };
+    }
+    if (A.canal === 'telegram' && A.telegramToken && A.telegramChatId) {
+      const r = await fetch('https://api.telegram.org/bot' + A.telegramToken + '/sendMessage', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: A.telegramChatId, text: texto }),
+      });
+      return { ok: r.ok, error: r.ok ? null : 'Telegram respondeu ' + r.status };
+    }
+  } catch (e) { return { ok: false, error: String(e.message || e) }; }
+  return { ok: false, error: 'aviso não configurado' };
+}
+
+async function vigiar() {
+  const A = cfgAviso();
+  const b = dados.batida || {};
+  const agora = new Date();
+  const parado = Math.round((agora - (b.ts || 0)) / 60000);
+  if (parado < A.minutosParado) {
+    if (dados.alertado) { await enviarAviso('✅ O Robô de Mensagens iFood voltou a funcionar.'); dados.alertado = false; gravar(); }
+    return;
+  }
+  const min = agora.getHours() * 60 + agora.getMinutes();
+  if (min < minutosDoDia(A.horaInicio) || min >= minutosDoDia(A.horaFim) || dados.alertado) return;
+  if (min - minutosDoDia(A.horaInicio) < A.minutosParado) return;
+  const motivo = b.pausado ? 'ele está PAUSADO (Painel ou caixinha do robô).' :
+    'confira se o programa Gestor de Pedidos está aberto na tela de Pedidos.';
+  const tempo = b.ts && parado < 600 ? `há ${parado} min` : 'desde a abertura';
+  const r = await enviarAviso(`⚠️ O Robô de Mensagens iFood está parado ${tempo}: ${motivo}`);
+  if (r.ok) { dados.alertado = true; gravar(); }
+}
+
+// ---------------- laço principal ----------------
+log(`Robô de Mensagens (programa) versão ${VERSAO} iniciado.`);
+setInterval(sinalDeVida, 30000);
+setInterval(() => vigiar().catch(() => {}), 60000);
+sinalDeVida();
+
+while (true) {
+  try {
+    if (await garantirConexao()) await injetarSePreciso();
+  } catch (e) {
+    log('Aviso:', e.message);
+    try { ws?.close(); } catch {}
+  }
+  await sleep(5000);
+}

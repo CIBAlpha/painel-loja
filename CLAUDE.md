@@ -1,0 +1,46 @@
+# Sistema da loja China in Box – Alphaville
+
+Este arquivo é o "manual" para o Claude entender o projeto. Leia antes de mexer em qualquer coisa.
+
+## Quem é o dono e como falar com ele
+
+- Dono da unidade China in Box – Alphaville (Barueri-SP), que vende pelo iFood e tem salão.
+- É **leigo em tecnologia**: explique tudo em português, do jeito mais simples possível, passo a passo, sem termos técnicos (ou explicando cada um).
+- Prefere que o Claude faça as configurações por ele.
+- Mudanças grandes: mostre o plano em poucas linhas e espere ele aprovar antes de mudar o código. Vá uma parte de cada vez.
+
+## O que tem neste projeto
+
+| Parte | Onde fica | O que faz |
+|---|---|---|
+| **Painel da Loja** | `index.html`, `sw.js`, `manifest.webmanifest`, `icones/` | Site com login, guias e permissões (o dono é admin e libera cada guia). Guias: faturamento/pedidos, Sala iFood, Mercado, Etiqueta, Escritório. No ar em https://cibalpha.github.io/painel-loja |
+| **Escritório** (pixel art) | `escritorio.js` (usado pelo `index.html`) | Guia "Escritório": escritório visto de cima, cada função é uma sala (SALA IFOOD, SALA ETIQUETA, SALA MERCADO…), bonecos se mexem conforme o movimento real da loja. Estilo inspirado no projeto mini-pixel-office. |
+| **Etiqueta Fácil** | `etiquetas/` (`index.html`, `banco.sql`) | Tela de etiquetas de validade. Impressora Brother QL-800 "(Copiar 1)", rolo 62 mm contínuo preto/vermelho. Lista de produtos vem da planilha mensal da etiquetadora. |
+| **Robô do Gcom** | `coletar.mjs`, `vigia.mjs`, `rodar-oculto.vbs`, `rodar-vigia.vbs`, `instalar*.bat`, `config.env.exemplo`, `schema.sql`, `acessos.sql` | Entra no Gcom (sistema de gestão) com usuário só de consulta, puxa as vendas e grava no Supabase. Roda no PC da loja a cada 15 min, escondido, pausando das 2h às 10h. O `vigia.mjs` atende o botão "Atualizar agora" do Painel. |
+| **Robô de mensagens do iFood** | `robo-gestor/` | Manda mensagens no chat do iFood quando o pedido está quase pronto, sai "Em rota" e quando é "Finalizado" (pedindo avaliação). Vale para todas as lojas do Gestor (China in Box e Gokei Sushi Alphaville). Roda dentro do programa **Gestor de Pedidos** do Windows (porta de controle 9222). Liga/desliga e modo teste/real pela guia Sala iFood do Painel. Detalhes em `robo-gestor/LEIA-ME.txt`. |
+
+## Onde cada coisa roda
+
+- **Site (Painel, Escritório, Etiquetas):** GitHub Pages, publicado a partir do ramo `main` deste repositório. Mudou no `main` → em 1–2 minutos o site atualiza.
+- **Banco de dados:** Supabase, projeto CIBAlpha (`https://vncwdtbpiwfnzdjpjnjb.supabase.co`).
+- **Robôs:** no PC Windows da loja (nome `desktop-lacf4od`, acesso remoto pela Área de Trabalho Remota do Google como "PC Loja Alphaville").
+  - Robô do Gcom: pasta `C:\pc-loja` (Agendador de Tarefas).
+  - Robô de mensagens: pasta `C:\pc-loja\robo-gestor` (tarefa "Robo Mensagens Gestor", confere a cada 5 min). A antiga extensão do Chrome está desligada em `C:\pc-loja\robo-ifood` (cópia de segurança em `backup-v2.0.2`).
+  - O GitHub Actions (`.github/workflows/coletar.yml`) **não funciona** para o Gcom: o Gcom bloqueia IP dos EUA. Por isso o robô roda no PC da loja.
+- **Atenção:** mudar arquivos de robô aqui no GitHub **não** muda o PC da loja sozinho. Depois de mudar, é preciso copiar os arquivos para a pasta do PC (pelo app Claude no computador, com a pasta liberada, ou à mão pela área de trabalho remota) e reiniciar o robô.
+
+## Segredos (muito importante: este repositório é PÚBLICO)
+
+Nunca coloque senha ou chave secreta em arquivo do GitHub.
+
+- `config.env` (senha do Gcom e chave de serviço do Supabase) só existe no PC da loja. Modelo: `config.env.exemplo`.
+- `robo-gestor/painel.js` (chave do robô de mensagens) só existe no PC da loja. Modelo: `robo-gestor/painel.exemplo.js`.
+- A chave `sb_publishable_...` é pública por natureza (pode ficar no site).
+- Esses arquivos já estão no `.gitignore`. Antes de cada envio, confira que nenhuma chave secreta entrou.
+
+## Como trabalhar
+
+1. Explique o que vai fazer em linguagem simples e peça aprovação se for mudança grande.
+2. Trabalhe num ramo novo e abra um pull request; junte no `main` quando o dono aprovar (é isso que publica o site).
+3. Teste o robô de mensagens sempre em **modo teste** primeiro (digita mas não envia).
+4. No fim, diga ao dono em 1–2 frases o que mudou e se ele precisa fazer algo no PC da loja.
