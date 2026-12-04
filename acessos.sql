@@ -77,8 +77,9 @@ begin
   end if;
   select coalesce(array_agg(distinct x), '{}') into g
   from unnest(coalesce(p_guias, '{}')) as x
-  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar');
+  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar','manutencao','manutencao_gerir');
   if 'os_pagar' = any(g) and not 'os' = any(g) then g := g || 'os'::text; end if; -- quem paga também vê
+  if 'manutencao_gerir' = any(g) and not 'manutencao' = any(g) then g := g || 'manutencao'::text; end if; -- quem decide também vê
 
   update public.usuarios
      set nome = coalesce(nullif(trim(p_nome), ''), nome), admin = p_admin, guias = g
@@ -405,3 +406,195 @@ drop policy if exists "mercado compras apagar" on public.mercado_compras;
 create policy "mercado compras registrar" on public.mercado_compras for insert to authenticated with check (public.tenho_guia('mercado'));
 create policy "mercado compras ver" on public.mercado_compras for select to authenticated using (public.sou_admin());
 create policy "mercado compras apagar" on public.mercado_compras for delete to authenticated using (public.sou_admin());
+
+-- 12) Manutenção: chamados (conserto/compra) com fotos e conversa, preventiva e prestadores
+--   guia "manutencao"       = abre chamados, conversa e vê a agenda e os prestadores (ex.: gerente)
+--   guia "manutencao_gerir" = muda situação/prioridade, cadastra prestadores e preventivas,
+--                             vê valores e Pix (admin sempre pode)
+create table if not exists public.manut_prestadores (
+  id         bigserial primary key,
+  nome       text not null check (char_length(nome) between 2 and 80),
+  ramo       text not null check (char_length(ramo) between 2 and 40),
+  telefone   text check (telefone is null or char_length(telefone) <= 40),
+  contato    text check (contato is null or char_length(contato) <= 80),
+  email      text check (email is null or (char_length(email) <= 120 and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$')),
+  obs        text check (obs is null or char_length(obs) <= 500),
+  ativo      boolean not null default true,
+  criado_em  timestamptz not null default now()
+);
+create unique index if not exists manut_prestadores_nome_uk on public.manut_prestadores (lower(nome));
+-- Pix fica numa tabela à parte: só quem decide vê
+create table if not exists public.manut_prestador_pix (
+  prestador_id bigint primary key references public.manut_prestadores(id) on delete cascade,
+  chave_pix    text not null check (char_length(chave_pix) between 3 and 120)
+);
+
+create table if not exists public.manut_chamados (
+  id            bigserial primary key,
+  tipo          text not null check (tipo in ('manutencao','compra')),
+  item          text not null check (char_length(item) between 3 and 80),
+  descricao     text not null check (char_length(descricao) between 5 and 1000),
+  prioridade    text not null default 'media' check (prioridade in ('baixa','media','alta','urgente')),
+  status        text not null default 'aberto'
+                check (status in ('aberto','analise','aguardando','aprovado','comprado','execucao','concluido','cancelado')),
+  fotos         text[] not null default '{}' check (coalesce(array_length(fotos, 1), 0) <= 6),
+  compra_ref    text check (compra_ref is null or char_length(compra_ref) <= 200),
+  prestador_id  bigint references public.manut_prestadores(id) on delete set null,
+  chave_envio   uuid not null,
+  aberto_em     timestamptz not null default now(),
+  aberto_por    text,
+  aberto_uid    uuid,
+  atualizado_em timestamptz not null default now(),
+  atualizado_por text,
+  finalizado_em timestamptz
+);
+create unique index if not exists manut_chamados_envio_uk on public.manut_chamados (aberto_uid, chave_envio); -- toque duplo não cria dois
+create index if not exists manut_chamados_status_idx on public.manut_chamados (status, aberto_em desc);
+
+create table if not exists public.manut_mensagens (
+  id          bigserial primary key,
+  chamado_id  bigint not null references public.manut_chamados(id) on delete cascade,
+  texto       text check (texto is null or char_length(texto) <= 1000),
+  fotos       text[] not null default '{}' check (coalesce(array_length(fotos, 1), 0) <= 6),
+  auto        boolean not null default false,
+  autor       text,
+  autor_uid   uuid,
+  em          timestamptz not null default now(),
+  check (auto or nullif(trim(texto), '') is not null or coalesce(array_length(fotos, 1), 0) > 0)
+);
+create index if not exists manut_mensagens_chamado_idx on public.manut_mensagens (chamado_id, em);
+
+create table if not exists public.manut_preventivas (
+  id           bigserial primary key,
+  servico      text not null check (char_length(servico) between 2 and 80),
+  prestador_id bigint references public.manut_prestadores(id) on delete set null,
+  a_cada_meses int  not null check (a_cada_meses between 1 and 24),
+  data_base    date not null,
+  obs          text check (obs is null or char_length(obs) <= 500),
+  ativo        boolean not null default true,
+  criado_em    timestamptz not null default now()
+);
+-- Valor fica à parte: só quem decide vê
+create table if not exists public.manut_preventiva_valores (
+  preventiva_id bigint primary key references public.manut_preventivas(id) on delete cascade,
+  valor         numeric(12,2) check (valor is null or valor >= 0),
+  vezes         int not null default 1 check (vezes between 1 and 12)
+);
+
+-- Quem abriu, quem mexeu, data de fim e mensagem automática: o banco grava sozinho (não dá para trocar pela tela)
+create or replace function public.manut_chamado_auto() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  quem text := coalesce((select nullif(trim(nome), '') from public.usuarios where user_id = auth.uid()), 'Alguém');
+  nst  jsonb := '{"aberto":"Aberto","analise":"Em análise","aguardando":"Aguardando informação","aprovado":"Aprovado","comprado":"Comprado - aguardando chegar","execucao":"Em execução","concluido":"Concluído","cancelado":"Cancelado"}';
+  npr  jsonb := '{"baixa":"Baixa","media":"Média","alta":"Alta","urgente":"Urgente"}';
+  partes text[] := '{}';
+begin
+  if tg_op = 'INSERT' then
+    new.aberto_uid := auth.uid(); new.aberto_por := quem; new.aberto_em := now();
+    new.status := 'aberto'; new.finalizado_em := null; new.compra_ref := null; new.prestador_id := null;
+    new.atualizado_em := now(); new.atualizado_por := quem;
+    return new;
+  end if;
+  new.aberto_uid := old.aberto_uid; new.aberto_por := old.aberto_por; new.aberto_em := old.aberto_em; new.chave_envio := old.chave_envio;
+  if new.status in ('concluido','cancelado') then
+    if old.status not in ('concluido','cancelado') then new.finalizado_em := now(); else new.finalizado_em := old.finalizado_em; end if;
+  else
+    new.finalizado_em := null;
+  end if;
+  if new.status is distinct from old.status then partes := partes || format('situação para "%s"', nst->>new.status); end if;
+  if new.prioridade is distinct from old.prioridade then partes := partes || format('prioridade para "%s"', npr->>new.prioridade); end if;
+  if new.compra_ref is distinct from old.compra_ref then
+    partes := partes || case when new.compra_ref is null then 'tirou o nº da compra' else format('nº da compra para "%s"', new.compra_ref) end;
+  end if;
+  if new.prestador_id is distinct from old.prestador_id then
+    partes := partes || case when new.prestador_id is null then 'tirou o prestador'
+                             else format('prestador para "%s"', (select nome from public.manut_prestadores where id = new.prestador_id)) end;
+  end if;
+  if array_length(partes, 1) > 0 then
+    new.atualizado_em := now(); new.atualizado_por := quem;
+    insert into public.manut_mensagens (chamado_id, texto, auto, autor, autor_uid)
+    values (new.id, 'Mudou ' || array_to_string(partes, ', ') || '.', true, quem, auth.uid());
+  end if;
+  return new;
+end $$;
+drop trigger if exists manut_chamado_auto on public.manut_chamados;
+create trigger manut_chamado_auto before insert or update on public.manut_chamados
+  for each row execute function public.manut_chamado_auto();
+
+create or replace function public.manut_mensagem_auto() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare quem text := coalesce((select nullif(trim(nome), '') from public.usuarios where user_id = auth.uid()), 'Alguém');
+begin
+  if not new.auto then
+    new.autor := quem; new.autor_uid := auth.uid(); new.em := now();
+    update public.manut_chamados set atualizado_em = now(), atualizado_por = quem where id = new.chamado_id;
+  end if;
+  return new;
+end $$;
+drop trigger if exists manut_mensagem_auto on public.manut_mensagens;
+create trigger manut_mensagem_auto before insert on public.manut_mensagens
+  for each row execute function public.manut_mensagem_auto();
+
+-- Regras de quem pode o quê
+alter table public.manut_prestadores        enable row level security;
+alter table public.manut_prestador_pix      enable row level security;
+alter table public.manut_chamados           enable row level security;
+alter table public.manut_mensagens          enable row level security;
+alter table public.manut_preventivas        enable row level security;
+alter table public.manut_preventiva_valores enable row level security;
+
+drop policy if exists "manut ver" on public.manut_chamados;
+drop policy if exists "manut abrir" on public.manut_chamados;
+drop policy if exists "manut decidir" on public.manut_chamados;
+drop policy if exists "manut apagar" on public.manut_chamados;
+create policy "manut ver" on public.manut_chamados for select to authenticated using (public.tenho_guia('manutencao') or public.tenho_guia('manutencao_gerir'));
+create policy "manut abrir" on public.manut_chamados for insert to authenticated with check (public.tenho_guia('manutencao') or public.tenho_guia('manutencao_gerir'));
+create policy "manut decidir" on public.manut_chamados for update to authenticated using (public.tenho_guia('manutencao_gerir')) with check (public.tenho_guia('manutencao_gerir'));
+create policy "manut apagar" on public.manut_chamados for delete to authenticated using (public.tenho_guia('manutencao_gerir'));
+
+drop policy if exists "manut msg ver" on public.manut_mensagens;
+drop policy if exists "manut msg escrever" on public.manut_mensagens;
+create policy "manut msg ver" on public.manut_mensagens for select to authenticated using (public.tenho_guia('manutencao') or public.tenho_guia('manutencao_gerir'));
+create policy "manut msg escrever" on public.manut_mensagens for insert to authenticated
+  with check ((public.tenho_guia('manutencao') or public.tenho_guia('manutencao_gerir')) and not auto);
+
+do $$
+declare t text;
+begin
+  foreach t in array array['manut_prestadores','manut_preventivas'] loop
+    execute format('drop policy if exists "manut ver" on public.%I', t);
+    execute format('drop policy if exists "manut gerir" on public.%I', t);
+    execute format('create policy "manut ver" on public.%I for select to authenticated using (public.tenho_guia(''manutencao'') or public.tenho_guia(''manutencao_gerir''))', t);
+    execute format('create policy "manut gerir" on public.%I for all to authenticated using (public.tenho_guia(''manutencao_gerir'')) with check (public.tenho_guia(''manutencao_gerir''))', t);
+  end loop;
+  foreach t in array array['manut_prestador_pix','manut_preventiva_valores'] loop
+    execute format('drop policy if exists "manut gerir" on public.%I', t);
+    execute format('create policy "manut gerir" on public.%I for all to authenticated using (public.tenho_guia(''manutencao_gerir'')) with check (public.tenho_guia(''manutencao_gerir''))', t);
+  end loop;
+end $$;
+
+-- Fotos dos chamados: cofre privado (só quem tem a guia vê; ninguém apaga, só quem decide)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('manutencao', 'manutencao', false, 10485760, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
+drop policy if exists "manut fotos ver" on storage.objects;
+drop policy if exists "manut fotos enviar" on storage.objects;
+drop policy if exists "manut fotos apagar" on storage.objects;
+create policy "manut fotos ver" on storage.objects for select to authenticated
+  using (bucket_id = 'manutencao' and (public.tenho_guia('manutencao') or public.tenho_guia('manutencao_gerir')));
+create policy "manut fotos enviar" on storage.objects for insert to authenticated
+  with check (bucket_id = 'manutencao' and (public.tenho_guia('manutencao') or public.tenho_guia('manutencao_gerir')));
+create policy "manut fotos apagar" on storage.objects for delete to authenticated
+  using (bucket_id = 'manutencao' and public.tenho_guia('manutencao_gerir'));
+
+-- A lista e a conversa atualizam sozinhas na tela de todo mundo
+do $$
+declare t text;
+begin
+  foreach t in array array['manut_chamados','manut_mensagens'] loop
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
