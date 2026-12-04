@@ -98,6 +98,44 @@ async function status(ok, mensagem) {
   catch (e) { console.error('Não consegui gravar o status:', e.message); }
 }
 
+// Relatório "Vendas por Produto/Serviço no Período" do Gcom (Painel Trigo > Vendas)
+async function itensVendidos(ctx, de, ate) {
+  const r = await fetch('https://www2.gcom.com.br/api/GcomVendaService/AnaliseItemVenda/SelecionarAnaliseItemVenda', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + ctx.token, 'Content-Type': 'application/json', Accept: 'application/json, text/plain, */*',
+      'X-Search-Key': `GcomVendaService|AnaliseItemVenda|SelecionarAnaliseItemVenda|${ctx.pes}`,
+    },
+    body: JSON.stringify({
+      ID_EMP_GCOM: ctx.emp, ID_PES_USU: ctx.pes, ID_ETB_GCOM: String(ETB), DT_INI: de, DT_FIM: ate,
+      IC_FIL_TREINA: 'S', ID_MRC: MRC, NM_ETB: 'RUA ALPHAVILLE', TIPO_QUEBRA: ['produto'], IC_DESC_ESTORNO: 'S',
+      ID_ORIGEM: null, FILTRO_ATENDIMENTO: null, FILTRO_CANAL: null, FILTRO_RETIRADA: null, FILTRO_CD_PRO: null,
+      FILTRO_FAMILIA1: null, FILTRO_FAMILIA2: null, FILTRO_FAMILIA3: null, FILTRO_FAMILIA4: null,
+      FILTRO_FAMILIA5: null, FILTRO_FAMILIA6: null, FILTRO_CAMPANHA: null,
+    }),
+  });
+  if (!r.ok) throw new Error(`Gcom itens respondeu ${r.status}`);
+  const resp = await r.json();
+  const lista = Array.isArray(resp) ? resp : Array.isArray(resp?.data) ? resp.data : Array.isArray(resp?.result) ? resp.result : null;
+  if (!lista) throw new Error('Resposta inesperada do Gcom (itens): ' + JSON.stringify(resp).slice(0, 200));
+  // Guarda só o essencial: código, nome, quantidade e valor líquido
+  return lista
+    .map((x) => ({ cd: x.cd_pro, nome: x.dc_pro, qtd: num(x.qtd_itens), valor: num(x.vl_tot_liq_it) }))
+    .sort((a, b) => (b.qtd || 0) - (a.qtd || 0));
+}
+
+async function vendasPorProduto(ctx, hoje) {
+  const [d, m, a] = hoje.split('/');
+  const agora = new Date().toISOString();
+  const doDia = await itensVendidos(ctx, hoje, hoje);
+  const doMes = await itensVendidos(ctx, `01/${m}/${a}`, hoje);
+  await supa('vendas_produtos', [
+    { ref: `dia:${a}-${m}-${d}`, itens: doDia, atualizado_em: agora },
+    { ref: `mes:${a}-${m}`, itens: doMes, atualizado_em: agora },
+  ], true);
+  console.log(`Produtos: ${doDia.length} hoje, ${doMes.length} no mês`);
+}
+
 async function main() {
   const ctx = await loginGcom();
   const hoje = hojeBR();
@@ -126,6 +164,10 @@ async function main() {
   await supa('vendas_dia', linhasDia, true);
   // Ontem vai separado (tem menos campos; misturar na mesma gravação dá erro no Supabase)
   if (ontem) await supa('vendas_dia', [{ dia: iso(ontem.data), vl_fat: num(ontem.vl_fat), tc: num(ontem.tc), tm: num(ontem.tm), atualizado_em: new Date().toISOString() }], true);
+
+  // Vendas por produto (para o assistente "China"): hoje e mês até hoje
+  try { await vendasPorProduto(ctx, hoje); }
+  catch (e) { console.error('Vendas por produto falhou:', e.message); }
 
   await status(true, `FAT R$ ${diaAtual?.vl_fat} | ${diaAtual?.tc} pedidos`);
   console.log('OK', hoje, diaAtual);
