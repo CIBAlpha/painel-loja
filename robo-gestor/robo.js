@@ -1,12 +1,15 @@
 // ============================================================
-//  Robô de Mensagens iFood — roda dentro do Gestor de Pedidos web
+//  Robô de Mensagens iFood — versão 4 "por trás"
+//  Roda dentro do programa Gestor de Pedidos, mas NÃO mexe na tela:
+//  não clica, não abre pedido, não abre chat, não digita.
+//   - Os pedidos são lidos da memória do próprio Gestor (a mesma lista
+//     que ele usa para desenhar as colunas).
+//   - As mensagens saem pela conexão de chat que o Gestor já mantém aberta.
+//     Se o pedido ainda não tem chat, o robô pede ao iFood para criar o chat
+//     já com a mensagem (é o mesmo que o Gestor faz na 1ª mensagem).
 // ============================================================
 (() => {
   const CFG = window.ROBO_CONFIG;
-  const LANE = '[data-testid="lane--ready-enRoute-finish"]';
-  // ícone de chat DO PEDIDO (o do topo da tela é outro: ..._HEADER_ENTRY_POINT)
-  const CHAT_ENTRY = '[data-test-id="CONSUMER_CHAT_REBORN_MESSAGING_ORDER_DETAILS_ENTRY_POINT"]';
-  const CHAT_BOX = 'textarea[aria-label="Campo de mensagem"]';
   const TAB_ID = Math.random().toString(36).slice(2);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const store = {
@@ -14,9 +17,11 @@
     set: (k, v) => new Promise((r) => chrome.storage.local.set({ [k]: v }, r)),
   };
   const hoje = () => new Date().toLocaleDateString("sv-SE"); // AAAA-MM-DD
+  // só manda "saiu para entrega" / "avaliação" se a mudança de situação foi há pouco
+  const JANELA_MIN = 60;
   let ocupado = false;
 
-  // ---------------- painel na tela ----------------
+  // ---------------- caixinha na tela (só informa; o trabalho é por trás) ----------------
   const painel = document.createElement("div");
   painel.style.cssText =
     "position:fixed;left:12px;bottom:34px;z-index:2147483647;background:#fff;border:2px solid #ea1d2c;" +
@@ -38,7 +43,6 @@
   document.documentElement.appendChild(painel);
   const $ = (id) => painel.querySelector(id);
 
-  // modo real/teste fica guardado no Chrome (botão na caixinha)
   async function emTeste() {
     const real = await store.get("modoReal");
     return real === undefined ? CFG.modoTeste : !real;
@@ -51,11 +55,10 @@
     const n = Object.entries(env).filter(([k, v]) => k.endsWith(hoje()) && (teste ? v === 2 : v > 2)).length;
     $("#rb-status").textContent = pausado ? "⏸ PAUSADO" : teste ? "🧪 MODO TESTE" : "✅ LIGADO";
     $("#rb-toggle").textContent = pausado ? "Ligar" : "Pausar";
-    $("#rb-info").textContent = teste ? `Testes feitos hoje: ${n}` : `Mensagens enviadas hoje: ${n}`;
+    $("#rb-info").textContent = (teste ? `Testes feitos hoje: ${n}` : `Mensagens enviadas hoje: ${n}`) + " · trabalha por trás";
     $("#rb-modo").textContent = teste ? "Ativar modo real (enviar de verdade)" : "Voltar para modo teste";
     if (ultimo) $("#rb-log").textContent = ultimo;
   }
-  // avisa o Painel da Loja quando alguém mexe pela caixinha
   async function contarAoPainel() {
     chrome.runtime.sendMessage({ type: "definirPC", ligado: !(await store.get("pausado")), modo: (await emTeste()) ? "teste" : "real" });
   }
@@ -64,7 +67,6 @@
     contarAoPainel();
     atualizarPainel();
   };
-  // o Painel da Loja (web) pode ligar/desligar e trocar o modo: atualiza a caixinha na hora
   chrome.storage.onChanged.addListener((mud) => {
     if (mud.pausado || mud.modoReal) atualizarPainel(mud.pausado ? (mud.pausado.newValue ? "Pausado pelo Painel." : "Ligado pelo Painel.") : "Modo trocado pelo Painel.");
   });
@@ -114,90 +116,99 @@
     atualizarPainel(teste ? "Modo real ativado." : "Voltou para modo teste.");
   };
 
-  // ---------------- cliques e digitação "de verdade" ----------------
   const bg = (msg) => new Promise((r) => chrome.runtime.sendMessage(msg, (res) => r(res || { ok: false })));
 
-  async function clicar(el) {
-    if (!el || !el.isConnected) throw new Error("a tela mudou antes do clique");
-    el.scrollIntoView({ block: "center", inline: "center" });
-    await sleep(300);
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0) throw new Error("a tela mudou antes do clique");
-    const x = r.left + r.width / 2, y = r.top + r.height / 2;
-    const topo = document.elementFromPoint(x, y);
-    const mesmoCard = topo && el.closest('[data-testid="card"]') &&
-      topo.closest('[data-testid="card"]') === el.closest('[data-testid="card"]');
-    const vizinho = topo && el.parentElement && el.parentElement.parentElement &&
-      el.parentElement.parentElement.contains(topo);
-    if (!topo || !(el === topo || el.contains(topo) || topo.contains(el) || mesmoCard || vizinho)) {
-      const quem = topo ? (topo.getAttribute("aria-label") || topo.innerText || topo.tagName).trim().slice(0, 40) : "nada";
-      throw new Error(`algo está na frente do botão ("${quem}")`);
-    }
-    const res = await bg({ type: "click", x, y });
-    if (!res.ok) throw new Error(res.error || "falha no clique");
-  }
+  // ---------------- ler a memória do Gestor (sem tocar na tela) ----------------
+  const ehPedido = (o) => o && typeof o === "object" && typeof o.id === "string" && typeof o.displayId === "string" &&
+    o.currentStatus && typeof o.currentStatus.value === "string" && o.merchant && typeof o.merchant.id === "string";
+  const ehChat = (o) => o && typeof o === "object" && o.groupChannel && typeof o.groupChannel.getChannel === "function" && o.currentUser;
 
-  async function esperar(fn, ms = 8000) {
-    const fim = Date.now() + ms;
-    while (Date.now() < fim) {
-      const v = fn();
-      if (v) return v;
-      await sleep(300);
+  function raizReact() {
+    for (const el of [document.getElementById("root"), document.body && document.body.firstElementChild]) {
+      if (!el) continue;
+      const k = Object.keys(el).find((x) => x.startsWith("__reactContainer"));
+      if (k) return el[k];
     }
     return null;
   }
 
-  const visivel = (el) => el && el.offsetParent !== null;
+  // percorre a memória das telas e junta: todos os pedidos (por id) e a conexão de chat
+  function varrer() {
+    const pedidos = new Map();
+    let chat = null;
+    const vistos = new Set();
+    const guardar = (o) => {
+      const atual = pedidos.get(o.id);
+      const t = (x) => Date.parse(x.currentStatus.createdAt || "") || 0;
+      if (!atual || t(o) > t(atual)) pedidos.set(o.id, o);
+    };
+    function olhar(v, prof) {
+      if (!v || typeof v !== "object" || vistos.has(v) || prof > 5) return;
+      vistos.add(v);
+      if (v instanceof Node || v.$$typeof || v === window) return;
+      if (ehPedido(v)) { guardar(v); return; }
+      if (ehChat(v)) { if (!chat || (v.connectionState === "OPEN" && chat.connectionState !== "OPEN")) chat = v; return; }
+      if (Array.isArray(v)) { for (let i = 0; i < v.length && i < 600; i++) olhar(v[i], prof + 1); return; }
+      const ks = Object.keys(v);
+      for (let i = 0; i < ks.length && i < 60; i++) { try { olhar(v[ks[i]], prof + 1); } catch (e) {} }
+    }
+    const raiz = raizReact();
+    const pilha = raiz ? [raiz] : [];
+    let n = 0;
+    while (pilha.length && n < 50000) {
+      const f = pilha.pop(); n++;
+      let st = f.memoizedState, i = 0;
+      while (st && typeof st === "object" && i < 40) { olhar(st.memoizedState, 0); st = st.next; i++; }
+      const p = f.memoizedProps;
+      if (p && typeof p === "object") { if (p.value) olhar(p.value, 0); if (p.order) olhar(p.order, 0); }
+      if (f.child) pilha.push(f.child);
+      if (f.sibling) pilha.push(f.sibling);
+    }
+    return { pedidos, chat };
+  }
 
-  // ---------------- ler as colunas ----------------
+  // ---------------- cronômetro dos cartões (só leitura do texto da tela) ----------------
   function secao(titulo) {
     for (const lane of document.querySelectorAll('[data-testid^="lane--"]')) {
       const h3 = [...lane.querySelectorAll("h3")].find((h) => h.textContent.trim() === titulo);
       if (!h3) continue;
       let s = h3;
-      while (s.parentElement && s.parentElement !== lane && s.parentElement.querySelectorAll("h3").length === 1) {
-        s = s.parentElement;
-      }
-      return { el: s, h3 };
+      while (s.parentElement && s.parentElement !== lane && s.parentElement.querySelectorAll("h3").length === 1) s = s.parentElement;
+      return s;
     }
     return null;
   }
-
   // minutos que faltam no cronômetro do card (negativo = atrasado); null se não der para ler
   function minutosRestantes(card) {
     const t = card.innerText.replace(/\s+/g, " ");
-    if (/\bhá\s*\d/i.test(t)) return null;           // "há 5min" = tempo decorrido, não cronômetro
+    if (/\bhá\s*\d/i.test(t)) return null;
     const atraso = /atraso/i.test(t);
     const m = t.match(/(?:(\d+)\s*h\s*)?(\d+)\s*min/i);
     if (!m) return null;
     const total = (parseInt(m[1] || "0", 10) * 60) + parseInt(m[2], 10);
     return atraso ? -total : total;
   }
-
-  function lerCards(titulo) {
-    const s = secao(titulo);
-    if (!s) return [];
-    return [...s.el.querySelectorAll('[data-testid="card"]')].map((card) => {
-      const spans = [...card.querySelectorAll("span")].map((x) => x.textContent.trim());
-      const i = spans.findIndex((t) => /^\d{4}$/.test(t));
-      const codigo = i >= 0 ? spans[i] : null;
-      const nomeCard = i >= 0 ? spans[i + 1] || "" : "";
-      const loja = card.querySelector("[title]")?.getAttribute("title") || "";
-      const cancelado = /cancelad/i.test(card.innerText);
-      const concluido = /conclu[ií]do|entregue/i.test(card.innerText);
-      const restante = minutosRestantes(card);
-      return { card, codigo, nomeCard, loja, cancelado, concluido, restante };
-    }).filter((c) => c.codigo);
-  }
-
-  async function garantirAberta(titulo) {
-    const s = secao(titulo);
-    if (!s) return;
-    const contador = parseInt(s.h3.parentElement?.innerText.replace(titulo, "").trim(), 10) || 0;
-    if (contador > 0 && lerCards(titulo).length === 0) {
-      const btn = s.h3.closest("button") || s.el.querySelector("button");
-      if (btn) { try { await clicar(btn); await sleep(800); } catch (e) {} }
+  // id do pedido de um cartão, lido da memória do cartão (sem clicar)
+  function idDoCartao(card) {
+    const k = Object.keys(card).find((x) => x.startsWith("__reactFiber"));
+    let f = k && card[k];
+    for (let i = 0; f && i < 10; i++, f = f.return) {
+      const p = f.memoizedProps;
+      if (p && ehPedido(p.order)) return p.order.id;
     }
+    return null;
+  }
+  function cronometros() {
+    const r = new Map();
+    for (const titulo of ["Em preparo", "Pronto"]) {
+      const s = secao(titulo);
+      if (!s) continue;
+      for (const card of s.querySelectorAll('[data-testid="card"]')) {
+        const id = idDoCartao(card), min = minutosRestantes(card);
+        if (id && min !== null) r.set(id, min);
+      }
+    }
+    return r;
   }
 
   function primeiroNome(n) {
@@ -205,166 +216,85 @@
     if (!p || p.length < 2) return "cliente";
     return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
   }
+  const lojaDe = (o) => String((o.merchant && o.merchant.name) || "").trim();
+  const chave = (o, tipo) => `${lojaDe(o)}|${o.displayId}|${tipo}|${hoje()}`;
+  const recente = (o) => Date.now() - (Date.parse(o.currentStatus.createdAt || "") || 0) < JANELA_MIN * 60000;
 
-  const chave = (c, tipo) => `${c.loja}|${c.codigo}|${tipo}|${hoje()}`;
-
-  // ---------------- fechar janelas que atrapalham ----------------
-  // painel lateral aberto (chat de um pedido ou lista "Conversas")
-  function painelLateral() {
-    const ancora =
-      [...document.querySelectorAll("h1")].find((h) => visivel(h) && h.textContent.trim() === "Conversas") ||
-      [...document.querySelectorAll(CHAT_BOX)].find(visivel);
-    if (!ancora) return null;
-    // sobe até o maior bloco que ainda é só o painel da direita (não a tela toda)
-    let d = ancora, melhor = null;
-    while (d && d.getBoundingClientRect().width < window.innerWidth * 0.6) {
-      const r = d.getBoundingClientRect();
-      if (r.width > 300 && r.height > 300) melhor = d;
-      d = d.parentElement;
+  function montarTarefas(pedidos, crono) {
+    const limiteQuase = CFG.minutosQuasePronto ?? 5;
+    const t = [];
+    for (const o of pedidos.values()) {
+      if (o.isTest) continue;
+      const s = o.currentStatus.value;
+      if (s === "CANCELLED" || s === "CANCELLATION_REQUESTED") continue;
+      if (CFG.mensagemQuasePronto && crono.has(o.id) && crono.get(o.id) <= limiteQuase &&
+          !["DISPATCHED", "CONCLUDED"].includes(s)) t.push({ o, tipo: "quase" });
+      if (s === "DISPATCHED" && recente(o)) t.push({ o, tipo: "rota" });
+      if (s === "CONCLUDED" && recente(o)) t.push({ o, tipo: "final" });
     }
-    return melhor;
+    return t;
   }
 
-  async function fecharPainelLateral() {
-    for (let i = 0; i < 2; i++) {
-      const d = painelLateral();
-      if (!d) return;
-      const r = d.getBoundingClientRect();
-      await bg({ type: "click", x: r.right - 37, y: r.top + 24 }); // o "X" no canto de cima
-      await sleep(800);
+  // ---------------- enviar uma mensagem (por trás) ----------------
+  const urlDoChat = (o) => `sendbird_gc_cm_${o.id}_${o.merchant.id}`;
+  const comLimite = (p, ms, msg) => Promise.race([p, new Promise((_, erro) => setTimeout(() => erro(new Error(msg)), ms))]);
+
+  async function acharCanal(chat, url) {
+    try { return await comLimite(chat.groupChannel.getChannel(url), 15000, "o chat do iFood não respondeu"); }
+    catch (e) {
+      if (e && (e.code === 400201 || /not found|não encontrad/i.test(String(e.message)))) return null; // pedido ainda sem chat
+      throw e;
     }
   }
-
-  // esconde (só nesta aba) os avisos "Pedido #X poderá atrasar / atrasado" e
-  // "Pedidos que poderão atrasar". Nunca clica neles: têm botões que mudam o status do pedido.
-  function esconderAvisosDeAtraso() {
-    const textos = [...document.querySelectorAll("body *")].filter(
-      (e) => e.children.length === 0 && visivel(e) &&
-        /você já enviou esse pedido|poderá atrasar|poderão atrasar|pedido #\d+ atrasado/i.test(e.textContent)
-    );
-    for (const t of textos) {
-      // sobe só até a caixinha do aviso: a menor que tenha os botões do próprio aviso
-      let box = t, achou = null;
-      for (let i = 0; i < 8 && box && box !== document.body; i++, box = box.parentElement) {
-        const r = box.getBoundingClientRect();
-        if (r.width > 600 || r.height > 400) break;
-        const botoes = [...box.querySelectorAll("button")].map((b) => b.textContent.trim());
-        if (botoes.some((b) => /pedido despachado|fechar todas|ver todos/i.test(b))) { achou = box; break; }
-      }
-      if (achou && !painel.contains(achou)) achou.style.setProperty("display", "none", "important");
-    }
-  }
-  setInterval(esconderAvisosDeAtraso, 1500);
-
-  async function fecharTudo() {
-    esconderAvisosDeAtraso();
-    for (const b of [...document.querySelectorAll('[data-testid="dialog-content"] button[aria-label="Fechar"]')]) {
-      if (visivel(b)) { try { await clicar(b); await sleep(400); } catch (e) {} }
-    }
-    await fecharPainelLateral();
-    const det = [...document.querySelectorAll('button[aria-label="Fechar detalhes"]')].find(visivel);
-    if (det) { try { await clicar(det); await sleep(600); } catch (e) {} }
+  async function jaEnviada(canal, texto) {
+    const q = canal.createPreviousMessageListQuery({ limit: 20 });
+    const msgs = await comLimite(q.load(), 15000, "o chat do iFood não respondeu");
+    return msgs.some((m) => typeof m.message === "string" && m.message.trim() === texto.trim());
   }
 
-  // ---------------- enviar uma mensagem ----------------
-  async function enviar(c, tipo) {
-    const teste = await emTeste();
+  function textoDe(o, tipo) {
     const modelo = tipo === "rota" ? CFG.mensagemEmRota : tipo === "quase" ? CFG.mensagemQuasePronto : CFG.mensagemFinalizado;
-    const texto = modelo.replace(/\{nome\}/g, primeiroNome(c.nomeCard)).replace(/\{loja\}/g, c.loja);
+    return modelo.replace(/\{nome\}/g, primeiroNome(o.customer && o.customer.name)).replace(/\{loja\}/g, lojaDe(o));
+  }
 
-    await fecharTudo();
-
-    // 1. abrir o pedido
-    // procura o card DE NOVO agora (a tela se redesenha quando o cliente manda mensagem)
-    const spanCodigo = [...document.querySelectorAll('[data-testid="card"] span')].find((x) => {
-      if (x.textContent.trim() !== c.codigo) return false;
-      const t = x.closest('[data-testid="card"]').querySelector("[title]")?.getAttribute("title") || "";
-      return t === c.loja;
-    });
-    if (!spanCodigo) throw new Error("card do pedido " + c.codigo + " não está na tela agora");
-    // abrir o card funciona com clique simples; se não abrir, tenta o clique "de verdade"
-    spanCodigo.scrollIntoView({ block: "center", inline: "center" });
-    spanCodigo.click();
-    const abriu = await esperar(() => [...document.querySelectorAll("header h2")].some((h) => h.textContent.includes(c.codigo)), 4000);
-    if (!abriu) await clicar(spanCodigo);
-    const entrada = await esperar(() => {
-      const h2 = [...document.querySelectorAll("header h2")].find((h) => h.textContent.includes(c.codigo));
-      if (!h2) return null;
-      let p = h2.parentElement;
-      for (let i = 0; i < 4 && p; i++, p = p.parentElement) {
-        const e = p.querySelector(CHAT_ENTRY);
-        if (e && visivel(e)) return e;
-      }
-      return null;
-    });
-    if (!entrada) throw new Error("não abriu o pedido " + c.codigo);
-
-    // 2. abrir o chat
-    await clicar(entrada);
-    const caixa = await esperar(() => {
-      const t = document.querySelector(CHAT_BOX);
-      return t && visivel(t) ? t : null;
-    });
-    if (!caixa) throw new Error("chat indisponível para o pedido " + c.codigo);
-
-    // confere se o chat aberto é do pedido certo
-    let area = caixa.parentElement;
-    for (let i = 0; i < 15 && area && !area.innerText.includes("#" + c.codigo); i++) area = area.parentElement;
-    if (!area || !area.innerText.includes("#" + c.codigo)) throw new Error("chat aberto não é do pedido " + c.codigo);
-
-    // 3. digitar
-    await clicar(caixa);
-    await bg({ type: "type", text: texto });
-    const digitou = await esperar(() => caixa.value.trim() === texto.trim(), 4000);
-    if (!digitou) throw new Error("não consegui digitar no chat");
-
-    if (teste) {
+  async function enviar(o, tipo, chat, teste) {
+    const texto = textoDe(o, tipo);
+    if (!chat) throw new Error("conexão de chat do Gestor não encontrada");
+    if (chat.connectionState !== "OPEN") throw new Error("chat do Gestor desconectado");
+    const url = urlDoChat(o);
+    let canal = await acharCanal(chat, url);
+    if (teste) return canal ? "chat já existe" : "chat seria criado";
+    if (canal && (await jaEnviada(canal, texto))) return "já estava no chat";
+    if (canal) {
+      await comLimite(new Promise((ok, erro) => {
+        canal.sendUserMessage({ message: texto }).onSucceeded(ok).onFailed((e) => erro(new Error("o iFood recusou: " + ((e && e.message) || e))));
+      }), 20000, "o iFood não confirmou a mensagem");
+      return "enviada";
+    }
+    // pedido ainda sem chat: o iFood cria o chat já com a mensagem
+    const r = await bg({ type: "criarChat", pedido: o.id, cliente: o.customer && o.customer.id, texto });
+    if (!r.ok) throw new Error(r.error || "não consegui criar o chat");
+    for (let i = 0; i < 6; i++) {
       await sleep(2500);
-      await bg({ type: "clear" });
-      await esperar(() => caixa.value === "", 3000);
-    } else {
-      // 4. enviar
-      const botao = await esperar(() => {
-        const b = [...area.querySelectorAll('button[aria-label="Enviar mensagem"]')].find(visivel);
-        return b && !b.disabled ? b : null;
-      }, 4000);
-      if (!botao) throw new Error("botão de enviar não liberou");
-      await clicar(botao);
-      const foi = await esperar(() => caixa.value === "" && area.innerText.includes(texto.slice(0, 25)), 8000);
-      if (!foi) throw new Error("não confirmei o envio do pedido " + c.codigo);
-      // o iFood mostra a mensagem na hora, mas termina de enviar depois:
-      // espera com o chat aberto e confere de novo antes de fechar
-      await sleep(10000);
-      const aindaLa = area.isConnected && area.innerText.includes(texto.slice(0, 25));
-      const erro = /falha|não enviad|nao enviad|tentar novamente|tente novamente|erro ao enviar/i.test(area.innerText);
-      if (!aindaLa || erro) throw new Error("o iFood não confirmou a mensagem do pedido " + c.codigo);
+      canal = await acharCanal(chat, url);
+      if (canal && (await jaEnviada(canal, texto))) return "enviada (chat novo)";
     }
-    await sleep(500);
-    await fecharTudo();
+    throw new Error("o chat foi criado, mas a mensagem ainda não apareceu");
   }
 
-  // ---------------- trava: só uma aba trabalha ----------------
-  // só trabalha numa aba que está na tela de Pedidos; se houver mais de uma,
-  // a aba visível tem preferência. Abas de outras automações são deixadas em paz.
-  async function souODono() {
-    if (!location.hash.startsWith("#/home/order-display")) return false;
-    const visivelAgora = !document.hidden;
-    const t = await store.get("trava");
-    const preferida = await store.get("abaPreferida"); // a aba em que alguém clicou por último
-    const livre = !t || t.id === TAB_ID || Date.now() - t.ts > 40000 ||
-      preferida === TAB_ID || (visivelAgora && !t.visivel && t.id !== preferida);
-    if (livre) {
-      await store.set("trava", { id: TAB_ID, ts: Date.now(), visivel: visivelAgora });
-      return true;
+  // simulação (para conferir sem enviar nada): window.__roboSimular()
+  window.__roboSimular = async () => {
+    const { pedidos, chat } = varrer();
+    const crono = cronometros();
+    const env = (await store.get("enviados")) || {};
+    const tarefas = [];
+    for (const { o, tipo } of montarTarefas(pedidos, crono)) {
+      let canal = "?";
+      try { const c = chat && (await acharCanal(chat, urlDoChat(o))); canal = !c ? "sem chat" : (await jaEnviada(c, textoDe(o, tipo))) ? "chat, msg já lá" : "chat, msg não"; } catch (e) { canal = "erro: " + e.message; }
+      tarefas.push({ pedido: o.displayId, loja: lojaDe(o), tipo, situacao: o.currentStatus.value, jaFeito: env[chave(o, tipo)] ?? null, canal });
     }
-    return false;
-  }
-
-  // quem clica numa aba do Gestor escolhe ela para o robô
-  // (os cliques do próprio robô acontecem só na aba dele, então não atrapalham)
-  document.addEventListener("pointerdown", () => {
-    try { chrome.storage.local.set({ abaPreferida: TAB_ID }); } catch (e) {}
-  }, true);
+    return JSON.stringify({ pedidos: pedidos.size, chat: chat ? chat.connectionState : null, cronometros: [...crono.values()], tarefas });
+  };
 
   // ---------------- ciclo principal ----------------
   async function ciclo() {
@@ -377,103 +307,57 @@
         if (!b.pausado) await store.set("batida", { ts: b.ts || 0, pausado: true });
         return atualizarPainel();
       }
-      if (!location.hash.startsWith("#/home/order-display")) {
-        return atualizarPainel("Parado: abra a tela de Pedidos nesta aba para o robô trabalhar aqui.");
-      }
-      if (!(await souODono())) return atualizarPainel("Outra aba do Gestor está com o robô. Clique em qualquer lugar desta aba para trazer o robô para cá.");
+      const { pedidos, chat } = varrer();
+      if (!pedidos.size) return atualizarPainel("Aguardando a lista de pedidos do Gestor…");
       await store.set("batida", { ts: Date.now(), pausado: false }); // sinal de vida para o vigia
-      if (!document.querySelector(LANE)) return atualizarPainel("Aguardando a tela de pedidos…");
-
-      await garantirAberta("Em rota");
-      await garantirAberta("Finalizados");
+      if (!chat) return atualizarPainel("Aguardando a conexão de chat do Gestor…");
 
       const enviados = (await store.get("enviados")) || {};
-      const limiteQuase = CFG.minutosQuasePronto ?? 5;
-      const quasePronto = CFG.mensagemQuasePronto
-        ? [...lerCards("Em preparo"), ...lerCards("Pronto")].filter((c) => c.restante !== null && c.restante <= limiteQuase)
-        : [];
-      const tarefas = [
-        ...quasePronto.map((c) => ({ c, tipo: "quase" })),
-        ...lerCards("Em rota").filter((c) => !c.concluido).map((c) => ({ c, tipo: "rota" })),
-        ...lerCards("Finalizados").map((c) => ({ c, tipo: "final" })),
-      ].filter(({ c, tipo }) => !c.cancelado && !enviados[chave(c, tipo)]);
+      const tarefas = montarTarefas(pedidos, cronometros()).filter(({ o, tipo }) => !enviados[chave(o, tipo)]);
 
-      // primeira vez: não manda para pedidos que já estavam na tela
-      if (!(await store.get("inicializado"))) {
-        tarefas.forEach(({ c, tipo }) => (enviados[chave(c, tipo)] = 1)); // 1 = só marcado, não enviado
+      // 1ª vez nesta versão: não manda para o que já estava acontecendo
+      if (!(await store.get("v4"))) {
+        tarefas.forEach(({ o, tipo }) => (enviados[chave(o, tipo)] = 1)); // 1 = só marcado, não enviado
         await store.set("enviados", enviados);
         await store.set("inicializado", true);
-        return atualizarPainel("Robô iniciado. Vai agir nos próximos pedidos.");
+        await store.set("v4", true);
+        return atualizarPainel("Robô (por trás) iniciado. Vai agir nos próximos pedidos.");
       }
 
-      for (const { c, tipo } of tarefas) {
+      for (const { o, tipo } of tarefas) {
         const nomeTipo = tipo === "rota" ? "saiu p/ entrega" : tipo === "quase" ? "quase pronto" : "avaliação";
+        const tipoReg = tipo === "final" ? "avaliacao" : tipo;
+        const eraTeste = await emTeste();
         try {
-          const eraTeste = await emTeste();
-          await enviar(c, tipo);
-          enviados[chave(c, tipo)] = eraTeste ? 2 : Date.now(); // 2 = teste, data = envio real
+          await enviar(o, tipo, chat, eraTeste);
+          enviados[chave(o, tipo)] = eraTeste ? 2 : Date.now(); // 2 = teste, data = envio real
           await store.set("enviados", enviados);
-          chrome.runtime.sendMessage({ type: "registrar", pedido: c.codigo, loja: c.loja, tipo: tipo === "final" ? "avaliacao" : tipo, modo: eraTeste ? "teste" : "real", ok: true });
-          await atualizarPainel(`${(await emTeste()) ? "🧪 Teste OK" : "✅ Enviada"}: #${c.codigo} ${c.nomeCard} (${nomeTipo})`);
+          chrome.runtime.sendMessage({ type: "registrar", pedido: o.displayId, loja: lojaDe(o), tipo: tipoReg, modo: eraTeste ? "teste" : "real", ok: true });
+          await atualizarPainel(`${eraTeste ? "🧪 Teste OK" : "✅ Enviada"}: #${o.displayId} ${primeiroNome(o.customer && o.customer.name)} (${nomeTipo})`);
         } catch (e) {
-          await atualizarPainel(`⚠️ #${c.codigo}: ${e.message}. Tento de novo depois.`);
-          await fecharTudo();
-          // se o chat não existe mais (pedido encerrado), desiste após 3 tentativas
-          const kT = "tent|" + chave(c, tipo);
+          await atualizarPainel(`⚠️ #${o.displayId}: ${e.message}. Tento de novo depois.`);
+          const kT = "tent|" + chave(o, tipo);
           const n = ((await store.get(kT)) || 0) + 1;
           await store.set(kT, n);
-          if (n === 1) chrome.runtime.sendMessage({ type: "registrar", pedido: c.codigo, loja: c.loja, tipo: tipo === "final" ? "avaliacao" : tipo, modo: (await emTeste()) ? "teste" : "real", ok: false, erro: e.message });
-          if (n >= 6) { enviados[chave(c, tipo)] = -1; await store.set("enviados", enviados); }
+          if (n === 1) chrome.runtime.sendMessage({ type: "registrar", pedido: o.displayId, loja: lojaDe(o), tipo: tipoReg, modo: eraTeste ? "teste" : "real", ok: false, erro: e.message });
+          if (n >= 6) { enviados[chave(o, tipo)] = -1; await store.set("enviados", enviados); }
         }
-        await store.set("trava", { id: TAB_ID, ts: Date.now(), visivel: !document.hidden });
+        await sleep(1000);
       }
 
       // limpa registros com mais de 3 dias
-      const limite = Date.now() - 3 * 86400000;
-      const dLim = new Date(limite).toLocaleDateString("sv-SE");
+      const dLim = new Date(Date.now() - 3 * 86400000).toLocaleDateString("sv-SE");
       for (const k of Object.keys(enviados)) if (k.slice(-10) < dLim) delete enviados[k];
       await store.set("enviados", enviados);
       atualizarPainel();
     } catch (e) {
-      if (/context invalidated/i.test(String(e && e.message))) { location.reload(); return; }
       atualizarPainel("⚠️ " + e.message);
     } finally {
       ocupado = false;
     }
   }
 
-  // ajuste da versão 1.3: marcações antigas não contam como mensagem enviada
-  (async () => {
-    if (await store.get("v13")) return;
-    const env = (await store.get("enviados")) || {};
-    for (const k of Object.keys(env)) env[k] = 1;
-    await store.set("enviados", env);
-    await store.set("v13", true);
-  })();
-
-  // versão 1.8: tenta de novo os pedidos de hoje em que o robô tinha desistido
-  (async () => {
-    if (await store.get("v18")) return;
-    const env = (await store.get("enviados")) || {};
-    for (const k of Object.keys(env)) if (env[k] === -1) delete env[k];
-    await store.set("enviados", env);
-    const tudo = await new Promise((r) => chrome.storage.local.get(null, r));
-    const tent = Object.keys(tudo).filter((k) => k.startsWith("tent|"));
-    if (tent.length) await new Promise((r) => chrome.storage.local.remove(tent, r));
-    await store.set("v18", true);
-  })();
-
   atualizarPainel("Iniciando…");
-  // se o robô foi reiniciado/atualizado, esta aba fica com a versão velha "solta":
-  // percebe isso e recarrega a página para a versão nova assumir
-  function soltaDoRobo() {
-    try { return !chrome.runtime || !chrome.runtime.id; } catch (e) { return true; }
-  }
-  async function cicloSeguro() {
-    if (soltaDoRobo()) { location.reload(); return; }
-    try { await ciclo(); }
-    catch (e) { if (/context invalidated/i.test(String(e && e.message))) location.reload(); }
-  }
-  setTimeout(cicloSeguro, 5000);
-  setInterval(cicloSeguro, (CFG.intervaloSegundos || 15) * 1000);
+  setTimeout(ciclo, 5000);
+  setInterval(ciclo, (CFG.intervaloSegundos || 15) * 1000);
 })();
