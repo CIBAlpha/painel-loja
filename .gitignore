@@ -11,3 +11,8 @@ robo-gestor/log.txt
 robo-gestor/saida.txt
 robo-gestor/agendamento.txt
 ultimo-vigia.txt
+
+# Atualizador automatico: registro e copias de seguranca no PC da loja
+atualizador-log.txt
+atualizador-log.txt.antigo
+copias/

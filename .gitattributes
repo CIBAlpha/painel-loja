@@ -1,0 +1,4 @@
+# Arquivos do Windows: guardar com fim de linha do Windows (CRLF)
+atualizar.ps1 -text
+rodar-atualizar.vbs -text
+instalar-atualizador.bat -text
