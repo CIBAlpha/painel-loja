@@ -4,7 +4,7 @@
 //
 // Segredos (Supabase > Edge Functions > Secrets), nunca no GitHub:
 //   GEMINI_API_KEY  = chave criada em aistudio.google.com
-//   GEMINI_MODEL    = (opcional) nome do modelo; padrão abaixo
+//   GEMINI_MODEL    = (opcional) nome do modelo; se faltar ou o Google aposentar, tenta os da lista MODELOS
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { dataValida, escolherTotal, num } from './total.ts';
 
@@ -15,6 +15,8 @@ const CORS = {
 };
 const TIPOS = ['mercado', 'horti', 'carnes', 'embalagens', 'limpeza', 'gas', 'manutencao', 'utensilios', 'uniforme', 'entregas', 'outros'];
 const MIMES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+// O Google aposenta modelos de tempos em tempos: tenta em ordem, pulando os que não existem mais (erro 404)
+const MODELOS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-flash-lite-latest'];
 
 const PROMPT = `Você lê notas fiscais, cupons e comprovantes de compra brasileiros de um restaurante.
 Responda SOMENTE um JSON com este formato (use null quando não aparecer; NÃO invente):
@@ -62,15 +64,21 @@ Deno.serve(async (req) => {
     if (typeof arquivo !== 'string' || !MIMES.includes(tipo)) return resp({ erro: 'Envie uma foto (JPG/PNG) ou PDF.' }, 400);
     if (arquivo.length > 10_000_000) return resp({ erro: 'Arquivo grande demais para ler.' }, 413);
 
-    const modelo = Deno.env.get('GEMINI_MODEL') || 'gemini-2.5-flash';
-    const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: tipo, data: arquivo } }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0 },
-      }),
+    const corpo = JSON.stringify({
+      contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: tipo, data: arquivo } }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0 },
     });
+    const lista = [...new Set([Deno.env.get('GEMINI_MODEL'), ...MODELOS].filter(Boolean) as string[])];
+    let g: Response | null = null, modelo = '';
+    for (const m of lista) {
+      modelo = m;
+      g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave }, body: corpo,
+      });
+      if (g.status !== 404) break;
+      console.error('modelo indisponível', m);
+    }
+    if (!g) return resp({ erro: 'A IA não conseguiu ler agora.' }, 502);
     if (!g.ok) {
       const det = (await g.text()).slice(0, 300);
       console.error('gemini', g.status, det);
