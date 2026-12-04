@@ -551,8 +551,9 @@
     .wrap{padding:0 16px}
     .vhero{padding:0 20px;border-radius:16px}
     .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);
-      padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
-    .bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600;padding:6px 2px;border-radius:10px;min-height:48px}
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;overflow-x:auto;scrollbar-width:none}
+    .bottomnav::-webkit-scrollbar{display:none}
+    .bottomnav a{flex:1 0 58px;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600;padding:6px 2px;border-radius:10px;min-height:48px}
     .bottomnav a svg{width:22px;height:22px}
     .bottomnav a[aria-current="page"]{color:var(--red)}
     .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
@@ -794,6 +795,48 @@
   .eq-x:hover{background:var(--soft);color:var(--red)}
   .eq-apagar{color:var(--red)!important}
   @media (max-width:640px){.eq-3col{grid-template-columns:1fr 1fr 1fr}}
+  .es-top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin-bottom:10px}
+  .es-top input[type=month]{width:auto;margin:0}
+  .es-ferr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .es-ferr select{width:auto;margin:0}
+  .es-cfg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin:6px 0 0}
+  .es-cfg input{width:64px;margin:0}
+  .es-ped{border:1px solid #F2C14E;background:#FFF8E6;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+  .es-ped ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+  .es-ped li{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:8px;padding:8px 10px}
+  .es-ped li div{flex:1} .es-ped li small{display:block;color:var(--muted)}
+  .es-ped li input{width:auto;margin:0}
+  .es-wrap{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:12px}
+  .es-grade{border-collapse:separate;border-spacing:0;font-size:12px;min-width:100%}
+  .es-grade th,.es-grade td{border-bottom:1px solid var(--line);padding:2px;text-align:center;background:var(--card)}
+  .es-grade thead th{position:sticky;top:0;z-index:2;font-weight:600;padding:6px 4px;min-width:64px}
+  .es-grade tfoot th{font-weight:600;padding:6px 4px}
+  .es-grade th small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+  .es-grade .es-dia{position:sticky;left:0;z-index:1;text-align:left;white-space:nowrap;padding:4px 8px;font-weight:400;min-width:70px}
+  .es-grade thead .es-dia{z-index:3}
+  .es-nome{display:block;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:auto}
+  .es-grade tr.fds th,.es-grade tr.fds td{background:#FAF6F1}
+  .es-grade tr.hoje .es-dia{color:var(--red);font-weight:700}
+  .es-fer{font-style:normal;margin-left:3px}
+  .es-c{display:block;width:100%;min-height:34px;border:0;border-radius:6px;font:inherit;font-size:11px;line-height:1.25;cursor:pointer;padding:3px 2px;background:#EEF3FB;color:var(--ink)}
+  .es-c.t-vazio{background:transparent;border:1px dashed var(--line)}
+  .es-c.t-alterado{background:#E3ECFA;font-weight:600}
+  .es-c.t-extra{background:#E5F5EA;color:#1F6B3A;font-weight:600}
+  .es-c.t-folga{background:var(--neutral);color:var(--muted)}
+  .es-c.t-ferias{background:#EFE7FB;color:#5B3A99}
+  .es-c.t-atestado,.es-c.t-ausencia{background:#FFF1D6;color:#8A5A00}
+  .es-c.t-falta{background:#FDE3E3;color:#B42318;font-weight:600}
+  .es-c.t-freela{background:#E8F6F6;color:#155E63}
+  .es-c.vazio{background:transparent;border:1px dashed var(--line);color:var(--muted)}
+  .es-c.pend{outline:2px dashed #E0A100;outline-offset:-2px}
+  .es-c.bloq{cursor:default;background:transparent;color:var(--muted)}
+  .es-cobv{font-weight:700;min-width:48px}
+  .es-cobv.ok{color:#1F6B3A} .es-cobv.bad{color:#B42318;background:#FDECEC!important}
+  .es-frl{display:grid;grid-template-columns:1fr 92px 92px 28px;gap:6px;align-items:center;margin-bottom:6px}
+  .es-frl input{margin:0}
+  .es-tipos{grid-template-columns:1fr 1fr}
+  .es-info{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
+  @media (max-width:640px){.es-frl{grid-template-columns:1fr 78px 78px 28px}}
 </style>
 </head>
 <body>
@@ -1175,6 +1218,32 @@
       </section>
     </div>
 
+    <!-- ===== ESCALA ===== -->
+    <div id="tabEscala" class="hidden">
+      <section class="panel">
+        <div class="es-top">
+          <div><h2 style="margin:0">Escala do mês</h2><p class="sub" style="margin:4px 0 0" id="esAviso">—</p></div>
+          <label style="margin:0">Mês <input type="month" id="esMes" aria-label="Mês da escala"></label>
+        </div>
+        <div class="es-ferr" id="esFerramentas">
+          <button class="btn-leve" type="button" id="esPreencher">Preencher pelo cadastro</button>
+          <button class="btn-leve" type="button" id="esCopiar">Copiar mês anterior</button>
+          <span style="flex:1"></span>
+          <select id="esSemana" aria-label="Semana para o WhatsApp"></select>
+          <button class="btn-copiar" type="button" id="esZapSem">Copiar semana (WhatsApp)</button>
+          <button class="btn-leve" type="button" id="esZapMes">Copiar mês</button>
+          <button class="btn-leve eq-apagar hidden" type="button" id="esLimpar">Limpar mês</button>
+        </div>
+        <div class="es-cfg hidden" id="esCfg">Mínimo de pessoas · almoço (12h–15h) <input type="number" id="esMinAlm" min="0" max="30" aria-label="Mínimo no almoço"> janta (18h–21h) <input type="number" id="esMinJan" min="0" max="30" aria-label="Mínimo na janta"> <button class="btn-leve" type="button" id="esMinSalvar">Salvar mínimo</button></div>
+      </section>
+      <div class="es-ped hidden" id="esPedBox">
+        <div class="meta-top" style="align-items:center"><b id="esPedTit">Pedidos</b><span id="esPedAcoes"><button class="btn-copiar" type="button" id="esAprovar">Aprovar marcados</button> <button class="btn-leve" type="button" id="esRecusar">Recusar marcados</button></span></div>
+        <ul id="esPedLista"></ul>
+      </div>
+      <div class="es-wrap" id="esGrade"><p class="empty" style="padding:16px">Carregando…</p></div>
+      <p class="sub" id="esFeriados" style="margin-top:8px"></p>
+    </div>
+
     <!-- ===== MANUTENÇÃO ===== -->
     <div id="tabManutencao" class="hidden">
       <div class="os-top">
@@ -1354,6 +1423,11 @@
       <div><label for="eqVenc">Fim da experiência</label><input id="eqVenc" type="date"></div>
       <div><label for="eqProrr">Prorrogação até</label><input id="eqProrr" type="date"></div>
     </div>
+    <div class="eq-3col">
+      <div><label for="eqEscTipo">Escala</label><select id="eqEscTipo"><option value="">—</option><option value="6x1">6x1</option><option value="5x2">5x2</option><option value="12x36">12x36</option></select></div>
+      <div><label for="eqHEnt">Entra às</label><input id="eqHEnt" type="time"></div>
+      <div><label for="eqHSai">Sai às</label><input id="eqHSai" type="time"></div>
+    </div>
     <div id="eqSalBox" class="hidden"><label for="eqSal">Salário (R$) <span class="eq-so">só o administrador vê</span></label><input id="eqSal" inputmode="decimal" placeholder="0,00"></div>
     <h4 class="eq-sec">Dados pessoais</h4>
     <div class="os-2col">
@@ -1388,6 +1462,44 @@
       <button class="btn" type="submit" id="eqBtn">Salvar</button>
       <button class="btn-leve" type="button" data-fechar="dlgEq">Cancelar</button>
       <button class="btn-leve eq-apagar hidden" type="button" id="eqApagar">Excluir cadastro (erro de cadastro)</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="dlg" id="dlgEs" aria-labelledby="dlgEsTit">
+  <form id="fEs" autocomplete="off" novalidate>
+    <h3 id="dlgEsTit">Dia</h3>
+    <p class="sub" id="esCelSub"></p>
+    <div class="es-info hidden" id="esCelInfo"></div>
+    <label>O que vai ser</label>
+    <div class="os-cats es-tipos" id="esTipos"></div>
+    <div class="os-2col" id="esHoras">
+      <div><label for="esEnt">Entrada</label><input id="esEnt" type="time"></div>
+      <div><label for="esSai">Saída</label><input id="esSai" type="time"></div>
+    </div>
+    <label for="esObs">Observação <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="esObs" maxlength="200">
+    <label for="esRep">Repetir</label><select id="esRep"></select>
+    <div id="esAteBox" class="hidden"><label for="esAte">Até o dia</label><input id="esAte" type="date"></div>
+    <p class="sub" id="esCelNota" style="margin:8px 0 0"></p>
+    <div class="err" id="esCelErr" role="alert" style="margin:10px 0 0"></div>
+    <div class="dlg-acoes">
+      <button class="btn" type="submit">Salvar</button>
+      <button class="btn-leve hidden" type="button" id="esCelAprovar">Aprovar o pedido</button>
+      <button class="btn-leve" type="button" id="esVazio">Deixar em branco</button>
+      <button class="btn-leve" type="button" data-fechar="dlgEs">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="dlg" id="dlgEsFr" aria-labelledby="dlgEsFrTit">
+  <form id="fEsFr" autocomplete="off" novalidate>
+    <h3 id="dlgEsFrTit">Freelancers</h3>
+    <p class="sub" id="esFrNota"></p>
+    <div class="es-info hidden" id="esFrPend"></div>
+    <div id="esFrLista"></div>
+    <button class="btn-leve" type="button" id="esFrAdd">+ Mais um freelancer</button>
+    <div class="err" id="esFrErr" role="alert" style="margin:10px 0 0"></div>
+    <div class="dlg-acoes">
+      <button class="btn" type="submit">Salvar</button>
+      <button class="btn-leve" type="button" data-fechar="dlgEsFr">Cancelar</button>
     </div>
   </form>
 </dialog>
@@ -1750,10 +1862,11 @@ const GUIAS = [
   { id: 'manutencao', nome: 'Manutenção' },
   { id: 'manutencao_gerir', nome: 'Manutenção: decidir' },
   { id: 'equipe', nome: 'Equipe (dados pessoais)' },
+  { id: 'escala', nome: 'Escala' },
 ];
 const GUIA_MAE = { os_pagar: 'os', manutencao_gerir: 'manutencao' }; // quem tem a de baixo também vê a de cima
-const NOMES = { equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manutenção', os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
-const CURTOS = { equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manut.', os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
+const NOMES = { escala: 'Escala', equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manutenção', os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
+const CURTOS = { escala: 'Escala', equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manut.', os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {
   inicio: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
@@ -1765,10 +1878,11 @@ const ICO = {
   os: svg('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/>'),
   despesas: svg('<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>'),
   equipe: svg('<circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="M4 10.5a2.5 2.5 0 1 1 3-3.9"/><path d="M20 10.5a2.5 2.5 0 1 0-3-3.9"/>'),
+  escala: svg('<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01"/>'),
   manutencao: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
   usuarios: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
 };
-const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe', 'usuarios'];
+const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe', 'escala', 'usuarios'];
 const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
 const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a) || Object.entries(GUIA_MAE).some(([f, m]) => a === m && eu.guias.includes(f)));
@@ -1834,11 +1948,12 @@ function irAba() {
   document.querySelectorAll('#tabs a, #bottomNav a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
   $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
   $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : a === 'escritorio' ? 'Sua loja ao vivo: os bonecos mostram o que está acontecendo' : dataHoje();
-  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.', os: 'As OS ficam salvas no banco; só quem tem a guia OS vê.', manutencao: 'Os chamados atualizam sozinhos na tela de todo mundo.', despesas: 'As notas ficam guardadas num cofre privado; só quem tem a guia vê.', equipe: 'Dados pessoais protegidos: só quem tem a guia Equipe vê; o salário, só o administrador.' }[a] || '';
+  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.', os: 'As OS ficam salvas no banco; só quem tem a guia OS vê.', manutencao: 'Os chamados atualizam sozinhos na tela de todo mundo.', despesas: 'As notas ficam guardadas num cofre privado; só quem tem a guia vê.', equipe: 'Dados pessoais protegidos: só quem tem a guia Equipe vê; o salário, só o administrador.', escala: 'A escala atualiza sozinha na tela de todo mundo.' }[a] || '';
   document.title = a && a !== 'inicio' ? NOMES[a] + ' · Painel Alphaville' : 'Painel Alphaville';
   if (a !== 'mercado') merc.parar();
   if (a !== 'ifood' && a !== 'inicio' && a !== 'escritorio') robo.parar();
   if (a !== 'escritorio') Escritorio.parar();
+  if (a !== 'escala') es.parar();
   window.scrollTo(0, 0);
   atualizarAba();
 }
@@ -1854,6 +1969,7 @@ function atualizarAba() {
   else if (abaAtual === 'manutencao') mt.carregar();
   else if (abaAtual === 'despesas') dp.carregar();
   else if (abaAtual === 'equipe') eq.carregar();
+  else if (abaAtual === 'escala') es.carregar();
   else if (abaAtual === 'usuarios') usu.carregar();
 }
 
@@ -2200,7 +2316,7 @@ setInterval(() => {
 }, 30000);
 
 function mostrarLogin() {
-  merc.parar(); robo.parar(); sino.parar(); Escritorio.parar(); robo.chave = null; $('etqFrame').removeAttribute('src');
+  merc.parar(); robo.parar(); sino.parar(); es.parar(); Escritorio.parar(); robo.chave = null; $('etqFrame').removeAttribute('src');
   $('app').classList.add('hidden'); $('login').classList.remove('hidden');
 }
 function mostrarApp() {
@@ -2210,7 +2326,7 @@ function mostrarApp() {
 }
 
 async function iniciar() {
-  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe'] }); return mostrarApp(); }
+  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe', 'escala'] }); return mostrarApp(); }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return mostrarLogin();
   await carregarPerfil(session);
@@ -3694,332 +3810,819 @@ $('prNome').addEventListener('input', () => { const c = os.chaves.get(normal($('
 $('prBtn').addEventListener('click', () => prem.lancar());
 $('prMSalvar').addEventListener('click', () => prem.salvarMetas());
 
-// ================= EQUIPE (cadastro e documentos) =================
-const EQ_CARGOS = ['Gerente', 'Subgerente', 'Cozinha', 'Atendimento', 'Caixa', 'Entregador', 'Auxiliar', 'Estagiário'];
-const EQ_SIT = { ativo: 'Ativo', afastado: 'Afastado', desligado: 'Desligado' };
-const EQ_PARENTESCO = ['Mãe', 'Pai', 'Cônjuge', 'Companheiro(a)', 'Filho(a)', 'Irmão(ã)', 'Avô/Avó', 'Tio(a)', 'Primo(a)', 'Amigo(a)', 'Outro'];
-const EQ_CALCA = ['36', '38', '40', '42', '44', '46', '48', '50', '52'];
-const EQ_CAMISETA = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG'];
-const EQ_CALCADO = Array.from({ length: 14 }, (_, i) => String(33 + i));
-// Pasta de documentos: "varios" = acumula arquivos; os outros, o novo vale no lugar do antigo
-const EQ_DOCS = [
-  { id: 'documento', nome: 'RG, CPF ou CNH', varios: true },
-  { id: 'contrato', nome: 'Contrato assinado' },
-  { id: 'aso', nome: 'ASO (exame admissional)', varios: true },
-  { id: 'endereco', nome: 'Comprovante de endereço' },
-  { id: 'epi', nome: 'Termo de EPI assinado' },
-  { id: 'uniforme', nome: 'Termo de uniforme assinado' },
-  { id: 'demissao', nome: 'Demissão / rescisão' },
-  { id: 'outros', nome: 'Outros', varios: true },
-];
-const eqHoje = () => isoSP(new Date());
-const eqSomaDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const eqCpf = (c) => c && c.length === 11 ? `${c.slice(0, 3)}.${c.slice(3, 6)}.${c.slice(6, 9)}-${c.slice(9)}` : (c || '');
-const eqTel = (t) => !t ? '' : t.length === 11 ? `(${t.slice(0, 2)}) ${t.slice(2, 7)}-${t.slice(7)}` : t.length === 10 ? `(${t.slice(0, 2)}) ${t.slice(2, 6)}-${t.slice(6)}` : t;
-const eqDig = (t) => String(t || '').replace(/\D/g, '');
-
-function eqDemo() {
-  const h = eqHoje(), d = (n) => eqSomaDias(h, n);
-  const niver = (n) => { const x = d(n); return '1998' + x.slice(4); };
-  return {
-    pessoas: [
-      { id: 1, nome: 'Ana Souza', cargo: 'Gerente', situacao: 'ativo', admissao: '2025-03-10', nascimento: niver(2), cpf: '52998224725', rg: '123456789', rg_orgao: 'SSP', rg_uf: 'SP', telefone: '11987654321', email: 'ana@exemplo.com', emerg_nome: 'Maria Souza', emerg_tel: '11912345678', emerg_parentesco: 'Mãe', tam_calca: '40', tam_camiseta: 'M', tam_calcado: '37' },
-      { id: 2, nome: 'Bruno Lima', cargo: 'Cozinha', situacao: 'ativo', inicio_teste: d(-40), admissao: d(-35), venc_experiencia: d(10), nascimento: '1995-07-21', telefone: '11955554444', tam_calca: '44', tam_camiseta: 'G', tam_calcado: '42' },
-      { id: 3, nome: 'Carla Dias', cargo: 'Atendimento', situacao: 'ativo', inicio_teste: d(-3), nascimento: '2003-01-15', telefone: '11944443333' },
-      { id: 4, nome: 'Diego Alves', cargo: 'Entregador', situacao: 'desligado', admissao: '2024-05-02', saida: d(-20), nascimento: '1990-11-30' },
-    ],
-    docs: [
-      { id: 1, pessoa_id: 1, tipo: 'documento', caminho: 'pessoas/1/a.jpg', nome: 'RG' }, { id: 2, pessoa_id: 1, tipo: 'contrato', caminho: 'pessoas/1/b.pdf', nome: 'contrato.pdf' },
-      { id: 3, pessoa_id: 1, tipo: 'aso', caminho: 'pessoas/1/c.pdf' }, { id: 4, pessoa_id: 1, tipo: 'endereco', caminho: 'pessoas/1/d.jpg' },
-      { id: 5, pessoa_id: 1, tipo: 'epi', caminho: 'pessoas/1/e.pdf' }, { id: 6, pessoa_id: 1, tipo: 'uniforme', caminho: 'pessoas/1/f.pdf' },
-      { id: 7, pessoa_id: 2, tipo: 'documento', caminho: 'pessoas/2/a.jpg' },
-    ],
-    sal: { 1: 3200, 2: 2100 },
-    arqs: {},
-  };
-}
-
-const eqDb = {
-  demo: null,
-  async carregar() {
-    if (DEMO) { this.demo = this.demo || eqDemo(); const D = this.demo; return { pessoas: D.pessoas.map((p) => ({ ...p })), docs: D.docs.map((x) => ({ ...x })), sal: { ...D.sal } }; }
-    const [p, d, s] = await Promise.all([
-      sb.from('equipe').select('*').order('nome'),
-      sb.from('equipe_docs').select('id,pessoa_id,tipo,caminho,nome,enviado_em,enviado_por').order('id'),
-      eu.admin ? sb.from('equipe_salario').select('pessoa_id,valor') : { data: [] },
-    ]);
-    if (p.error) throw p.error; if (d.error) throw d.error;
-    const sal = {}; for (const x of s.data || []) sal[x.pessoa_id] = Number(x.valor);
-    return { pessoas: p.data || [], docs: d.data || [], sal };
-  },
-  async salvar(id, dados) {
-    if (DEMO) {
-      const D = this.demo;
-      if (dados.cpf && D.pessoas.some((p) => p.id !== id && p.cpf === dados.cpf)) throw { code: '23505' };
-      if (id) Object.assign(D.pessoas.find((p) => p.id === id), dados); else { id = Math.max(0, ...D.pessoas.map((p) => p.id)) + 1; D.pessoas.push({ id, ...dados }); }
-      return id;
-    }
-    if (id) { const r = await sb.from('equipe').update(dados).eq('id', id); if (r.error) throw r.error; return id; }
-    const r = await sb.from('equipe').insert(dados).select('id').single(); if (r.error) throw r.error; return r.data.id;
-  },
-  async salario(id, valor) {
-    if (DEMO) { if (valor == null) delete this.demo.sal[id]; else this.demo.sal[id] = valor; return; }
-    const r = valor == null ? await sb.from('equipe_salario').delete().eq('pessoa_id', id) : await sb.from('equipe_salario').upsert({ pessoa_id: id, valor, atualizado_em: new Date().toISOString() });
-    if (r.error) throw r.error;
-  },
-  async anexar(pessoa_id, tipo, arq, nome) {
-    const ext = arq.type === 'application/pdf' ? 'pdf' : arq.type === 'image/png' ? 'png' : 'jpg';
-    const caminho = `pessoas/${pessoa_id}/${tipo}-${mtNovaChave()}.${ext}`;
-    if (DEMO) { this.demo.arqs[caminho] = URL.createObjectURL(arq); this.demo.docs.push({ id: Date.now() + Math.random(), pessoa_id, tipo, caminho, nome }); return; }
-    const up = await sb.storage.from('equipe').upload(caminho, arq, { contentType: arq.type, upsert: false }); if (up.error) throw up.error;
-    const r = await sb.from('equipe_docs').insert({ pessoa_id, tipo, caminho, nome: nome ? String(nome).slice(0, 120) : null });
-    if (r.error) { await sb.storage.from('equipe').remove([caminho]); throw r.error; }
-  },
-  async tirarDoc(doc) {
-    if (DEMO) { this.demo.docs = this.demo.docs.filter((x) => x.id !== doc.id); return; }
-    const r = await sb.from('equipe_docs').delete().eq('id', doc.id); if (r.error) throw r.error;
-    await sb.storage.from('equipe').remove([doc.caminho]);
-  },
-  async links(caminhos) {
-    const m = {}; if (!caminhos.length) return m;
-    if (DEMO) { for (const c of caminhos) m[c] = this.demo.arqs[c] || null; return m; }
-    const r = await sb.storage.from('equipe').createSignedUrls(caminhos, 3600); if (r.error) throw r.error;
-    for (const x of r.data || []) if (x.signedUrl) m[x.path] = x.signedUrl;
-    return m;
-  },
-  async apagar(id) {
-    if (DEMO) { this.demo.pessoas = this.demo.pessoas.filter((p) => p.id !== id); this.demo.docs = this.demo.docs.filter((x) => x.pessoa_id !== id); return; }
-    const docs = eq.docs.filter((x) => x.pessoa_id === id).map((x) => x.caminho);
-    const r = await sb.from('equipe').delete().eq('id', id); if (r.error) throw r.error;
-    if (docs.length) await sb.storage.from('equipe').remove(docs);
-  },
-};
-
-const eq = {
-  pessoas: [], docs: [], sal: {}, fotos: {}, edit: null, fila: {}, fotoNova: null, ocupado: false,
-  async carregar() {
-    try {
-      Object.assign(this, await eqDb.carregar());
-      const fotos = this.pessoas.map((p) => this.ultimo(p.id, 'foto')?.caminho).filter(Boolean);
-      this.fotos = await eqDb.links(fotos).catch(() => ({}));
-      this.render();
-    } catch (e) {
-      console.error(e);
-      $('eqLista').innerHTML = `<li class="empty">${/relation|does not exist|schema cache/.test(e.message || '') ? 'Falta preparar o banco de dados (passo do administrador).' : 'Não consegui carregar a equipe.'}</li>`;
-    }
-  },
-  docsDe(id, tipo) { return this.docs.filter((x) => x.pessoa_id === id && (!tipo || x.tipo === tipo)); },
-  ultimo(id, tipo) { const l = this.docsDe(id, tipo); return l[l.length - 1] || null; },
-  // O que falta no cadastro de cada pessoa (só para quem está ativo ou afastado)
-  faltas(p) {
-    const f = [];
-    if (p.situacao === 'desligado') { if (!this.ultimo(p.id, 'demissao')) f.push('demissão/rescisão'); return f; }
-    const tem = (t) => !!this.ultimo(p.id, t), est = p.cargo === 'Estagiário';
-    if (!tem('documento')) f.push('RG/CPF');
-    if (p.admissao && !tem('contrato')) f.push('contrato');
-    if (p.admissao && !est && !tem('aso')) f.push('ASO');
-    if (p.admissao && !tem('endereco')) f.push('comprovante de endereço');
-    if (!est && !tem('epi')) f.push('termo de EPI');
-    if (!est && !tem('uniforme')) f.push('termo de uniforme');
-    if (!p.cpf) f.push('CPF');
-    if (!p.nascimento) f.push('nascimento');
-    if (!p.telefone) f.push('telefone');
-    if (!p.emerg_nome || !p.emerg_tel) f.push('contato de emergência');
-    return f;
-  },
-  vencendo(p) {
-    if (p.situacao === 'desligado') return null;
-    const h = eqHoje(), lim = eqSomaDias(h, 15);
-    for (const [d, t] of [[p.prorrogacao, 'prorrogação'], [p.venc_experiencia, 'experiência']]) if (d && d >= h && d <= lim) return { d, t };
-    return null;
-  },
-  niverSemana(p) {
-    if (!p.nascimento || p.situacao !== 'ativo') return null;
-    const h = new Date(eqHoje() + 'T12:00:00Z'), dow = (h.getUTCDay() + 6) % 7;
-    const seg = eqSomaDias(eqHoje(), -dow);
-    for (let i = 0; i < 7; i++) {
-      const dia = eqSomaDias(seg, i), ano = Number(dia.slice(0, 4));
-      let md = p.nascimento.slice(5);
-      if (md === '02-29' && !((ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0)) md = '02-28';
-      if (dia.slice(5) === md) return dia;
-    }
-    return null;
-  },
-  render() {
-    const ativos = this.pessoas.filter((p) => p.situacao !== 'desligado');
-    const venc = ativos.map((p) => ({ p, v: this.vencendo(p) })).filter((x) => x.v).sort((a, b) => a.v.d.localeCompare(b.v.d));
-    const niver = ativos.map((p) => ({ p, d: this.niverSemana(p) })).filter((x) => x.d).sort((a, b) => a.d.localeCompare(b.d));
-    const teste = ativos.filter((p) => !p.admissao && p.inicio_teste);
-    const comFalta = ativos.filter((p) => this.faltas(p).length);
-    const cards = [];
-    if (venc.length) cards.push(`<div class="eq-alerta warn"><b>⏰ Experiência vencendo</b>${venc.map(({ p, v }) => `<span>${esc(p.nome)}: fim da ${v.t} em ${dataBR(v.d)}</span>`).join('')}</div>`);
-    if (niver.length) cards.push(`<div class="eq-alerta"><b>🎂 Aniversariantes da semana</b>${niver.map(({ p, d }) => `<span>${esc(p.nome)}: ${dataBR(d).slice(0, 5)}</span>`).join('')}</div>`);
-    if (teste.length) cards.push(`<div class="eq-alerta"><b>🧪 Em teste (sem admissão)</b>${teste.map((p) => `<span>${esc(p.nome)}: desde ${dataBR(p.inicio_teste)}</span>`).join('')}</div>`);
-    if (comFalta.length) cards.push(`<div class="eq-alerta bad"><b>📄 Cadastro incompleto</b><span>${comFalta.length} pessoa${comFalta.length > 1 ? 's' : ''} com documento ou dado faltando (veja nos cartões abaixo).</span></div>`);
-    $('eqAlertas').innerHTML = cards.join('');
-    $('eqAlertas').classList.toggle('hidden', !cards.length);
-    const busca = normal($('eqBusca').value.trim()), desl = $('eqDesl').checked;
-    const ordem = { ativo: 0, afastado: 1, desligado: 2 };
-    const lista = this.pessoas.filter((p) => (desl || p.situacao !== 'desligado') && (!busca || normal(p.nome + ' ' + p.cargo).includes(busca)))
-      .sort((a, b) => ordem[a.situacao] - ordem[b.situacao] || EQ_CARGOS.indexOf(a.cargo) - EQ_CARGOS.indexOf(b.cargo) || a.nome.localeCompare(b.nome));
-    $('eqResumo').textContent = `${ativos.filter((p) => p.situacao === 'ativo').length} ativos${ativos.some((p) => p.situacao === 'afastado') ? ` · ${ativos.filter((p) => p.situacao === 'afastado').length} afastado(s)` : ''}`;
-    $('eqLista').innerHTML = lista.length ? lista.map((p) => {
-      const f = this.faltas(p), foto = this.fotos[this.ultimo(p.id, 'foto')?.caminho];
-      const ini = p.nome.split(' ').filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
-      const tag = p.situacao === 'ativo' ? '' : `<span class="eq-sit ${p.situacao}">${EQ_SIT[p.situacao]}${p.saida ? ' em ' + dataBR(p.saida) : ''}</span>`;
-      const v = this.vencendo(p);
-      return `<li><button type="button" data-eq="${p.id}"><span class="eq-foto">${foto ? `<img src="${esc(foto)}" alt="">` : esc(ini)}</span><span class="eq-txt"><b>${esc(p.nome)}</b><small>${esc(p.cargo)}${p.admissao ? ' · desde ' + dataBR(p.admissao) : p.inicio_teste ? ' · em teste desde ' + dataBR(p.inicio_teste) : ''}</small>${v ? `<small class="eq-warn">⏰ Fim da ${v.t} em ${dataBR(v.d)}</small>` : ''}${f.length ? `<small class="eq-falta">Falta: ${esc(f.join(', '))}</small>` : ''}</span>${tag}</button></li>`;
-    }).join('') : `<li class="empty">${this.pessoas.length ? 'Ninguém encontrado.' : 'Nenhuma pessoa cadastrada ainda. Toque em “Adicionar pessoa”.'}</li>`;
-  },
-
-  // ----- formulário -----
-  abrir(id) {
-    const p = id ? this.pessoas.find((x) => x.id === id) : { situacao: 'ativo' };
-    if (!p) return;
-    this.edit = id || null; this.fila = {}; this.fotoNova = null;
-    $('dlgEqTit').textContent = id ? p.nome : 'Adicionar pessoa';
-    const v = (k) => p[k] ?? '';
-    $('eqNome').value = v('nome'); $('eqCargo').value = v('cargo'); $('eqSit').value = p.situacao || 'ativo'; $('eqSaida').value = v('saida');
-    $('eqTeste').value = v('inicio_teste'); $('eqAdm').value = v('admissao'); $('eqVenc').value = v('venc_experiencia'); $('eqProrr').value = v('prorrogacao');
-    $('eqNasc').value = v('nascimento'); $('eqCpf').value = eqCpf(p.cpf); $('eqRg').value = v('rg'); $('eqRgOrg').value = v('rg_orgao'); $('eqRgUf').value = v('rg_uf');
-    $('eqFone').value = eqTel(p.telefone); $('eqEmail').value = v('email'); $('eqEmNome').value = v('emerg_nome'); $('eqEmTel').value = eqTel(p.emerg_tel); $('eqEmPar').value = v('emerg_parentesco');
-    $('eqAlerg').value = v('alergias'); $('eqCalca').value = v('tam_calca'); $('eqCamis').value = v('tam_camiseta'); $('eqCalc').value = v('tam_calcado'); $('eqObs').value = v('obs');
-    $('eqSalBox').classList.toggle('hidden', !(eu.admin || DEMO));
-    $('eqSal').value = id && this.sal[id] != null ? String(this.sal[id]).replace('.', ',') : '';
-    $('eqApagar').classList.toggle('hidden', !id || !(eu.admin || DEMO));
-    $('eqErr').textContent = '';
-    this.sitMudou(); this.renderFoto(); this.renderDocs();
-    if (!$('dlgEq').open) $('dlgEq').showModal();
-    $('dlgEq').scrollTop = 0;
-  },
-  sitMudou() { $('eqSaidaBox').classList.toggle('hidden', $('eqSit').value !== 'desligado'); },
-  renderFoto() {
-    const atual = this.edit ? this.fotos[this.ultimo(this.edit, 'foto')?.caminho] : null;
-    const src = this.fotoNova ? URL.createObjectURL(this.fotoNova) : atual;
-    $('eqFotoPrev').innerHTML = src ? `<img src="${esc(src)}" alt="Foto">` : '👤';
-  },
-  renderDocs() {
-    const id = this.edit;
-    $('eqDocs').innerHTML = EQ_DOCS.map((t) => {
-      const tem = id ? this.docsDe(id, t.id) : [], fila = this.fila[t.id] || [];
-      const mostrar = t.varios ? tem : tem.slice(-1);
-      const itens = mostrar.map((d, i) => `<span class="eq-arq"><button type="button" class="eq-link" data-abrir="${d.id}">📄 ${esc(d.nome || (t.varios ? `Arquivo ${i + 1}` : 'Abrir'))}</button><button type="button" class="eq-x" data-tirar="${d.id}" aria-label="Tirar arquivo">✕</button></span>`).join('')
-        + fila.map((f, i) => `<span class="eq-arq novo">⏳ ${esc(f.name || 'arquivo')} <button type="button" class="eq-x" data-tirarfila="${t.id}:${i}" aria-label="Não anexar">✕</button></span>`).join('');
-      const ok = tem.length || fila.length;
-      return `<div class="eq-doc ${ok ? 'ok' : ''}"><div class="eq-doc-top"><b>${ok ? '✅' : '⬜'} ${esc(t.nome)}</b><label class="eq-add"><input type="file" accept="image/*,application/pdf" data-tipo="${t.id}" ${t.varios ? 'multiple' : ''}>${ok && !t.varios ? 'Trocar' : '+ Anexar'}</label></div>${itens ? `<div class="eq-arqs">${itens}</div>` : ''}</div>`;
-    }).join('');
-  },
-  async salvar() {
-    if (this.ocupado) return;
-    const err = (m) => { $('eqErr').textContent = m; };
-    const nome = $('eqNome').value.trim().replace(/\s+/g, ' ');
-    const cpf = eqDig($('eqCpf').value), fone = eqDig($('eqFone').value), emTel = eqDig($('eqEmTel').value);
-    const sit = $('eqSit').value;
-    if (nome.length < 2) return err('Escreva o nome da pessoa.');
-    if (!$('eqCargo').value) return err('Escolha o cargo.');
-    if (cpf && !cpfValido(cpf)) return err('CPF inválido. Confira os números.');
-    if (fone && !/^\d{10,11}$/.test(fone)) return err('Telefone com DDD (10 ou 11 números).');
-    if (emTel && !/^\d{10,11}$/.test(emTel)) return err('Telefone de emergência com DDD (10 ou 11 números).');
-    const email = $('eqEmail').value.trim();
-    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('E-mail inválido.');
-    if (sit === 'desligado' && !$('eqSaida').value) return err('Informe a data de saída.');
-    const rgUf = $('eqRgUf').value.trim().toUpperCase();
-    if (rgUf && !/^[A-Z]{2}$/.test(rgUf)) return err('UF do RG com 2 letras (ex.: SP).');
-    let sal;
-    if (eu.admin || DEMO) {
-      const t = $('eqSal').value.trim();
-      sal = t ? Number(t.replace(/\./g, '').replace(',', '.')) : null;
-      if (t && !(sal >= 0)) return err('Salário inválido.');
-    }
-    const n = (x) => x.trim() || null;
-    const dados = {
-      nome, cargo: $('eqCargo').value, situacao: sit, saida: sit === 'desligado' ? $('eqSaida').value : null,
-      inicio_teste: $('eqTeste').value || null, admissao: $('eqAdm').value || null, venc_experiencia: $('eqVenc').value || null, prorrogacao: $('eqProrr').value || null,
-      nascimento: $('eqNasc').value || null, cpf: cpf || null, rg: n($('eqRg').value), rg_orgao: n($('eqRgOrg').value.toUpperCase()), rg_uf: rgUf || null,
-      telefone: fone || null, email: email || null, emerg_nome: n($('eqEmNome').value), emerg_tel: emTel || null, emerg_parentesco: $('eqEmPar').value || null,
-      alergias: n($('eqAlerg').value), tam_calca: $('eqCalca').value || null, tam_camiseta: $('eqCamis').value || null, tam_calcado: $('eqCalc').value || null, obs: n($('eqObs').value),
-    };
-    this.ocupado = true; $('eqBtn').disabled = true; $('eqBtn').textContent = 'Salvando…'; err('');
-    let id = this.edit, etapa = 'cadastro';
-    try {
-      id = await eqDb.salvar(id, dados);
-      this.edit = id;
-      if ((eu.admin || DEMO) && sal !== undefined && sal !== (this.sal[id] ?? null)) { etapa = 'salário'; await eqDb.salario(id, sal); }
-      etapa = 'arquivos';
-      if (this.fotoNova) { await eqDb.anexar(id, 'foto', await prepararImagem(this.fotoNova), 'Foto'); this.fotoNova = null; }
-      for (const [tipo, arqs] of Object.entries(this.fila)) {
-        while (arqs.length) { const a = arqs[0]; await eqDb.anexar(id, tipo, await prepararImagem(a), a.name); arqs.shift(); }
-      }
-      this.fila = {};
-      $('dlgEq').close();
-      aviso('Cadastro salvo.');
-      await this.carregar();
-    } catch (e) {
-      console.error(e);
-      const m = String(e.message || '');
-      err(e.code === '23505' ? 'Já existe alguém cadastrado com esse CPF.'
-        : etapa === 'arquivos' ? 'O cadastro foi salvo, mas um arquivo não subiu. Tente anexar de novo.' + (m ? ' (' + m + ')' : '')
-        : 'Não consegui salvar: ' + (m || 'erro desconhecido'));
-      if (etapa !== 'cadastro') { await this.carregar(); this.renderDocs(); }
-    } finally {
-      this.ocupado = false; $('eqBtn').disabled = false; $('eqBtn').textContent = 'Salvar';
-    }
-  },
-  async abrirDoc(docId) {
-    const d = this.docs.find((x) => String(x.id) === String(docId)); if (!d) return;
-    const w = window.open('', '_blank');
-    try {
-      const url = (await eqDb.links([d.caminho]))[d.caminho];
-      if (!url) throw new Error('sem link');
-      if (w) w.location.href = url; else location.href = url;
-    } catch (e) { if (w) w.close(); aviso(DEMO ? 'Na demonstração os arquivos de exemplo não abrem.' : 'Não consegui abrir o arquivo.'); }
-  },
-  async tirarDoc(docId) {
-    const d = this.docs.find((x) => String(x.id) === String(docId)); if (!d) return;
-    if (!confirm('Tirar este arquivo da pasta da pessoa? Ele será apagado.')) return;
-    try { await eqDb.tirarDoc(d); this.docs = this.docs.filter((x) => x !== d); if (DEMO) this.docs = eqDb.demo.docs.map((x) => ({ ...x })); this.renderDocs(); this.render(); aviso('Arquivo tirado.'); }
-    catch (e) { console.error(e); aviso('Não consegui tirar: ' + (e.message || '')); }
-  },
-  async apagar() {
-    const p = this.pessoas.find((x) => x.id === this.edit); if (!p) return;
-    if (!confirm(`Excluir de vez o cadastro de ${p.nome} e todos os documentos?\n\nIsso não tem volta. Se a pessoa saiu da empresa, use "Desligado" em vez de excluir.`)) return;
-    try { await eqDb.apagar(p.id); $('dlgEq').close(); aviso('Cadastro excluído.'); await this.carregar(); }
-    catch (e) { console.error(e); $('eqErr').textContent = 'Não consegui excluir: ' + (e.message || ''); }
-  },
-};
-(() => {
-  const opts = (l, vazio) => (vazio ? `<option value="">${vazio}</option>` : '') + l.map((x) => `<option>${esc(x)}</option>`).join('');
-  $('eqCargo').innerHTML = opts(EQ_CARGOS, 'Escolha…');
-  $('eqSit').innerHTML = Object.entries(EQ_SIT).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
-  $('eqEmPar').innerHTML = opts(EQ_PARENTESCO, '—');
-  $('eqCalca').innerHTML = opts(EQ_CALCA, '—'); $('eqCamis').innerHTML = opts(EQ_CAMISETA, '—'); $('eqCalc').innerHTML = opts(EQ_CALCADO, '—');
-})();
-$('eqNovo').addEventListener('click', () => eq.abrir(null));
-$('eqBusca').addEventListener('input', () => eq.render());
-$('eqDesl').addEventListener('change', () => eq.render());
-$('eqLista').addEventListener('click', (ev) => { const b = ev.target.closest('[data-eq]'); if (b) eq.abrir(Number(b.dataset.eq)); });
-$('eqSit').addEventListener('change', () => eq.sitMudou());
-$('eqCpf').addEventListener('blur', () => { const d = eqDig($('eqCpf').value); if (d.length === 11) $('eqCpf').value = eqCpf(d); });
-for (const c of ['eqFone', 'eqEmTel']) $(c).addEventListener('blur', () => { const d = eqDig($(c).value); if (d.length >= 10) $(c).value = eqTel(d); });
-$('eqFotoArq').addEventListener('change', (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) { eq.fotoNova = f; eq.renderFoto(); } });
-$('eqDocs').addEventListener('change', (ev) => {
-  const i = ev.target.closest('input[data-tipo]'); if (!i) return;
-  const t = EQ_DOCS.find((x) => x.id === i.dataset.tipo), arqs = [...i.files].filter((f) => f.size <= 15 * 1024 * 1024);
-  if (arqs.length < i.files.length) aviso('Arquivo grande demais (máximo 15 MB).');
-  i.value = '';
-  if (!arqs.length) return;
-  eq.fila[t.id] = t.varios ? [...(eq.fila[t.id] || []), ...arqs] : [arqs[0]];
-  eq.renderDocs();
-});
-$('eqDocs').addEventListener('click', (ev) => {
-  const a = ev.target.closest('[data-abrir]'), x = ev.target.closest('[data-tirar]'), f = ev.target.closest('[data-tirarfila]');
-  if (a) eq.abrirDoc(a.dataset.abrir);
-  else if (x) eq.tirarDoc(x.dataset.tirar);
-  else if (f) { const [t, i] = f.dataset.tirarfila.split(':'); eq.fila[t].splice(Number(i), 1); eq.renderDocs(); }
-});
-$('fEq').addEventListener('submit', (ev) => { ev.preventDefault(); eq.salvar(); });
-$('eqApagar').addEventListener('click', () => eq.apagar());
-
+// ================= EQUIPE (cadastro e documentos) =================
+const EQ_CARGOS = ['Gerente', 'Subgerente', 'Cozinha', 'Atendimento', 'Caixa', 'Entregador', 'Auxiliar', 'Estagiário'];
+const EQ_SIT = { ativo: 'Ativo', afastado: 'Afastado', desligado: 'Desligado' };
+const EQ_PARENTESCO = ['Mãe', 'Pai', 'Cônjuge', 'Companheiro(a)', 'Filho(a)', 'Irmão(ã)', 'Avô/Avó', 'Tio(a)', 'Primo(a)', 'Amigo(a)', 'Outro'];
+const EQ_CALCA = ['36', '38', '40', '42', '44', '46', '48', '50', '52'];
+const EQ_CAMISETA = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG'];
+const EQ_CALCADO = Array.from({ length: 14 }, (_, i) => String(33 + i));
+// Pasta de documentos: "varios" = acumula arquivos; os outros, o novo vale no lugar do antigo
+const EQ_DOCS = [
+  { id: 'documento', nome: 'RG, CPF ou CNH', varios: true },
+  { id: 'contrato', nome: 'Contrato assinado' },
+  { id: 'aso', nome: 'ASO (exame admissional)', varios: true },
+  { id: 'endereco', nome: 'Comprovante de endereço' },
+  { id: 'epi', nome: 'Termo de EPI assinado' },
+  { id: 'uniforme', nome: 'Termo de uniforme assinado' },
+  { id: 'demissao', nome: 'Demissão / rescisão' },
+  { id: 'outros', nome: 'Outros', varios: true },
+];
+const eqHoje = () => isoSP(new Date());
+const eqSomaDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const eqCpf = (c) => c && c.length === 11 ? `${c.slice(0, 3)}.${c.slice(3, 6)}.${c.slice(6, 9)}-${c.slice(9)}` : (c || '');
+const eqTel = (t) => !t ? '' : t.length === 11 ? `(${t.slice(0, 2)}) ${t.slice(2, 7)}-${t.slice(7)}` : t.length === 10 ? `(${t.slice(0, 2)}) ${t.slice(2, 6)}-${t.slice(6)}` : t;
+const eqDig = (t) => String(t || '').replace(/\D/g, '');
+
+function eqDemo() {
+  const h = eqHoje(), d = (n) => eqSomaDias(h, n);
+  const niver = (n) => { const x = d(n); return '1998' + x.slice(4); };
+  return {
+    pessoas: [
+      { id: 1, nome: 'Ana Souza', cargo: 'Gerente', situacao: 'ativo', admissao: '2025-03-10', nascimento: niver(2), cpf: '52998224725', rg: '123456789', rg_orgao: 'SSP', rg_uf: 'SP', telefone: '11987654321', email: 'ana@exemplo.com', emerg_nome: 'Maria Souza', emerg_tel: '11912345678', emerg_parentesco: 'Mãe', tam_calca: '40', tam_camiseta: 'M', tam_calcado: '37' },
+      { id: 2, nome: 'Bruno Lima', cargo: 'Cozinha', situacao: 'ativo', inicio_teste: d(-40), admissao: d(-35), venc_experiencia: d(10), nascimento: '1995-07-21', telefone: '11955554444', tam_calca: '44', tam_camiseta: 'G', tam_calcado: '42' },
+      { id: 3, nome: 'Carla Dias', cargo: 'Atendimento', situacao: 'ativo', inicio_teste: d(-3), nascimento: '2003-01-15', telefone: '11944443333' },
+      { id: 4, nome: 'Diego Alves', cargo: 'Entregador', situacao: 'desligado', admissao: '2024-05-02', saida: d(-20), nascimento: '1990-11-30' },
+    ],
+    docs: [
+      { id: 1, pessoa_id: 1, tipo: 'documento', caminho: 'pessoas/1/a.jpg', nome: 'RG' }, { id: 2, pessoa_id: 1, tipo: 'contrato', caminho: 'pessoas/1/b.pdf', nome: 'contrato.pdf' },
+      { id: 3, pessoa_id: 1, tipo: 'aso', caminho: 'pessoas/1/c.pdf' }, { id: 4, pessoa_id: 1, tipo: 'endereco', caminho: 'pessoas/1/d.jpg' },
+      { id: 5, pessoa_id: 1, tipo: 'epi', caminho: 'pessoas/1/e.pdf' }, { id: 6, pessoa_id: 1, tipo: 'uniforme', caminho: 'pessoas/1/f.pdf' },
+      { id: 7, pessoa_id: 2, tipo: 'documento', caminho: 'pessoas/2/a.jpg' },
+    ],
+    sal: { 1: 3200, 2: 2100 },
+    arqs: {},
+  };
+}
+
+const eqDb = {
+  demo: null,
+  async carregar() {
+    if (DEMO) { this.demo = this.demo || eqDemo(); const D = this.demo; return { pessoas: D.pessoas.map((p) => ({ ...p })), docs: D.docs.map((x) => ({ ...x })), sal: { ...D.sal } }; }
+    const [p, d, s] = await Promise.all([
+      sb.from('equipe').select('*').order('nome'),
+      sb.from('equipe_docs').select('id,pessoa_id,tipo,caminho,nome,enviado_em,enviado_por').order('id'),
+      eu.admin ? sb.from('equipe_salario').select('pessoa_id,valor') : { data: [] },
+    ]);
+    if (p.error) throw p.error; if (d.error) throw d.error;
+    const sal = {}; for (const x of s.data || []) sal[x.pessoa_id] = Number(x.valor);
+    return { pessoas: p.data || [], docs: d.data || [], sal };
+  },
+  async salvar(id, dados) {
+    if (DEMO) {
+      const D = this.demo;
+      if (dados.cpf && D.pessoas.some((p) => p.id !== id && p.cpf === dados.cpf)) throw { code: '23505' };
+      if (id) Object.assign(D.pessoas.find((p) => p.id === id), dados); else { id = Math.max(0, ...D.pessoas.map((p) => p.id)) + 1; D.pessoas.push({ id, ...dados }); }
+      return id;
+    }
+    if (id) { const r = await sb.from('equipe').update(dados).eq('id', id); if (r.error) throw r.error; return id; }
+    const r = await sb.from('equipe').insert(dados).select('id').single(); if (r.error) throw r.error; return r.data.id;
+  },
+  async salario(id, valor) {
+    if (DEMO) { if (valor == null) delete this.demo.sal[id]; else this.demo.sal[id] = valor; return; }
+    const r = valor == null ? await sb.from('equipe_salario').delete().eq('pessoa_id', id) : await sb.from('equipe_salario').upsert({ pessoa_id: id, valor, atualizado_em: new Date().toISOString() });
+    if (r.error) throw r.error;
+  },
+  async anexar(pessoa_id, tipo, arq, nome) {
+    const ext = arq.type === 'application/pdf' ? 'pdf' : arq.type === 'image/png' ? 'png' : 'jpg';
+    const caminho = `pessoas/${pessoa_id}/${tipo}-${mtNovaChave()}.${ext}`;
+    if (DEMO) { this.demo.arqs[caminho] = URL.createObjectURL(arq); this.demo.docs.push({ id: Date.now() + Math.random(), pessoa_id, tipo, caminho, nome }); return; }
+    const up = await sb.storage.from('equipe').upload(caminho, arq, { contentType: arq.type, upsert: false }); if (up.error) throw up.error;
+    const r = await sb.from('equipe_docs').insert({ pessoa_id, tipo, caminho, nome: nome ? String(nome).slice(0, 120) : null });
+    if (r.error) { await sb.storage.from('equipe').remove([caminho]); throw r.error; }
+  },
+  async tirarDoc(doc) {
+    if (DEMO) { this.demo.docs = this.demo.docs.filter((x) => x.id !== doc.id); return; }
+    const r = await sb.from('equipe_docs').delete().eq('id', doc.id); if (r.error) throw r.error;
+    await sb.storage.from('equipe').remove([doc.caminho]);
+  },
+  async links(caminhos) {
+    const m = {}; if (!caminhos.length) return m;
+    if (DEMO) { for (const c of caminhos) m[c] = this.demo.arqs[c] || null; return m; }
+    const r = await sb.storage.from('equipe').createSignedUrls(caminhos, 3600); if (r.error) throw r.error;
+    for (const x of r.data || []) if (x.signedUrl) m[x.path] = x.signedUrl;
+    return m;
+  },
+  async apagar(id) {
+    if (DEMO) { this.demo.pessoas = this.demo.pessoas.filter((p) => p.id !== id); this.demo.docs = this.demo.docs.filter((x) => x.pessoa_id !== id); return; }
+    const docs = eq.docs.filter((x) => x.pessoa_id === id).map((x) => x.caminho);
+    const r = await sb.from('equipe').delete().eq('id', id); if (r.error) throw r.error;
+    if (docs.length) await sb.storage.from('equipe').remove(docs);
+  },
+};
+
+const eq = {
+  pessoas: [], docs: [], sal: {}, fotos: {}, edit: null, fila: {}, fotoNova: null, ocupado: false,
+  async carregar() {
+    try {
+      Object.assign(this, await eqDb.carregar());
+      const fotos = this.pessoas.map((p) => this.ultimo(p.id, 'foto')?.caminho).filter(Boolean);
+      this.fotos = await eqDb.links(fotos).catch(() => ({}));
+      this.render();
+    } catch (e) {
+      console.error(e);
+      $('eqLista').innerHTML = `<li class="empty">${/relation|does not exist|schema cache/.test(e.message || '') ? 'Falta preparar o banco de dados (passo do administrador).' : 'Não consegui carregar a equipe.'}</li>`;
+    }
+  },
+  docsDe(id, tipo) { return this.docs.filter((x) => x.pessoa_id === id && (!tipo || x.tipo === tipo)); },
+  ultimo(id, tipo) { const l = this.docsDe(id, tipo); return l[l.length - 1] || null; },
+  // O que falta no cadastro de cada pessoa (só para quem está ativo ou afastado)
+  faltas(p) {
+    const f = [];
+    if (p.situacao === 'desligado') { if (!this.ultimo(p.id, 'demissao')) f.push('demissão/rescisão'); return f; }
+    const tem = (t) => !!this.ultimo(p.id, t), est = p.cargo === 'Estagiário';
+    if (!tem('documento')) f.push('RG/CPF');
+    if (p.admissao && !tem('contrato')) f.push('contrato');
+    if (p.admissao && !est && !tem('aso')) f.push('ASO');
+    if (p.admissao && !tem('endereco')) f.push('comprovante de endereço');
+    if (!est && !tem('epi')) f.push('termo de EPI');
+    if (!est && !tem('uniforme')) f.push('termo de uniforme');
+    if (!p.cpf) f.push('CPF');
+    if (!p.nascimento) f.push('nascimento');
+    if (!p.telefone) f.push('telefone');
+    if (!p.emerg_nome || !p.emerg_tel) f.push('contato de emergência');
+    return f;
+  },
+  vencendo(p) {
+    if (p.situacao === 'desligado') return null;
+    const h = eqHoje(), lim = eqSomaDias(h, 15);
+    for (const [d, t] of [[p.prorrogacao, 'prorrogação'], [p.venc_experiencia, 'experiência']]) if (d && d >= h && d <= lim) return { d, t };
+    return null;
+  },
+  niverSemana(p) {
+    if (!p.nascimento || p.situacao !== 'ativo') return null;
+    const h = new Date(eqHoje() + 'T12:00:00Z'), dow = (h.getUTCDay() + 6) % 7;
+    const seg = eqSomaDias(eqHoje(), -dow);
+    for (let i = 0; i < 7; i++) {
+      const dia = eqSomaDias(seg, i), ano = Number(dia.slice(0, 4));
+      let md = p.nascimento.slice(5);
+      if (md === '02-29' && !((ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0)) md = '02-28';
+      if (dia.slice(5) === md) return dia;
+    }
+    return null;
+  },
+  render() {
+    const ativos = this.pessoas.filter((p) => p.situacao !== 'desligado');
+    const venc = ativos.map((p) => ({ p, v: this.vencendo(p) })).filter((x) => x.v).sort((a, b) => a.v.d.localeCompare(b.v.d));
+    const niver = ativos.map((p) => ({ p, d: this.niverSemana(p) })).filter((x) => x.d).sort((a, b) => a.d.localeCompare(b.d));
+    const teste = ativos.filter((p) => !p.admissao && p.inicio_teste);
+    const comFalta = ativos.filter((p) => this.faltas(p).length);
+    const cards = [];
+    if (venc.length) cards.push(`<div class="eq-alerta warn"><b>⏰ Experiência vencendo</b>${venc.map(({ p, v }) => `<span>${esc(p.nome)}: fim da ${v.t} em ${dataBR(v.d)}</span>`).join('')}</div>`);
+    if (niver.length) cards.push(`<div class="eq-alerta"><b>🎂 Aniversariantes da semana</b>${niver.map(({ p, d }) => `<span>${esc(p.nome)}: ${dataBR(d).slice(0, 5)}</span>`).join('')}</div>`);
+    if (teste.length) cards.push(`<div class="eq-alerta"><b>🧪 Em teste (sem admissão)</b>${teste.map((p) => `<span>${esc(p.nome)}: desde ${dataBR(p.inicio_teste)}</span>`).join('')}</div>`);
+    if (comFalta.length) cards.push(`<div class="eq-alerta bad"><b>📄 Cadastro incompleto</b><span>${comFalta.length} pessoa${comFalta.length > 1 ? 's' : ''} com documento ou dado faltando (veja nos cartões abaixo).</span></div>`);
+    $('eqAlertas').innerHTML = cards.join('');
+    $('eqAlertas').classList.toggle('hidden', !cards.length);
+    const busca = normal($('eqBusca').value.trim()), desl = $('eqDesl').checked;
+    const ordem = { ativo: 0, afastado: 1, desligado: 2 };
+    const lista = this.pessoas.filter((p) => (desl || p.situacao !== 'desligado') && (!busca || normal(p.nome + ' ' + p.cargo).includes(busca)))
+      .sort((a, b) => ordem[a.situacao] - ordem[b.situacao] || EQ_CARGOS.indexOf(a.cargo) - EQ_CARGOS.indexOf(b.cargo) || a.nome.localeCompare(b.nome));
+    $('eqResumo').textContent = `${ativos.filter((p) => p.situacao === 'ativo').length} ativos${ativos.some((p) => p.situacao === 'afastado') ? ` · ${ativos.filter((p) => p.situacao === 'afastado').length} afastado(s)` : ''}`;
+    $('eqLista').innerHTML = lista.length ? lista.map((p) => {
+      const f = this.faltas(p), foto = this.fotos[this.ultimo(p.id, 'foto')?.caminho];
+      const ini = p.nome.split(' ').filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+      const tag = p.situacao === 'ativo' ? '' : `<span class="eq-sit ${p.situacao}">${EQ_SIT[p.situacao]}${p.saida ? ' em ' + dataBR(p.saida) : ''}</span>`;
+      const v = this.vencendo(p);
+      return `<li><button type="button" data-eq="${p.id}"><span class="eq-foto">${foto ? `<img src="${esc(foto)}" alt="">` : esc(ini)}</span><span class="eq-txt"><b>${esc(p.nome)}</b><small>${esc(p.cargo)}${p.admissao ? ' · desde ' + dataBR(p.admissao) : p.inicio_teste ? ' · em teste desde ' + dataBR(p.inicio_teste) : ''}</small>${v ? `<small class="eq-warn">⏰ Fim da ${v.t} em ${dataBR(v.d)}</small>` : ''}${f.length ? `<small class="eq-falta">Falta: ${esc(f.join(', '))}</small>` : ''}</span>${tag}</button></li>`;
+    }).join('') : `<li class="empty">${this.pessoas.length ? 'Ninguém encontrado.' : 'Nenhuma pessoa cadastrada ainda. Toque em “Adicionar pessoa”.'}</li>`;
+  },
+
+  // ----- formulário -----
+  abrir(id) {
+    const p = id ? this.pessoas.find((x) => x.id === id) : { situacao: 'ativo' };
+    if (!p) return;
+    this.edit = id || null; this.fila = {}; this.fotoNova = null;
+    $('dlgEqTit').textContent = id ? p.nome : 'Adicionar pessoa';
+    const v = (k) => p[k] ?? '';
+    $('eqNome').value = v('nome'); $('eqCargo').value = v('cargo'); $('eqSit').value = p.situacao || 'ativo'; $('eqSaida').value = v('saida');
+    $('eqTeste').value = v('inicio_teste'); $('eqAdm').value = v('admissao'); $('eqVenc').value = v('venc_experiencia'); $('eqProrr').value = v('prorrogacao');
+    $('eqEscTipo').value = v('escala_tipo'); $('eqHEnt').value = (p.hora_entrada || '').slice(0, 5); $('eqHSai').value = (p.hora_saida || '').slice(0, 5);
+    $('eqNasc').value = v('nascimento'); $('eqCpf').value = eqCpf(p.cpf); $('eqRg').value = v('rg'); $('eqRgOrg').value = v('rg_orgao'); $('eqRgUf').value = v('rg_uf');
+    $('eqFone').value = eqTel(p.telefone); $('eqEmail').value = v('email'); $('eqEmNome').value = v('emerg_nome'); $('eqEmTel').value = eqTel(p.emerg_tel); $('eqEmPar').value = v('emerg_parentesco');
+    $('eqAlerg').value = v('alergias'); $('eqCalca').value = v('tam_calca'); $('eqCamis').value = v('tam_camiseta'); $('eqCalc').value = v('tam_calcado'); $('eqObs').value = v('obs');
+    $('eqSalBox').classList.toggle('hidden', !(eu.admin || DEMO));
+    $('eqSal').value = id && this.sal[id] != null ? String(this.sal[id]).replace('.', ',') : '';
+    $('eqApagar').classList.toggle('hidden', !id || !(eu.admin || DEMO));
+    $('eqErr').textContent = '';
+    this.sitMudou(); this.renderFoto(); this.renderDocs();
+    if (!$('dlgEq').open) $('dlgEq').showModal();
+    $('dlgEq').scrollTop = 0;
+  },
+  sitMudou() { $('eqSaidaBox').classList.toggle('hidden', $('eqSit').value !== 'desligado'); },
+  renderFoto() {
+    const atual = this.edit ? this.fotos[this.ultimo(this.edit, 'foto')?.caminho] : null;
+    const src = this.fotoNova ? URL.createObjectURL(this.fotoNova) : atual;
+    $('eqFotoPrev').innerHTML = src ? `<img src="${esc(src)}" alt="Foto">` : '👤';
+  },
+  renderDocs() {
+    const id = this.edit;
+    $('eqDocs').innerHTML = EQ_DOCS.map((t) => {
+      const tem = id ? this.docsDe(id, t.id) : [], fila = this.fila[t.id] || [];
+      const mostrar = t.varios ? tem : tem.slice(-1);
+      const itens = mostrar.map((d, i) => `<span class="eq-arq"><button type="button" class="eq-link" data-abrir="${d.id}">📄 ${esc(d.nome || (t.varios ? `Arquivo ${i + 1}` : 'Abrir'))}</button><button type="button" class="eq-x" data-tirar="${d.id}" aria-label="Tirar arquivo">✕</button></span>`).join('')
+        + fila.map((f, i) => `<span class="eq-arq novo">⏳ ${esc(f.name || 'arquivo')} <button type="button" class="eq-x" data-tirarfila="${t.id}:${i}" aria-label="Não anexar">✕</button></span>`).join('');
+      const ok = tem.length || fila.length;
+      return `<div class="eq-doc ${ok ? 'ok' : ''}"><div class="eq-doc-top"><b>${ok ? '✅' : '⬜'} ${esc(t.nome)}</b><label class="eq-add"><input type="file" accept="image/*,application/pdf" data-tipo="${t.id}" ${t.varios ? 'multiple' : ''}>${ok && !t.varios ? 'Trocar' : '+ Anexar'}</label></div>${itens ? `<div class="eq-arqs">${itens}</div>` : ''}</div>`;
+    }).join('');
+  },
+  async salvar() {
+    if (this.ocupado) return;
+    const err = (m) => { $('eqErr').textContent = m; };
+    const nome = $('eqNome').value.trim().replace(/\s+/g, ' ');
+    const cpf = eqDig($('eqCpf').value), fone = eqDig($('eqFone').value), emTel = eqDig($('eqEmTel').value);
+    const sit = $('eqSit').value;
+    if (nome.length < 2) return err('Escreva o nome da pessoa.');
+    if (!$('eqCargo').value) return err('Escolha o cargo.');
+    if (cpf && !cpfValido(cpf)) return err('CPF inválido. Confira os números.');
+    if (fone && !/^\d{10,11}$/.test(fone)) return err('Telefone com DDD (10 ou 11 números).');
+    if (emTel && !/^\d{10,11}$/.test(emTel)) return err('Telefone de emergência com DDD (10 ou 11 números).');
+    const email = $('eqEmail').value.trim();
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('E-mail inválido.');
+    if (sit === 'desligado' && !$('eqSaida').value) return err('Informe a data de saída.');
+    const hEnt = $('eqHEnt').value || null, hSai = $('eqHSai').value || null;
+    if (!hEnt !== !hSai) return err('Preencha a entrada e a saída do horário (ou deixe as duas vazias).');
+    if (hEnt && hSai <= hEnt) return err('A saída tem que ser depois da entrada (turno que passa da meia-noite: 23:59).');
+    const rgUf = $('eqRgUf').value.trim().toUpperCase();
+    if (rgUf && !/^[A-Z]{2}$/.test(rgUf)) return err('UF do RG com 2 letras (ex.: SP).');
+    let sal;
+    if (eu.admin || DEMO) {
+      const t = $('eqSal').value.trim();
+      sal = t ? Number(t.replace(/\./g, '').replace(',', '.')) : null;
+      if (t && !(sal >= 0)) return err('Salário inválido.');
+    }
+    const n = (x) => x.trim() || null;
+    const dados = {
+      nome, cargo: $('eqCargo').value, situacao: sit, saida: sit === 'desligado' ? $('eqSaida').value : null,
+      inicio_teste: $('eqTeste').value || null, admissao: $('eqAdm').value || null, venc_experiencia: $('eqVenc').value || null, prorrogacao: $('eqProrr').value || null,
+      escala_tipo: $('eqEscTipo').value || null, hora_entrada: hEnt, hora_saida: hSai,
+      nascimento: $('eqNasc').value || null, cpf: cpf || null, rg: n($('eqRg').value), rg_orgao: n($('eqRgOrg').value.toUpperCase()), rg_uf: rgUf || null,
+      telefone: fone || null, email: email || null, emerg_nome: n($('eqEmNome').value), emerg_tel: emTel || null, emerg_parentesco: $('eqEmPar').value || null,
+      alergias: n($('eqAlerg').value), tam_calca: $('eqCalca').value || null, tam_camiseta: $('eqCamis').value || null, tam_calcado: $('eqCalc').value || null, obs: n($('eqObs').value),
+    };
+    this.ocupado = true; $('eqBtn').disabled = true; $('eqBtn').textContent = 'Salvando…'; err('');
+    let id = this.edit, etapa = 'cadastro';
+    try {
+      id = await eqDb.salvar(id, dados);
+      this.edit = id;
+      if ((eu.admin || DEMO) && sal !== undefined && sal !== (this.sal[id] ?? null)) { etapa = 'salário'; await eqDb.salario(id, sal); }
+      etapa = 'arquivos';
+      if (this.fotoNova) { await eqDb.anexar(id, 'foto', await prepararImagem(this.fotoNova), 'Foto'); this.fotoNova = null; }
+      for (const [tipo, arqs] of Object.entries(this.fila)) {
+        while (arqs.length) { const a = arqs[0]; await eqDb.anexar(id, tipo, await prepararImagem(a), a.name); arqs.shift(); }
+      }
+      this.fila = {};
+      $('dlgEq').close();
+      aviso('Cadastro salvo.');
+      await this.carregar();
+    } catch (e) {
+      console.error(e);
+      const m = String(e.message || '');
+      err(e.code === '23505' ? 'Já existe alguém cadastrado com esse CPF.'
+        : etapa === 'arquivos' ? 'O cadastro foi salvo, mas um arquivo não subiu. Tente anexar de novo.' + (m ? ' (' + m + ')' : '')
+        : 'Não consegui salvar: ' + (m || 'erro desconhecido'));
+      if (etapa !== 'cadastro') { await this.carregar(); this.renderDocs(); }
+    } finally {
+      this.ocupado = false; $('eqBtn').disabled = false; $('eqBtn').textContent = 'Salvar';
+    }
+  },
+  async abrirDoc(docId) {
+    const d = this.docs.find((x) => String(x.id) === String(docId)); if (!d) return;
+    const w = window.open('', '_blank');
+    try {
+      const url = (await eqDb.links([d.caminho]))[d.caminho];
+      if (!url) throw new Error('sem link');
+      if (w) w.location.href = url; else location.href = url;
+    } catch (e) { if (w) w.close(); aviso(DEMO ? 'Na demonstração os arquivos de exemplo não abrem.' : 'Não consegui abrir o arquivo.'); }
+  },
+  async tirarDoc(docId) {
+    const d = this.docs.find((x) => String(x.id) === String(docId)); if (!d) return;
+    if (!confirm('Tirar este arquivo da pasta da pessoa? Ele será apagado.')) return;
+    try { await eqDb.tirarDoc(d); this.docs = this.docs.filter((x) => x !== d); if (DEMO) this.docs = eqDb.demo.docs.map((x) => ({ ...x })); this.renderDocs(); this.render(); aviso('Arquivo tirado.'); }
+    catch (e) { console.error(e); aviso('Não consegui tirar: ' + (e.message || '')); }
+  },
+  async apagar() {
+    const p = this.pessoas.find((x) => x.id === this.edit); if (!p) return;
+    if (!confirm(`Excluir de vez o cadastro de ${p.nome} e todos os documentos?\n\nIsso não tem volta. Se a pessoa saiu da empresa, use "Desligado" em vez de excluir.`)) return;
+    try { await eqDb.apagar(p.id); $('dlgEq').close(); aviso('Cadastro excluído.'); await this.carregar(); }
+    catch (e) { console.error(e); $('eqErr').textContent = 'Não consegui excluir: ' + (e.message || ''); }
+  },
+};
+(() => {
+  const opts = (l, vazio) => (vazio ? `<option value="">${vazio}</option>` : '') + l.map((x) => `<option>${esc(x)}</option>`).join('');
+  $('eqCargo').innerHTML = opts(EQ_CARGOS, 'Escolha…');
+  $('eqSit').innerHTML = Object.entries(EQ_SIT).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('eqEmPar').innerHTML = opts(EQ_PARENTESCO, '—');
+  $('eqCalca').innerHTML = opts(EQ_CALCA, '—'); $('eqCamis').innerHTML = opts(EQ_CAMISETA, '—'); $('eqCalc').innerHTML = opts(EQ_CALCADO, '—');
+})();
+$('eqNovo').addEventListener('click', () => eq.abrir(null));
+$('eqBusca').addEventListener('input', () => eq.render());
+$('eqDesl').addEventListener('change', () => eq.render());
+$('eqLista').addEventListener('click', (ev) => { const b = ev.target.closest('[data-eq]'); if (b) eq.abrir(Number(b.dataset.eq)); });
+$('eqSit').addEventListener('change', () => eq.sitMudou());
+$('eqCpf').addEventListener('blur', () => { const d = eqDig($('eqCpf').value); if (d.length === 11) $('eqCpf').value = eqCpf(d); });
+for (const c of ['eqFone', 'eqEmTel']) $(c).addEventListener('blur', () => { const d = eqDig($(c).value); if (d.length >= 10) $(c).value = eqTel(d); });
+$('eqFotoArq').addEventListener('change', (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) { eq.fotoNova = f; eq.renderFoto(); } });
+$('eqDocs').addEventListener('change', (ev) => {
+  const i = ev.target.closest('input[data-tipo]'); if (!i) return;
+  const t = EQ_DOCS.find((x) => x.id === i.dataset.tipo), arqs = [...i.files].filter((f) => f.size <= 15 * 1024 * 1024);
+  if (arqs.length < i.files.length) aviso('Arquivo grande demais (máximo 15 MB).');
+  i.value = '';
+  if (!arqs.length) return;
+  eq.fila[t.id] = t.varios ? [...(eq.fila[t.id] || []), ...arqs] : [arqs[0]];
+  eq.renderDocs();
+});
+$('eqDocs').addEventListener('click', (ev) => {
+  const a = ev.target.closest('[data-abrir]'), x = ev.target.closest('[data-tirar]'), f = ev.target.closest('[data-tirarfila]');
+  if (a) eq.abrirDoc(a.dataset.abrir);
+  else if (x) eq.tirarDoc(x.dataset.tirar);
+  else if (f) { const [t, i] = f.dataset.tirarfila.split(':'); eq.fila[t].splice(Number(i), 1); eq.renderDocs(); }
+});
+$('fEq').addEventListener('submit', (ev) => { ev.preventDefault(); eq.salvar(); });
+$('eqApagar').addEventListener('click', () => eq.apagar());
+
+// ================= ESCALA DO MÊS =================
+const ES_TIPOS = [
+  { id: 'trabalho', nome: 'Horário normal', curto: '', hora: true },
+  { id: 'alterado', nome: 'Outro horário', curto: '', hora: true },
+  { id: 'extra', nome: 'Extra', curto: 'Extra', hora: true, aprova: true },
+  { id: 'folga', nome: 'Folga', curto: 'Folga' },
+  { id: 'ferias', nome: 'Férias', curto: 'Férias', aprova: true },
+  { id: 'atestado', nome: 'Atestado', curto: 'Atest.' },
+  { id: 'ausencia', nome: 'Ausência justificada', curto: 'Aus.' },
+  { id: 'falta', nome: 'Falta', curto: 'Falta' },
+];
+const ES_TIPO = Object.fromEntries(ES_TIPOS.map((t) => [t.id, t]));
+const ES_FAIXAS = [{ id: 'almoco', nome: 'Almoço', de: '12:00', ate: '15:00' }, { id: 'janta', nome: 'Janta', de: '18:00', ate: '21:00' }];
+const ES_DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const ES_DOW_LONGO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const ES_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const esMin = (h) => { const [a, b] = String(h).split(':').map(Number); return a * 60 + b; };
+const esDow = (iso) => new Date(iso + 'T12:00:00Z').getUTCDay();
+const esHora = (h) => (h || '').replace(/:00$/, 'h').replace(':', 'h');
+const esChave = (data, pid, vaga) => `${data}|${pid ? 'p' + pid : 'v' + vaga}`;
+const esPodeAprovar = () => DEMO || eu.admin;
+
+// Feriados: nacionais, estadual de SP e o aniversário de Barueri (confira no site da prefeitura)
+const esFerCache = {};
+function esFeriados(ano) {
+  if (esFerCache[ano]) return esFerCache[ano];
+  const f = {};
+  const fixo = { '01-01': 'Confraternização Universal', '03-26': 'Aniversário de Barueri (confira)', '04-21': 'Tiradentes', '05-01': 'Dia do Trabalho',
+    '07-09': 'Revolução Constitucionalista (SP)', '09-07': 'Independência', '10-12': 'Nossa Senhora Aparecida', '11-02': 'Finados',
+    '11-15': 'Proclamação da República', '11-20': 'Consciência Negra', '12-25': 'Natal' };
+  for (const [md, n] of Object.entries(fixo)) f[`${ano}-${md}`] = n;
+  // Páscoa (algoritmo de Meeus)
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4, g = Math.floor((8 * b + 13) / 25);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+  const pascoa = `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+  f[eqSomaDias(pascoa, -48)] = 'Carnaval (ponto facultativo)'; f[eqSomaDias(pascoa, -47)] = 'Carnaval (ponto facultativo)';
+  f[eqSomaDias(pascoa, -2)] = 'Sexta-feira Santa'; f[eqSomaDias(pascoa, 60)] = 'Corpus Christi';
+  return (esFerCache[ano] = f);
+}
+
+function esDemo() {
+  const mes = isoSP(new Date()).slice(0, 7), dias = [], ult = Number(fimMes(mes).slice(8));
+  const pessoas = [
+    { id: 1, nome: 'Ana Souza', cargo: 'Gerente', situacao: 'ativo', entrou: '2025-03-10', escala_tipo: '6x1', hora_entrada: '10:30', hora_saida: '19:00' },
+    { id: 2, nome: 'Bruno Lima', cargo: 'Cozinha', situacao: 'ativo', entrou: '2026-10-30', escala_tipo: '6x1', hora_entrada: '14:00', hora_saida: '23:00' },
+    { id: 3, nome: 'Carla Dias', cargo: 'Atendimento', situacao: 'ativo', entrou: `${mes}-01`, escala_tipo: '6x1', hora_entrada: '11:00', hora_saida: '20:00' },
+    { id: 5, nome: 'Fábio Rocha', cargo: 'Entregador', situacao: 'ativo', entrou: '2025-01-05', escala_tipo: '12x36', hora_entrada: '11:00', hora_saida: '23:00' },
+  ];
+  let id = 1;
+  const t = (d, pid, folga, ent, sai) => dias.push({ id: id++, data: d, pessoa_id: pid, vaga: null, tipo: folga ? 'folga' : 'trabalho', entrada: folga ? null : ent, saida: folga ? null : sai, alterado_por: 'Ana Souza' });
+  for (let n = 1; n <= ult; n++) {
+    const d = `${mes}-${String(n).padStart(2, '0')}`, w = esDow(d);
+    t(d, 1, w === 1, '10:30', '19:00'); t(d, 2, w === 2, '14:00', '23:00'); t(d, 3, w === 3, '11:00', '20:00'); t(d, 5, n % 2 === 0, '11:00', '23:00');
+    if (w === 5 || w === 6) dias.push({ id: id++, data: d, pessoa_id: null, vaga: 1, tipo: 'freela', entrada: '18:00', saida: '23:00', freela_nome: 'João Freela', alterado_por: 'Ana Souza' });
+  }
+  const at = dias.find((x) => x.pessoa_id === 3 && x.data === `${mes}-09`); if (at) Object.assign(at, { tipo: 'atestado', entrada: null, saida: null });
+  const ped = [{ id: 1, data: `${mes}-20`, pessoa_id: 2, vaga: null, novo: { tipo: 'extra', entrada: '18:00', saida: '23:00' }, pedido_por: 'Ana Souza', pedido_em: new Date().toISOString(), situacao: 'pendente' }];
+  return { pessoas, dias, ped, cfg: { min_almoco: 3, min_janta: 3 } };
+}
+
+const esDb = {
+  demo: null,
+  async carregar(mes) {
+    const ini = `${mes}-01`, fim = fimMes(mes);
+    if (DEMO) {
+      this.demo = this.demo || esDemo(); const D = this.demo;
+      return { pessoas: D.pessoas.map((p) => ({ ...p })), dias: D.dias.filter((x) => x.data >= ini && x.data <= fim).map((x) => ({ ...x })),
+        ped: D.ped.filter((x) => x.situacao === 'pendente').map((x) => ({ ...x })), cfg: { ...D.cfg } };
+    }
+    const [p, d, pe, c] = await Promise.all([
+      sb.rpc('escala_equipe'),
+      sb.from('escala_dias').select('*').gte('data', ini).lte('data', fim),
+      sb.from('escala_pedidos').select('*').eq('situacao', 'pendente').order('data'),
+      sb.from('escala_config').select('min_almoco,min_janta').eq('id', 1).maybeSingle(),
+    ]);
+    for (const r of [p, d, pe]) if (r.error) throw r.error;
+    return { pessoas: p.data || [], dias: d.data || [], ped: pe.data || [], cfg: c.data || { min_almoco: 3, min_janta: 3 } };
+  },
+  async diasDe(ini, fim) { // para "copiar mês anterior"
+    if (DEMO) return this.demo.dias.filter((x) => x.data >= ini && x.data <= fim).map((x) => ({ ...x }));
+    const r = await sb.from('escala_dias').select('*').gte('data', ini).lte('data', fim); if (r.error) throw r.error; return r.data || [];
+  },
+  async gravar(itens) {
+    if (!itens.length) return { feitos: 0, pendentes: 0, ignorados: 0 };
+    if (DEMO) { // a demonstração age como administrador
+      const D = this.demo; let feitos = 0;
+      for (const it of itens) {
+        const m = (x) => x.data === it.data && (it.pessoa_id ? x.pessoa_id === it.pessoa_id : x.vaga === it.vaga);
+        D.ped.filter((x) => x.situacao === 'pendente' && m(x)).forEach((x) => { x.situacao = 'substituido'; });
+        D.dias = D.dias.filter((x) => !m(x));
+        if (it.tipo) D.dias.push({ id: Date.now() + Math.random(), ...it, pessoa_id: it.pessoa_id || null, vaga: it.vaga || null, alterado_por: eu.nome, aprovado_por: eu.nome });
+        feitos++;
+      }
+      return { feitos, pendentes: 0, ignorados: 0 };
+    }
+    const tot = { feitos: 0, pendentes: 0, ignorados: 0 };
+    for (let i = 0; i < itens.length; i += 600) {
+      const r = await sb.rpc('escala_gravar', { p_itens: itens.slice(i, i + 600) }); if (r.error) throw r.error;
+      for (const k in tot) tot[k] += r.data?.[k] || 0;
+    }
+    return tot;
+  },
+  async decidir(ids, aprovar, motivo) {
+    if (DEMO) {
+      const D = this.demo;
+      for (const p of D.ped.filter((x) => ids.includes(x.id) && x.situacao === 'pendente')) {
+        p.situacao = aprovar ? 'aprovado' : 'recusado';
+        if (aprovar) {
+          D.dias = D.dias.filter((x) => !(x.data === p.data && (p.pessoa_id ? x.pessoa_id === p.pessoa_id : x.vaga === p.vaga)));
+          D.dias.push({ id: Date.now(), data: p.data, pessoa_id: p.pessoa_id, vaga: p.vaga, ...p.novo, alterado_por: p.pedido_por, aprovado_por: eu.nome });
+        }
+      }
+      return;
+    }
+    const r = await sb.rpc('escala_decidir', { p_ids: ids, p_aprovar: aprovar, p_motivo: motivo || null }); if (r.error) throw r.error;
+  },
+  async cancelar(id) {
+    if (DEMO) { const p = this.demo.ped.find((x) => x.id === id); if (p) p.situacao = 'cancelado'; return; }
+    const r = await sb.rpc('escala_cancelar', { p_id: id }); if (r.error) throw r.error;
+  },
+  async limpar(mes) {
+    if (DEMO) { this.demo.dias = this.demo.dias.filter((x) => !x.data.startsWith(mes)); return; }
+    const r = await sb.rpc('escala_limpar', { p_mes: `${mes}-01` }); if (r.error) throw r.error;
+  },
+  async config(cfg) {
+    if (DEMO) { Object.assign(this.demo.cfg, cfg); return; }
+    const r = await sb.from('escala_config').update(cfg).eq('id', 1); if (r.error) throw r.error;
+  },
+};
+
+const es = {
+  mes: null, pessoas: [], dias: new Map(), ped: new Map(), pedLista: [], cfg: { min_almoco: 3, min_janta: 3 }, canal: null, cel: null, fr: null, ocupado: false,
+  async carregar() {
+    if (!this.mes) { this.mes = isoSP(new Date()).slice(0, 7); $('esMes').value = this.mes; }
+    try {
+      const r = await esDb.carregar(this.mes);
+      this.pessoas = r.pessoas; this.cfg = r.cfg;
+      this.dias = new Map(r.dias.map((x) => [esChave(x.data, x.pessoa_id, x.vaga), x]));
+      this.pedLista = r.ped;
+      this.ped = new Map(r.ped.filter((x) => x.data.startsWith(this.mes)).map((x) => [esChave(x.data, x.pessoa_id, x.vaga), x]));
+      this.render(); this.ouvir();
+    } catch (e) {
+      console.error(e);
+      $('esGrade').innerHTML = `<p class="empty" style="padding:16px">${/function|relation|does not exist|schema cache/.test(e.message || '') ? 'Falta preparar o banco de dados (passo do administrador).' : 'Não consegui carregar a escala.'}</p>`;
+    }
+  },
+  ouvir() {
+    if (this.canal || DEMO) return;
+    const mudou = () => { clearTimeout(this._t); this._t = setTimeout(() => { if (abaAtual === 'escala' && !this.ocupado && !$('dlgEs').open && !$('dlgEsFr').open) this.carregar(); }, 800); };
+    this.canal = sb.channel('escala')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'escala_dias' }, mudou)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'escala_pedidos' }, mudou)
+      .subscribe();
+  },
+  parar() { if (this.canal) { sb.removeChannel(this.canal); this.canal = null; } },
+  diasDoMes() { const ult = Number(fimMes(this.mes).slice(8)); return Array.from({ length: ult }, (_, i) => `${this.mes}-${String(i + 1).padStart(2, '0')}`); },
+  // Quem aparece no mês: entrou até o fim do mês e não saiu antes do começo (mais quem já tem algo marcado)
+  pessoasDoMes() {
+    const ini = `${this.mes}-01`, fim = fimMes(this.mes);
+    const comCelula = new Set([...this.dias.values()].filter((x) => x.pessoa_id).map((x) => x.pessoa_id));
+    return this.pessoas.filter((p) => comCelula.has(p.id) || ((!p.entrou || p.entrou <= fim) && !(p.situacao === 'desligado' && p.saida && p.saida < ini)))
+      .sort((a, b) => EQ_CARGOS.indexOf(a.cargo) - EQ_CARGOS.indexOf(b.cargo) || a.nome.localeCompare(b.nome));
+  },
+  bloqueado(p, d) { // antes de entrar ou depois de sair
+    if (p.situacao === 'desligado' && p.saida && d > p.saida) return 'Desl.';
+    if (p.entrou && d < p.entrou) return '—';
+    return null;
+  },
+  freelasDoDia(d) { return [...this.dias.values()].filter((x) => x.vaga && x.data === d).sort((a, b) => a.vaga - b.vaga); },
+  // Menor número de pessoas presentes em cada faixa (de 15 em 15 minutos)
+  cobertura(d) {
+    const lista = [...this.dias.values()].filter((x) => x.data === d && x.entrada && x.saida && (x.tipo === 'freela' || ES_TIPO[x.tipo]?.hora));
+    const r = {};
+    for (const f of ES_FAIXAS) {
+      let menor = Infinity;
+      for (let t = esMin(f.de); t < esMin(f.ate); t += 15) menor = Math.min(menor, lista.filter((x) => esMin(x.entrada) <= t && t < esMin(x.saida)).length);
+      r[f.id] = menor === Infinity ? 0 : menor;
+    }
+    return r;
+  },
+  txtCel(x) {
+    if (!x) return '';
+    if (x.tipo === 'trabalho' || x.tipo === 'alterado') return `${x.entrada}<br>${x.saida}`;
+    if (x.tipo === 'extra') return `Extra<br>${esHora(x.entrada)}–${esHora(x.saida)}`;
+    return ES_TIPO[x.tipo]?.curto || x.tipo;
+  },
+  render() {
+    const pess = this.pessoasDoMes(), dias = this.diasDoMes(), fer = esFeriados(Number(this.mes.slice(0, 4))), hoje = isoSP(new Date());
+    $('esMinAlm').value = this.cfg.min_almoco; $('esMinJan').value = this.cfg.min_janta;
+    $('esCfg').classList.toggle('hidden', !esPodeAprovar());
+    $('esLimpar').classList.toggle('hidden', !esPodeAprovar());
+    $('esAviso').textContent = esPodeAprovar() ? 'Toque num dia para mudar. O que você muda vale na hora.'
+      : 'Toque num dia para mudar. Extra, férias e freelancer vão para aprovação do administrador (até lá vale o que estava); o resto vale na hora.';
+    // semanas do mês para o WhatsApp
+    const segs = [...new Set(dias.map((d) => eqSomaDias(d, -((esDow(d) + 6) % 7))))];
+    const antes = $('esSemana').value;
+    $('esSemana').innerHTML = segs.map((s) => `<option value="${s}">${dataBR(s).slice(0, 5)} a ${dataBR(eqSomaDias(s, 6)).slice(0, 5)}</option>`).join('');
+    const segHoje = eqSomaDias(hoje, -((esDow(hoje) + 6) % 7));
+    $('esSemana').value = segs.includes(antes) ? antes : segs.includes(segHoje) ? segHoje : segs[0];
+    this.renderPedidos();
+    if (!pess.length) { $('esGrade').innerHTML = `<p class="empty" style="padding:16px">Ninguém na equipe neste mês. Cadastre as pessoas na guia Equipe${podeGuia('equipe') ? '' : ' (peça ao administrador)'}.</p>`; $('esFeriados').textContent = ''; return; }
+    const cab = `<tr><th class="es-dia">Dia</th>${pess.map((p) => `<th><span class="es-nome" title="${esc(p.nome)}">${esc(p.nome.split(' ')[0])}</span><small>${esc(p.cargo)}</small></th>`).join('')}<th class="es-fr">Freela</th>${ES_FAIXAS.map((f) => `<th class="es-cob">${f.nome}<small>mín. ${f.id === 'almoco' ? this.cfg.min_almoco : this.cfg.min_janta}</small></th>`).join('')}</tr>`;
+    const linhas = dias.map((d) => {
+      const w = esDow(d), f = fer[d];
+      const cels = pess.map((p) => {
+        const k = esChave(d, p.id), x = this.dias.get(k), pe = this.ped.get(k), bl = this.bloqueado(p, d);
+        if (bl) return `<td><span class="es-c bloq">${bl}</span></td>`;
+        const mostra = pe ? { ...pe.novo } : x;
+        return `<td><button type="button" class="es-c t-${mostra ? mostra.tipo : 'vazio'}${pe ? ' pend' : ''}" data-c="${k}" aria-label="${esc(p.nome)}, ${dataBR(d)}${pe ? ', aguardando aprovação' : ''}">${this.txtCel(mostra)}${mostra?.tipo === 'falta' ? ' ⚠' : ''}</button></td>`;
+      }).join('');
+      const fr = this.freelasDoDia(d), frPed = [...this.ped.values()].filter((x) => x.vaga && x.data === d);
+      const frTxt = fr.length === 1 && !frPed.length ? `${esc(fr[0].freela_nome.split(' ')[0])}<br>${esHora(fr[0].entrada)}–${esHora(fr[0].saida)}`
+        : fr.length || frPed.length ? `${fr.length} freela${fr.length === 1 ? '' : 's'}${frPed.length ? `<br>+${frPed.length} pedido` : ''}` : '+';
+      const cob = this.cobertura(d);
+      const cobTd = ES_FAIXAS.map((x) => { const n = cob[x.id], min = x.id === 'almoco' ? this.cfg.min_almoco : this.cfg.min_janta; return `<td class="es-cobv ${n < min ? 'bad' : 'ok'}">${n}</td>`; }).join('');
+      return `<tr class="${w === 0 || w === 6 ? 'fds' : ''}${d === hoje ? ' hoje' : ''}"><th class="es-dia"><b>${d.slice(8)}</b> ${ES_DOW[w]}${f ? `<i class="es-fer" title="${esc(f)}">🎉</i>` : ''}</th>${cels}<td><button type="button" class="es-c t-freela${frPed.length ? ' pend' : ''}${fr.length || frPed.length ? '' : ' vazio'}" data-fr="${d}" aria-label="Freelancers de ${dataBR(d)}">${frTxt}</button></td>${cobTd}</tr>`;
+    }).join('');
+    $('esGrade').innerHTML = `<table class="es-grade"><thead>${cab}</thead><tbody>${linhas}</tbody><tfoot>${cab}</tfoot></table>`;
+    const ferMes = Object.entries(fer).filter(([d]) => d.startsWith(this.mes)).sort();
+    $('esFeriados').textContent = ferMes.length ? '🎉 Feriados: ' + ferMes.map(([d, n]) => `${Number(d.slice(8))} ${n}`).join(' · ') : '';
+  },
+  renderPedidos() {
+    const L = this.pedLista, adm = esPodeAprovar();
+    $('esPedBox').classList.toggle('hidden', !L.length);
+    if (!L.length) return;
+    const nome = (x) => x.pessoa_id ? (this.pessoas.find((p) => p.id === x.pessoa_id)?.nome || 'Pessoa') : `Freelancer ${x.novo.freela_nome || ''}`;
+    const desc = (n) => `${ES_TIPO[n.tipo]?.nome || 'Freelancer'}${n.entrada ? ` ${n.entrada}–${n.saida}` : ''}`;
+    $('esPedTit').textContent = adm ? `${L.length} pedido${L.length > 1 ? 's' : ''} para aprovar` : `${L.length} pedido${L.length > 1 ? 's' : ''} aguardando aprovação`;
+    $('esPedAcoes').classList.toggle('hidden', !adm);
+    $('esPedLista').innerHTML = L.map((x) => `<li>${adm ? `<input type="checkbox" data-ped="${x.id}" checked aria-label="Selecionar pedido">` : ''}<div><b>${esc(nome(x))}</b> · ${dataBR(x.data).slice(0, 5)} (${ES_DOW[esDow(x.data)]})<small>${esc(desc(x.novo))}${x.novo.obs ? ' · ' + esc(x.novo.obs) : ''} · pedido por ${esc(x.pedido_por || '—')}</small></div>${adm || (x.pedido_uid && x.pedido_uid === eu.id) ? `<button type="button" class="btn-leve" data-cancped="${x.id}">Cancelar</button>` : ''}</li>`).join('');
+  },
+
+  // ----- folha do dia (uma pessoa) -----
+  abrirCel(k) {
+    const [d, alvo] = k.split('|'), pid = Number(alvo.slice(1)), p = this.pessoas.find((x) => x.id === pid); if (!p) return;
+    const x = this.dias.get(k), pe = this.ped.get(k), base = pe ? pe.novo : x, fer = esFeriados(Number(d.slice(0, 4)))[d];
+    this.cel = { k, d, pid, p };
+    $('dlgEsTit').textContent = p.nome;
+    $('esCelSub').textContent = `${cap(ES_DOW_LONGO[esDow(d)])}, ${dataBR(d)}${fer ? ' · 🎉 ' + fer : ''}`;
+    $('esTipos').innerHTML = ES_TIPOS.map((t) => `<label><input type="radio" name="esTipo" value="${t.id}">${esc(t.nome)}${t.aprova && !esPodeAprovar() ? ' *' : ''}</label>`).join('');
+    $('esTipos').querySelector(`input[value="${base?.tipo || 'trabalho'}"]`).checked = true;
+    $('esEnt').value = base?.entrada || p.hora_entrada || ''; $('esSai').value = base?.saida || p.hora_saida || '';
+    $('esObs').value = base?.obs || '';
+    const w = esDow(d);
+    $('esRep').innerHTML = `<option value="">Só este dia</option><option value="semana">Toda ${ES_DOW_LONGO[w]} do mês, daqui em diante</option><option value="todos">Todos os dias do mês, daqui em diante</option><option value="alternado">Dia sim, dia não (12x36), daqui em diante</option><option value="ate">Até o dia… (férias, folgas, atestado)</option>`;
+    $('esRep').value = ''; $('esAte').value = ''; $('esAteBox').classList.add('hidden');
+    const info = [];
+    if (x) info.push(`Vale agora: <b>${esc(ES_TIPO[x.tipo]?.nome || x.tipo)}${x.entrada ? ' ' + x.entrada + '–' + x.saida : ''}</b>${x.alterado_por ? ` · por ${esc(x.alterado_por)}` : ''}${x.aprovado_por && x.aprovado_por !== x.alterado_por ? ` · aprovado por ${esc(x.aprovado_por)}` : ''}`);
+    if (pe) info.push(`⏳ Aguardando aprovação: <b>${esc(ES_TIPO[pe.novo.tipo]?.nome || '')}${pe.novo.entrada ? ' ' + pe.novo.entrada + '–' + pe.novo.saida : ''}</b> · pedido por ${esc(pe.pedido_por || '—')}`);
+    $('esCelInfo').innerHTML = info.join('<br>'); $('esCelInfo').classList.toggle('hidden', !info.length);
+    $('esCelAprovar').classList.toggle('hidden', !(pe && esPodeAprovar()));
+    $('esCelErr').textContent = '';
+    this.tipoMudou();
+    $('dlgEs').showModal();
+  },
+  tipoMudou() {
+    const t = $('esTipos').querySelector('input:checked')?.value;
+    $('esHoras').classList.toggle('hidden', !ES_TIPO[t]?.hora);
+    $('esCelNota').textContent = ES_TIPO[t]?.aprova && !esPodeAprovar() ? '* Vai para aprovação do administrador. Até ele aprovar, vale o que estava.' : '';
+  },
+  async salvarCel(vazio) {
+    if (this.ocupado) return;
+    const c = this.cel, err = (m) => { $('esCelErr').textContent = m; };
+    const tipo = vazio ? null : $('esTipos').querySelector('input:checked')?.value;
+    let ent = null, sai = null;
+    if (tipo && ES_TIPO[tipo].hora) {
+      ent = $('esEnt').value; sai = $('esSai').value;
+      if (!/^\d\d:\d\d$/.test(ent) || !/^\d\d:\d\d$/.test(sai)) return err('Preencha a entrada e a saída.');
+      if (sai <= ent) return err('A saída tem que ser depois da entrada (turno que passa da meia-noite: termine às 23:59).');
+    }
+    const obs = tipo ? ($('esObs').value.trim() || null) : null;
+    const rep = $('esRep').value, dias = [c.d], fimM = fimMes(c.d.slice(0, 7));
+    if (rep === 'semana') for (let d = eqSomaDias(c.d, 7); d <= fimM; d = eqSomaDias(d, 7)) dias.push(d);
+    if (rep === 'todos') for (let d = eqSomaDias(c.d, 1); d <= fimM; d = eqSomaDias(d, 1)) dias.push(d);
+    if (rep === 'ate') {
+      const ate = $('esAte').value;
+      if (!ate || ate < c.d) return err('Escolha até que dia.');
+      if ((new Date(ate) - new Date(c.d)) / 864e5 > 62) return err('No máximo 62 dias de uma vez.');
+      for (let d = eqSomaDias(c.d, 1); d <= ate; d = eqSomaDias(d, 1)) dias.push(d);
+    }
+    let itens = [];
+    if (rep === 'alternado') {
+      if (!tipo || !ES_TIPO[tipo].hora) return err('Dia sim, dia não precisa de um tipo com horário.');
+      let i = 0;
+      for (let d = c.d; d <= fimM; d = eqSomaDias(d, 1), i++) itens.push(i % 2 ? { data: d, pessoa_id: c.pid, tipo: 'folga' } : { data: d, pessoa_id: c.pid, tipo, entrada: ent, saida: sai, obs });
+    } else {
+      itens = dias.map((d) => ({ data: d, pessoa_id: c.pid, tipo, entrada: ent, saida: sai, obs }));
+    }
+    await this.enviar(itens.filter((it) => !this.bloqueado(c.p, it.data)), () => $('dlgEs').close(), err);
+  },
+  async enviar(itens, depois, err) {
+    const botoes = () => document.querySelectorAll('#dlgEs .btn, #dlgEsFr .btn, #esFerramentas button');
+    this.ocupado = true; botoes().forEach((b) => { b.disabled = true; });
+    try {
+      const r = await esDb.gravar(itens);
+      if (depois) depois();
+      const partes = [];
+      if (r.feitos) partes.push(`${r.feitos} dia${r.feitos > 1 ? 's' : ''} salvo${r.feitos > 1 ? 's' : ''}`);
+      if (r.pendentes) partes.push(`${r.pendentes} para aprovação`);
+      if (r.ignorados) partes.push(`${r.ignorados} ignorado${r.ignorados > 1 ? 's' : ''} (depois da saída)`);
+      aviso(partes.join(' · ') || 'Nada mudou.');
+      this.ocupado = false;
+      await this.carregar();
+    } catch (e) { console.error(e); (err || aviso)('Não consegui salvar: ' + (e.message || 'erro')); }
+    finally { this.ocupado = false; botoes().forEach((b) => { b.disabled = false; }); }
+  },
+
+  // ----- freelancers do dia -----
+  abrirFr(d) {
+    this.fr = { d, linhas: this.freelasDoDia(d).map((x) => ({ vaga: x.vaga, nome: x.freela_nome, ent: x.entrada, sai: x.saida })) };
+    const pend = [...this.ped.values()].filter((x) => x.vaga && x.data === d);
+    $('dlgEsFrTit').textContent = `Freelancers · ${ES_DOW[esDow(d)]} ${dataBR(d).slice(0, 5)}`;
+    $('esFrPend').innerHTML = pend.map((x) => `⏳ Aguardando aprovação: ${esc(x.novo.freela_nome || '')} ${x.novo.entrada}–${x.novo.saida}`).join('<br>');
+    $('esFrPend').classList.toggle('hidden', !pend.length);
+    $('esFrNota').textContent = esPodeAprovar() ? 'Gente de fora da equipe. Funcionário fazendo extra fica na coluna dele, tipo Extra.' : 'Freelancer novo ou mudado vai para aprovação do administrador.';
+    $('esFrErr').textContent = '';
+    if (!this.fr.linhas.length) this.fr.linhas.push({ vaga: null, nome: '', ent: '18:00', sai: '23:00' });
+    this.renderFr();
+    $('dlgEsFr').showModal();
+  },
+  lerFr() {
+    document.querySelectorAll('#esFrLista [data-i]').forEach((row) => {
+      const l = this.fr.linhas[Number(row.dataset.i)];
+      l.nome = row.querySelector('.fn').value; l.ent = row.querySelector('.fe').value; l.sai = row.querySelector('.fs').value;
+    });
+  },
+  renderFr() {
+    $('esFrLista').innerHTML = this.fr.linhas.map((l, i) => `<div class="es-frl" data-i="${i}"><input class="fn" maxlength="60" placeholder="Nome do freelancer" value="${esc(l.nome)}" aria-label="Nome"><input class="fe" type="time" value="${esc(l.ent || '')}" aria-label="Entrada"><input class="fs" type="time" value="${esc(l.sai || '')}" aria-label="Saída"><button type="button" class="eq-x" data-tirafr="${i}" aria-label="Tirar">✕</button></div>`).join('');
+    $('esFrAdd').classList.toggle('hidden', this.fr.linhas.length >= 8);
+  },
+  async salvarFr() {
+    this.lerFr();
+    const d = this.fr.d, err = (m) => { $('esFrErr').textContent = m; };
+    const linhas = this.fr.linhas.filter((l) => l.nome.trim());
+    for (const l of linhas) if (!/^\d\d:\d\d$/.test(l.ent) || !/^\d\d:\d\d$/.test(l.sai) || l.sai <= l.ent) return err(`Confira o horário de ${l.nome.trim()}.`);
+    const atuais = this.freelasDoDia(d), itens = [];
+    for (const x of atuais) if (!linhas.some((l) => l.vaga === x.vaga)) itens.push({ data: d, vaga: x.vaga, tipo: null });
+    const usadas = new Set(linhas.filter((l) => l.vaga).map((l) => l.vaga));
+    for (const l of linhas) {
+      let vaga = l.vaga;
+      if (!vaga) { vaga = [1, 2, 3, 4, 5, 6, 7, 8].find((v) => !usadas.has(v)); if (!vaga) return err('No máximo 8 freelancers por dia.'); usadas.add(vaga); }
+      itens.push({ data: d, vaga, tipo: 'freela', entrada: l.ent, saida: l.sai, freela_nome: l.nome.trim() });
+    }
+    await this.enviar(itens, () => $('dlgEsFr').close(), err);
+  },
+
+  // ----- atalhos do mês -----
+  async preencher() {
+    const itens = [], sem = [];
+    for (const p of this.pessoasDoMes()) {
+      if (p.situacao === 'desligado') continue;
+      if (!p.hora_entrada || !p.hora_saida) { sem.push(p.nome.split(' ')[0]); continue; }
+      if (p.escala_tipo === '12x36') continue; // 12x36: use "dia sim, dia não" na folha do dia
+      for (const d of this.diasDoMes()) {
+        const k = esChave(d, p.id);
+        if (this.bloqueado(p, d) || this.dias.has(k) || this.ped.has(k)) continue;
+        itens.push({ data: d, pessoa_id: p.id, tipo: 'trabalho', entrada: p.hora_entrada, saida: p.hora_saida });
+      }
+    }
+    if (!itens.length) { aviso(sem.length ? `Sem horário no cadastro: ${sem.join(', ')}.` : 'Não há dias vazios para preencher.'); return; }
+    if (!confirm(`Preencher ${itens.length} dias vazios com o horário do cadastro de cada pessoa?\nDepois marque as folgas tocando nos dias.${sem.length ? `\n\nSem horário no cadastro (ficam de fora): ${sem.join(', ')}.` : ''}`)) return;
+    await this.enviar(itens);
+  },
+  async copiarAnterior() {
+    const dias = this.diasDoMes(), ini = eqSomaDias(dias[0], -28), fim = eqSomaDias(dias[0], -1);
+    let ant;
+    try { ant = await esDb.diasDe(ini, fim); } catch (e) { aviso('Não consegui ler o mês anterior.'); return; }
+    const antes = new Map(ant.map((x) => [esChave(x.data, x.pessoa_id, x.vaga), x]));
+    const novos = new Map(), itens = [], NAO = ['atestado', 'falta', 'ferias', 'ausencia'];
+    // o dia de 28 dias antes (mesmo dia da semana); do dia 29 em diante, copia do próprio mês (já preenchido nesta passada)
+    const origem = (k) => novos.get(k) || this.dias.get(k) || antes.get(k);
+    for (const d of dias) {
+      const o = eqSomaDias(d, -28);
+      for (const p of this.pessoasDoMes()) {
+        const k = esChave(d, p.id); if (this.bloqueado(p, d) || this.dias.has(k) || this.ped.has(k)) continue;
+        const x = origem(esChave(o, p.id)); if (!x || NAO.includes(x.tipo)) continue;
+        const it = { data: d, pessoa_id: p.id, tipo: x.tipo, entrada: x.entrada, saida: x.saida, obs: x.obs || null }; itens.push(it); novos.set(k, it);
+      }
+      for (let v = 1; v <= 8; v++) {
+        const k = esChave(d, null, v); if (this.dias.has(k) || this.ped.has(k)) continue;
+        const x = origem(esChave(o, null, v)); if (!x) continue;
+        const it = { data: d, vaga: v, tipo: 'freela', entrada: x.entrada, saida: x.saida, freela_nome: x.freela_nome }; itens.push(it); novos.set(k, it);
+      }
+    }
+    if (!itens.length) { aviso('Nada para copiar (o mês anterior está vazio ou este mês já está preenchido).'); return; }
+    if (!confirm(`Copiar ${itens.length} dias do mês anterior (mesmo dia da semana) para os dias vazios deste mês?\nAtestado, falta, férias e ausência não são copiados.`)) return;
+    await this.enviar(itens);
+  },
+  async limparMes() {
+    if (!confirm(`Apagar TODA a escala de ${ES_MESES[Number(this.mes.slice(5)) - 1]}? Isso não tem volta.`)) return;
+    try { await esDb.limpar(this.mes); aviso('Mês limpo.'); await this.carregar(); } catch (e) { aviso('Não consegui limpar: ' + (e.message || '')); }
+  },
+  async salvarCfg() {
+    const cfg = { min_almoco: Math.max(0, Math.min(30, Number($('esMinAlm').value) || 0)), min_janta: Math.max(0, Math.min(30, Number($('esMinJan').value) || 0)) };
+    try { await esDb.config(cfg); this.cfg = cfg; this.render(); aviso('Mínimo salvo.'); } catch (e) { aviso('Não consegui salvar: ' + (e.message || '')); }
+  },
+  async decidirSel(aprovar) {
+    const ids = [...document.querySelectorAll('#esPedLista input[data-ped]:checked')].map((i) => Number(i.dataset.ped));
+    if (!ids.length) { aviso('Marque pelo menos um pedido.'); return; }
+    let motivo = null;
+    if (!aprovar) { motivo = prompt('Motivo da recusa (quem pediu vai ver):'); if (motivo === null) return; if (!motivo.trim()) { aviso('Escreva o motivo.'); return; } }
+    try { await esDb.decidir(ids, aprovar, motivo); aviso(aprovar ? 'Aprovado.' : 'Recusado.'); await this.carregar(); } catch (e) { aviso('Não consegui: ' + (e.message || '')); }
+  },
+  async cancelarPed(id) {
+    if (!confirm('Cancelar este pedido?')) return;
+    try { await esDb.cancelar(id); aviso('Pedido cancelado.'); await this.carregar(); } catch (e) { aviso('Não consegui: ' + (e.message || '')); }
+  },
+
+  // ----- textos para o WhatsApp -----
+  textoSemana(seg) {
+    const fer = esFeriados(Number(seg.slice(0, 4))), out = [`*Escala de ${dataBR(seg).slice(0, 5)} a ${dataBR(eqSomaDias(seg, 6)).slice(0, 5)}*`];
+    for (let i = 0; i < 7; i++) {
+      const d = eqSomaDias(seg, i); if (!d.startsWith(this.mes)) continue;
+      const trab = [], folga = [], outros = [];
+      for (const p of this.pessoasDoMes()) {
+        if (this.bloqueado(p, d)) continue;
+        const x = this.dias.get(esChave(d, p.id)), n = p.nome.split(' ')[0];
+        if (!x) continue;
+        if (ES_TIPO[x.tipo]?.hora) trab.push(`${n} ${esHora(x.entrada)}–${esHora(x.saida)}${x.tipo === 'extra' ? ' (extra)' : ''}`);
+        else if (x.tipo === 'folga') folga.push(n); else outros.push(`${n} (${ES_TIPO[x.tipo]?.nome.toLowerCase()})`);
+      }
+      const fr = this.freelasDoDia(d).map((x) => `${x.freela_nome} ${esHora(x.entrada)}–${esHora(x.saida)}`);
+      out.push('', `*${cap(ES_DOW_LONGO[esDow(d)])} ${dataBR(d).slice(0, 5)}*${fer[d] ? ' 🎉 ' + fer[d] : ''}`);
+      if (trab.length) out.push(...trab);
+      if (fr.length) out.push('Freela: ' + fr.join(', '));
+      if (folga.length) out.push('Folga: ' + folga.join(', '));
+      if (outros.length) out.push(outros.join(', '));
+    }
+    return out.join('\n');
+  },
+  textoMes() {
+    const dias = this.diasDoMes(), fer = esFeriados(Number(this.mes.slice(0, 4)));
+    const out = [`*Escala de ${ES_MESES[Number(this.mes.slice(5)) - 1]}*`];
+    const faixas = (l) => { const r = []; let i = 0; while (i < l.length) { let j = i; while (j + 1 < l.length && eqSomaDias(l[j], 1) === l[j + 1]) j++; r.push(j > i ? `${Number(l[i].slice(8))} a ${Number(l[j].slice(8))}` : String(Number(l[i].slice(8)))); i = j + 1; } return r.join(', '); };
+    for (const p of this.pessoasDoMes()) {
+      const cel = dias.filter((d) => !this.bloqueado(p, d)).map((d) => [d, this.dias.get(esChave(d, p.id))]).filter(([, x]) => x);
+      if (!cel.length) continue;
+      const cont = {}; for (const [, x] of cel) if (x.tipo === 'trabalho') { const h = `${x.entrada}–${x.saida}`; cont[h] = (cont[h] || 0) + 1; }
+      const normal = Object.entries(cont).sort((a, b) => b[1] - a[1])[0]?.[0];
+      out.push('', `*${p.nome}*${normal ? ` — ${normal.split('–').map(esHora).join(' às ')}` : ''}`);
+      const por = (t) => cel.filter(([, x]) => x.tipo === t).map(([d]) => d);
+      if (por('folga').length) out.push('Folgas: ' + faixas(por('folga')));
+      const dif = cel.filter(([, x]) => (x.tipo === 'trabalho' && `${x.entrada}–${x.saida}` !== normal) || x.tipo === 'alterado');
+      if (dif.length) out.push('Outro horário: ' + dif.map(([d, x]) => `${Number(d.slice(8))} (${esHora(x.entrada)}–${esHora(x.saida)})`).join(', '));
+      const ex = cel.filter(([, x]) => x.tipo === 'extra');
+      if (ex.length) out.push('Extra: ' + ex.map(([d, x]) => `${Number(d.slice(8))} (${esHora(x.entrada)}–${esHora(x.saida)})`).join(', '));
+      for (const t of ['ferias', 'atestado', 'ausencia', 'falta']) if (por(t).length) out.push(`${ES_TIPO[t].nome}: ${faixas(por(t))}`);
+    }
+    const fr = dias.map((d) => [d, this.freelasDoDia(d)]).filter(([, l]) => l.length);
+    if (fr.length) out.push('', '*Freelancers*', ...fr.map(([d, l]) => `${Number(d.slice(8))}: ${l.map((x) => `${x.freela_nome} ${esHora(x.entrada)}–${esHora(x.saida)}`).join(', ')}`));
+    const fm = Object.entries(fer).filter(([d]) => d.startsWith(this.mes)).sort();
+    if (fm.length) out.push('', '*Feriados*', ...fm.map(([d, n]) => `${Number(d.slice(8))}: ${n}`));
+    return out.join('\n');
+  },
+};
+$('esMes').addEventListener('change', () => { if ($('esMes').value) { es.mes = $('esMes').value; es.carregar(); } });
+$('esGrade').addEventListener('click', (ev) => {
+  const c = ev.target.closest('[data-c]'), f = ev.target.closest('[data-fr]');
+  if (c) es.abrirCel(c.dataset.c); else if (f) es.abrirFr(f.dataset.fr);
+});
+$('esTipos').addEventListener('change', () => es.tipoMudou());
+$('esRep').addEventListener('change', () => $('esAteBox').classList.toggle('hidden', $('esRep').value !== 'ate'));
+$('fEs').addEventListener('submit', (ev) => { ev.preventDefault(); es.salvarCel(false); });
+$('esVazio').addEventListener('click', () => es.salvarCel(true));
+$('esCelAprovar').addEventListener('click', async () => {
+  const pe = es.ped.get(es.cel.k); if (!pe) return;
+  try { await esDb.decidir([pe.id], true); $('dlgEs').close(); aviso('Aprovado.'); await es.carregar(); } catch (e) { $('esCelErr').textContent = 'Não consegui: ' + (e.message || ''); }
+});
+$('fEsFr').addEventListener('submit', (ev) => { ev.preventDefault(); es.salvarFr(); });
+$('esFrAdd').addEventListener('click', () => { es.lerFr(); es.fr.linhas.push({ vaga: null, nome: '', ent: '18:00', sai: '23:00' }); es.renderFr(); });
+$('esFrLista').addEventListener('click', (ev) => { const b = ev.target.closest('[data-tirafr]'); if (!b) return; es.lerFr(); es.fr.linhas.splice(Number(b.dataset.tirafr), 1); es.renderFr(); });
+$('esPreencher').addEventListener('click', () => es.preencher());
+$('esCopiar').addEventListener('click', () => es.copiarAnterior());
+$('esLimpar').addEventListener('click', () => es.limparMes());
+$('esMinSalvar').addEventListener('click', () => es.salvarCfg());
+$('esZapSem').addEventListener('click', async () => { const ok = await copiarTexto(es.textoSemana($('esSemana').value)); aviso(ok ? 'Escala da semana copiada. Cole no WhatsApp.' : 'Não consegui copiar.'); });
+$('esZapMes').addEventListener('click', async () => { const ok = await copiarTexto(es.textoMes()); aviso(ok ? 'Escala do mês copiada. Cole no WhatsApp.' : 'Não consegui copiar.'); });
+$('esAprovar').addEventListener('click', () => es.decidirSel(true));
+$('esRecusar').addEventListener('click', () => es.decidirSel(false));
+$('esPedLista').addEventListener('click', (ev) => { const b = ev.target.closest('[data-cancped]'); if (b) es.cancelarPed(Number(b.dataset.cancped)); });
+
 // ================= SINO DE AVISOS + LOJAS NO iFOOD =================
 // O robô do PC da loja manda a situação de cada loja do iFood; o banco cria os avisos
 // (fechada no horário por 10 min / reaberta). Aqui: o sino no topo e o quadro na Sala iFood.
@@ -4051,7 +4654,7 @@ function demoSino() {
 const sino = {
   avisos: [], ate: 0, lojas: [], roboEst: null, canal: null, aberto: false, ac: null,
   som: (() => { try { return localStorage.getItem('sinoSom') !== 'nao'; } catch { return true; } })(),
-  pode: () => DEMO || podeGuia('ifood'),
+  pode: () => DEMO || eu.admin || podeGuia('ifood') || podeGuia('escala'),
   async iniciar() {
     $('sinoWrap').classList.toggle('hidden', !this.pode());
     if (!this.pode()) return;
@@ -4107,7 +4710,7 @@ const sino = {
   // Avisos que não vêm do banco: o próprio Painel percebe que o robô ou o Gestor pararam
   sinteticos() {
     const r = [], e = this.roboEst;
-    if (!dentroDoHorario()) return r;
+    if (!(DEMO || podeGuia('ifood')) || !dentroDoHorario()) return r;
     const parado = (ts) => !ts || Date.now() - new Date(ts).getTime() > 10 * 60e3;
     if (parado(e?.visto_em)) r.push({ titulo: '⚠️ Robô do iFood sem sinal', texto: (e?.visto_em ? `O PC da loja não dá notícia ${idadeTxt(e.visto_em)}.` : 'O PC da loja ainda não deu sinal.') + ' Sem ele, o aviso de loja fechada não funciona.' });
     else if (e?.info?.gestor === false) r.push({ titulo: '⚠️ Gestor de Pedidos fechado', texto: 'O robô está ligado, mas o Gestor de Pedidos não está aberto no PC da loja. Sem ele a loja fecha no iFood.' });

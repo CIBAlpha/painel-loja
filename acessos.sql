@@ -77,7 +77,7 @@ begin
   end if;
   select coalesce(array_agg(distinct x), '{}') into g
   from unnest(coalesce(p_guias, '{}')) as x
-  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar','manutencao','manutencao_gerir','despesas','equipe');
+  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar','manutencao','manutencao_gerir','despesas','equipe','escala');
   if 'os_pagar' = any(g) and not 'os' = any(g) then g := g || 'os'::text; end if; -- quem paga também vê
   if 'manutencao_gerir' = any(g) and not 'manutencao' = any(g) then g := g || 'manutencao'::text; end if; -- quem decide também vê
 
@@ -1098,3 +1098,236 @@ create policy "equipe docs enviar" on storage.objects for insert to authenticate
   with check (bucket_id = 'equipe' and public.tenho_guia('equipe') and name like 'pessoas/%');
 create policy "equipe docs apagar" on storage.objects for delete to authenticated
   using (bucket_id = 'equipe' and public.tenho_guia('equipe'));
+
+-- 17) Escala do mês (guia "escala")
+--    * Uma linha por (dia, pessoa) ou (dia, vaga de freelancer 1..8). Dia vazio = sem linha.
+--    * A tela grava só pela função escala_gravar. O administrador grava direto; quem tem a guia
+--      Escala também, MENOS o que passa a ser Extra, Férias ou Freelancer: isso vira pedido e só vale
+--      quando o administrador aprovar (até lá vale o que estava).
+--    * A tela da escala vê só nome, cargo e horário da equipe (nada pessoal), por escala_equipe().
+alter table public.equipe add column if not exists escala_tipo text check (escala_tipo is null or escala_tipo in ('6x1','5x2','12x36'));
+alter table public.equipe add column if not exists hora_entrada text check (hora_entrada is null or hora_entrada ~ '^([01]\d|2[0-3]):[0-5]\d$');
+alter table public.equipe add column if not exists hora_saida text check (hora_saida is null or hora_saida ~ '^([01]\d|2[0-3]):[0-5]\d$');
+
+create table if not exists public.escala_config (
+  id         int primary key default 1 check (id = 1),
+  min_almoco int not null default 3 check (min_almoco between 0 and 30),
+  min_janta  int not null default 3 check (min_janta between 0 and 30)
+);
+insert into public.escala_config (id) values (1) on conflict (id) do nothing;
+
+create table if not exists public.escala_dias (
+  id           bigserial primary key,
+  data         date not null,
+  pessoa_id    bigint references public.equipe(id) on delete cascade,
+  vaga         smallint check (vaga between 1 and 8),
+  tipo         text not null check (tipo in ('trabalho','alterado','extra','folga','ferias','atestado','ausencia','falta','freela')),
+  entrada      text check (entrada is null or entrada ~ '^([01]\d|2[0-3]):[0-5]\d$'),
+  saida        text check (saida is null or saida ~ '^([01]\d|2[0-3]):[0-5]\d$'),
+  obs          text check (obs is null or char_length(obs) <= 200),
+  freela_nome  text check (freela_nome is null or char_length(freela_nome) <= 60),
+  alterado_por text,
+  alterado_em  timestamptz not null default now(),
+  aprovado_por text,
+  check ((pessoa_id is null) <> (vaga is null)),
+  check ((vaga is null) = (tipo <> 'freela'))
+);
+create unique index if not exists escala_pessoa_uk on public.escala_dias (data, pessoa_id) where pessoa_id is not null;
+create unique index if not exists escala_vaga_uk on public.escala_dias (data, vaga) where vaga is not null;
+create index if not exists escala_dias_data_idx on public.escala_dias (data);
+
+create table if not exists public.escala_pedidos (
+  id           bigserial primary key,
+  data         date not null,
+  pessoa_id    bigint references public.equipe(id) on delete cascade,
+  vaga         smallint check (vaga between 1 and 8),
+  novo         jsonb not null,           -- {tipo, entrada, saida, obs, freela_nome}
+  pedido_por   text,
+  pedido_uid   uuid,
+  pedido_em    timestamptz not null default now(),
+  situacao     text not null default 'pendente' check (situacao in ('pendente','aprovado','recusado','cancelado','substituido')),
+  decidido_por text,
+  decidido_em  timestamptz,
+  motivo       text check (motivo is null or char_length(motivo) <= 200),
+  check ((pessoa_id is null) <> (vaga is null))
+);
+create index if not exists escala_pedidos_idx on public.escala_pedidos (situacao, data);
+
+alter table public.escala_config  enable row level security;
+alter table public.escala_dias    enable row level security;
+alter table public.escala_pedidos enable row level security;
+drop policy if exists "guia escala" on public.escala_config;
+create policy "guia escala" on public.escala_config for select to authenticated using (public.tenho_guia('escala'));
+drop policy if exists "so admin muda" on public.escala_config;
+create policy "so admin muda" on public.escala_config for update to authenticated using (public.sou_admin()) with check (public.sou_admin());
+drop policy if exists "guia escala" on public.escala_dias;
+create policy "guia escala" on public.escala_dias for select to authenticated using (public.tenho_guia('escala'));
+drop policy if exists "guia escala" on public.escala_pedidos;
+create policy "guia escala" on public.escala_pedidos for select to authenticated using (public.tenho_guia('escala'));
+
+-- Equipe vista pela escala: só o necessário (sem dados pessoais)
+create or replace function public.escala_equipe()
+returns table (id bigint, nome text, cargo text, situacao text, saida date, entrou date, escala_tipo text, hora_entrada text, hora_saida text)
+language sql stable security definer set search_path = public as $$
+  select e.id, e.nome, e.cargo, e.situacao, e.saida, coalesce(e.inicio_teste, e.admissao), e.escala_tipo, e.hora_entrada, e.hora_saida
+    from public.equipe e where public.tenho_guia('escala') or public.tenho_guia('equipe');
+$$;
+revoke all on function public.escala_equipe() from public, anon;
+grant execute on function public.escala_equipe() to authenticated;
+
+-- Grava (ou apaga, se tipo for null) uma célula. Uso interno.
+create or replace function public.escala_por(d date, pid bigint, vg int, tp text, ent text, sai text, ob text, fn text, quem text, aprov text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if tp is null then
+    delete from public.escala_dias where data = d and ((pid is not null and pessoa_id = pid) or (vg is not null and vaga = vg));
+  elsif pid is not null then
+    insert into public.escala_dias (data, pessoa_id, tipo, entrada, saida, obs, alterado_por, alterado_em, aprovado_por)
+    values (d, pid, tp, ent, sai, ob, quem, now(), aprov)
+    on conflict (data, pessoa_id) where pessoa_id is not null
+    do update set tipo = excluded.tipo, entrada = excluded.entrada, saida = excluded.saida, obs = excluded.obs,
+      alterado_por = excluded.alterado_por, alterado_em = now(), aprovado_por = excluded.aprovado_por;
+  else
+    insert into public.escala_dias (data, vaga, tipo, entrada, saida, obs, freela_nome, alterado_por, alterado_em, aprovado_por)
+    values (d, vg, tp, ent, sai, ob, fn, quem, now(), aprov)
+    on conflict (data, vaga) where vaga is not null
+    do update set tipo = excluded.tipo, entrada = excluded.entrada, saida = excluded.saida, obs = excluded.obs, freela_nome = excluded.freela_nome,
+      alterado_por = excluded.alterado_por, alterado_em = now(), aprovado_por = excluded.aprovado_por;
+  end if;
+end $$;
+revoke all on function public.escala_por(date, bigint, int, text, text, text, text, text, text, text) from public, anon, authenticated;
+
+-- A tela manda uma lista de células: [{data, pessoa_id | vaga, tipo (null = deixar vazio), entrada, saida, obs, freela_nome}]
+create or replace function public.escala_gravar(p_itens jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare it jsonb; adm boolean := public.sou_admin(); quem text; d date; pid bigint; vg int; tp text; ent text; sai text; ob text; fn text;
+  atual public.escala_dias; pess public.equipe; feitos int := 0; pend int := 0; ign int := 0; hora text := '^([01]\d|2[0-3]):[0-5]\d$';
+begin
+  if not public.tenho_guia('escala') then raise exception 'Sem permissão para mexer na escala.'; end if;
+  if jsonb_typeof(p_itens) is distinct from 'array' or jsonb_array_length(p_itens) > 700 then raise exception 'Lista inválida.'; end if;
+  quem := (select coalesce(nome, email) from public.usuarios where user_id = auth.uid());
+  for it in select * from jsonb_array_elements(p_itens) loop
+    d := (it->>'data')::date;
+    pid := nullif(it->>'pessoa_id', '')::bigint; vg := nullif(it->>'vaga', '')::int;
+    tp := nullif(it->>'tipo', ''); ent := nullif(it->>'entrada', ''); sai := nullif(it->>'saida', '');
+    ob := left(nullif(trim(coalesce(it->>'obs', '')), ''), 200); fn := left(nullif(regexp_replace(trim(coalesce(it->>'freela_nome', '')), '\s+', ' ', 'g'), ''), 60);
+    if d is null or (pid is null) = (vg is null) then raise exception 'Item inválido na escala.'; end if;
+    if vg is not null and (vg < 1 or vg > 8) then raise exception 'Vaga de freelancer inválida.'; end if;
+    if pid is not null then
+      select * into pess from public.equipe where id = pid;
+      if not found then raise exception 'Pessoa não encontrada.'; end if;
+      if tp is not null and pess.situacao = 'desligado' and d > pess.saida then ign := ign + 1; continue; end if;
+    end if;
+    if tp is not null then
+      if tp not in ('trabalho','alterado','extra','folga','ferias','atestado','ausencia','falta','freela') then raise exception 'Tipo inválido.'; end if;
+      if (vg is not null) <> (tp = 'freela') then raise exception 'Freelancer só na coluna Freelance.'; end if;
+      if tp in ('trabalho','alterado','extra','freela') then
+        if ent is null or sai is null or ent !~ hora or sai !~ hora then raise exception 'Horário inválido em %.', to_char(d, 'DD/MM'); end if;
+        if sai <= ent then raise exception 'A saída tem que ser depois da entrada (%).', to_char(d, 'DD/MM'); end if;
+      else ent := null; sai := null; end if;
+      if tp = 'freela' and fn is null then raise exception 'Escreva o nome do freelancer (%).', to_char(d, 'DD/MM'); end if;
+      if tp <> 'freela' then fn := null; end if;
+    end if;
+    select * into atual from public.escala_dias where data = d and ((pid is not null and pessoa_id = pid) or (vg is not null and vaga = vg));
+    -- fecha o pedido aberto desta célula (a mudança nova manda)
+    update public.escala_pedidos set situacao = 'substituido', decidido_em = now()
+     where situacao = 'pendente' and data = d and ((pid is not null and pessoa_id = pid) or (vg is not null and vaga = vg));
+    if (tp is null and atual.id is null) or (tp is not null and atual.id is not null and atual.tipo = tp
+        and coalesce(atual.entrada, '') = coalesce(ent, '') and coalesce(atual.saida, '') = coalesce(sai, '')
+        and coalesce(atual.obs, '') = coalesce(ob, '') and coalesce(atual.freela_nome, '') = coalesce(fn, '')) then
+      continue; -- já está assim
+    end if;
+    if not adm and tp in ('extra','ferias','freela') then
+      insert into public.escala_pedidos (data, pessoa_id, vaga, novo, pedido_por, pedido_uid)
+      values (d, pid, vg, jsonb_build_object('tipo', tp, 'entrada', ent, 'saida', sai, 'obs', ob, 'freela_nome', fn), quem, auth.uid());
+      pend := pend + 1;
+    else
+      perform public.escala_por(d, pid, vg, tp, ent, sai, ob, fn, quem, case when adm then quem end);
+      feitos := feitos + 1;
+    end if;
+  end loop;
+  if pend > 0 then
+    insert into public.avisos (guia, tipo, titulo, texto)
+    values ('admin', 'escala_pedido', '📅 Escala: ' || pend || ' pedido' || case when pend > 1 then 's' else '' end || ' para aprovar',
+      coalesce(quem, 'Alguém') || ' pediu extra, férias ou freelancer. Abra a Escala para aprovar ou recusar.');
+  end if;
+  return jsonb_build_object('feitos', feitos, 'pendentes', pend, 'ignorados', ign);
+end $$;
+revoke all on function public.escala_gravar(jsonb) from public, anon;
+grant execute on function public.escala_gravar(jsonb) to authenticated;
+
+-- Aprovar ou recusar pedidos (só administrador)
+create or replace function public.escala_decidir(p_ids bigint[], p_aprovar boolean, p_motivo text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare pe public.escala_pedidos; quem text; feitos int := 0; ign int := 0; pess public.equipe; autores text[] := '{}';
+begin
+  if not public.sou_admin() then raise exception 'Só o administrador aprova a escala.'; end if;
+  if coalesce(array_length(p_ids, 1), 0) = 0 or array_length(p_ids, 1) > 400 then raise exception 'Escolha de 1 a 400 pedidos.'; end if;
+  if not p_aprovar and nullif(trim(coalesce(p_motivo, '')), '') is null then raise exception 'Diga o motivo da recusa.'; end if;
+  quem := (select coalesce(nome, email) from public.usuarios where user_id = auth.uid());
+  for pe in select * from public.escala_pedidos where id = any(p_ids) and situacao = 'pendente' order by id for update loop
+    if p_aprovar then
+      if pe.pessoa_id is not null then
+        select * into pess from public.equipe where id = pe.pessoa_id;
+        if pess.situacao = 'desligado' and pe.data > pess.saida then
+          update public.escala_pedidos set situacao = 'cancelado', decidido_por = quem, decidido_em = now(), motivo = 'Pessoa desligada' where id = pe.id;
+          ign := ign + 1; continue;
+        end if;
+      end if;
+      perform public.escala_por(pe.data, pe.pessoa_id, pe.vaga, pe.novo->>'tipo', pe.novo->>'entrada', pe.novo->>'saida', pe.novo->>'obs', pe.novo->>'freela_nome', pe.pedido_por, quem);
+      update public.escala_pedidos set situacao = 'aprovado', decidido_por = quem, decidido_em = now() where id = pe.id;
+    else
+      update public.escala_pedidos set situacao = 'recusado', decidido_por = quem, decidido_em = now(), motivo = left(trim(p_motivo), 200) where id = pe.id;
+    end if;
+    feitos := feitos + 1;
+    if pe.pedido_por is not null and not pe.pedido_por = any(autores) then autores := autores || pe.pedido_por; end if;
+  end loop;
+  if feitos > 0 then
+    insert into public.avisos (guia, tipo, titulo, texto)
+    values ('escala', 'escala_decisao',
+      case when p_aprovar then '✅ Escala: ' || feitos || ' pedido' || case when feitos > 1 then 's aprovados' else ' aprovado' end
+           else '❌ Escala: ' || feitos || ' pedido' || case when feitos > 1 then 's recusados' else ' recusado' end end,
+      left('De: ' || coalesce(array_to_string(autores, ', '), '—') || case when p_aprovar then '' else '. Motivo: ' || trim(p_motivo) end, 400));
+  end if;
+  return jsonb_build_object('feitos', feitos, 'ignorados', ign);
+end $$;
+revoke all on function public.escala_decidir(bigint[], boolean, text) from public, anon;
+grant execute on function public.escala_decidir(bigint[], boolean, text) to authenticated;
+
+-- Cancelar o próprio pedido (ou qualquer um, se administrador)
+create or replace function public.escala_cancelar(p_id bigint)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update public.escala_pedidos set situacao = 'cancelado', decidido_em = now(),
+         decidido_por = (select coalesce(nome, email) from public.usuarios where user_id = auth.uid())
+   where id = p_id and situacao = 'pendente' and (pedido_uid = auth.uid() or public.sou_admin());
+  if not found then raise exception 'Pedido não encontrado ou já decidido.'; end if;
+end $$;
+revoke all on function public.escala_cancelar(bigint) from public, anon;
+grant execute on function public.escala_cancelar(bigint) to authenticated;
+
+-- Limpar o mês inteiro (só administrador)
+create or replace function public.escala_limpar(p_mes date)
+returns int language plpgsql security definer set search_path = public as $$
+declare ini date := date_trunc('month', p_mes)::date; n int;
+begin
+  if not public.sou_admin() then raise exception 'Só o administrador limpa o mês.'; end if;
+  delete from public.escala_dias where data between ini and (ini + interval '1 month - 1 day')::date;
+  get diagnostics n = row_count;
+  update public.escala_pedidos set situacao = 'cancelado', decidido_em = now(), motivo = 'Mês limpo'
+   where situacao = 'pendente' and data between ini and (ini + interval '1 month - 1 day')::date;
+  return n;
+end $$;
+revoke all on function public.escala_limpar(date) from public, anon;
+grant execute on function public.escala_limpar(date) to authenticated;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.escala_dias;
+exception when duplicate_object then null; when undefined_object then null;
+end $$;
+do $$
+begin
+  alter publication supabase_realtime add table public.escala_pedidos;
+exception when duplicate_object then null; when undefined_object then null;
+end $$;
