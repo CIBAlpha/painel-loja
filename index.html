@@ -712,6 +712,20 @@
   .dp-acoes .btn{width:auto;flex:1;min-width:200px}
   .dp-sem{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;background:#FFF4DB;color:#7A5200;margin-left:4px}
   @media (max-width:640px){.os-filtros{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+  /* ---------- Prêmio de meta ---------- */
+  .pr-metas-lista{display:grid;gap:8px;margin:14px 0}
+  .pr-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
+  .pr-meta.ok{border-color:var(--good);background:var(--good-soft)}
+  .pr-meta b{font-weight:600} .pr-meta span{color:var(--muted);white-space:nowrap} .pr-meta.ok span{color:var(--good);font-weight:600}
+  .pr-fat{font:700 30px/1.1 var(--display);margin:12px 0 2px}
+  .pr-tit{font:600 18px var(--display);margin:16px 0 8px}
+  .pr-pessoas{display:flex;flex-wrap:wrap;gap:8px}
+  .pr-pessoas label{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;margin:0;font:500 15px var(--body);cursor:pointer;min-height:40px}
+  .pr-pessoas label:has(input:checked){border-color:var(--red);background:var(--soft);color:var(--soft-ink)}
+  .pr-pessoas label.ja{opacity:.55;cursor:default}
+  .pr-pessoas input{width:17px;height:17px;margin:0}
+  .os-cats label:has(input:disabled){opacity:.4;cursor:not-allowed}
+  .pr-metas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;max-width:440px}
 </style>
 </head>
 <body>
@@ -934,6 +948,7 @@
           <button type="button" role="tab" data-osaba="pagar" aria-selected="true">A pagar <span class="os-cont" id="osCont"></span></button>
           <button type="button" role="tab" data-osaba="hist" aria-selected="false">Histórico</button>
           <button type="button" role="tab" data-osaba="rel" aria-selected="false">Relatórios</button>
+          <button type="button" role="tab" data-osaba="premio" aria-selected="false">🏆 Prêmio</button>
         </div>
         <button class="btn btn-sm os-nova" type="button" id="osNova">+ Nova OS</button>
       </div>
@@ -962,6 +977,40 @@
           </div>
           <div class="os-resumo" id="osResHist"></div>
           <ul class="os-rows" id="osHist"><li class="empty">Carregando…</li></ul>
+        </section>
+      </div>
+
+      <div id="osAbaPremio" class="hidden">
+        <section class="panel">
+          <h2>Prêmio de meta semanal</h2>
+          <p class="sub">Semana de segunda a domingo, pelas vendas do Gcom. Escolha a semana, marque quem ganha e lance: vira OS "a pagar". O sistema confere a meta ao lançar e de novo ao pagar.</p>
+          <div style="max-width:320px"><label for="prSemana">Semana</label><select id="prSemana"></select></div>
+          <div id="prSituacao"><p class="empty">Carregando…</p></div>
+          <div id="prForm" class="hidden">
+            <h3 class="pr-tit">Quem ganha</h3>
+            <div class="pr-pessoas" id="prPessoas"></div>
+            <div class="os-2col" style="margin-top:10px">
+              <div><label for="prNome">Outra pessoa</label><input id="prNome" list="osNomes" maxlength="60" placeholder="Nome"></div>
+              <div><label for="prChave">Chave Pix</label><input id="prChave" maxlength="120" placeholder="CPF, celular ou e-mail"></div>
+            </div>
+            <button class="btn-copiar sec" type="button" id="prAdd" style="margin:-4px 0 14px">+ Adicionar à lista</button>
+            <h3 class="pr-tit">Valor por pessoa</h3>
+            <div class="os-cats" id="prValores"></div>
+            <div class="err" id="prErr" role="alert"></div>
+            <button class="btn" type="button" id="prBtn">Lançar prêmio</button>
+          </div>
+        </section>
+        <section class="panel hidden" id="prMetasBox" style="margin-top:16px">
+          <h2>Metas e prêmios</h2>
+          <p class="sub">Só o administrador muda. Vale a partir do mês escolhido, até você mudar de novo.</p>
+          <div class="pr-metas">
+            <div><label for="prM1">Meta 1 (R$)</label><input id="prM1" inputmode="decimal"></div><div><label for="prV1">Prêmio 1 (R$)</label><input id="prV1" inputmode="decimal"></div>
+            <div><label for="prM2">Meta 2 (R$)</label><input id="prM2" inputmode="decimal"></div><div><label for="prV2">Prêmio 2 (R$)</label><input id="prV2" inputmode="decimal"></div>
+            <div><label for="prM3">Meta 3 (R$)</label><input id="prM3" inputmode="decimal"></div><div><label for="prV3">Prêmio 3 (R$)</label><input id="prV3" inputmode="decimal"></div>
+          </div>
+          <div style="max-width:220px"><label for="prDesde">Vale a partir de</label><input id="prDesde" type="month"></div>
+          <div class="err" id="prMErr" role="alert"></div>
+          <button class="btn btn-sm" type="button" id="prMSalvar">Salvar metas</button>
         </section>
       </div>
 
@@ -2230,7 +2279,7 @@ document.querySelectorAll('#dlgFim [data-fechar]').forEach((b) => b.addEventList
 const COPIAR_ICO = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>');
 const OS_CATS = [
   { id: 'gas', nome: 'Gás', ico: '🔥' }, { id: 'mercado', nome: 'Mercado', ico: '🛒' }, { id: 'manutencao', nome: 'Manutenção', ico: '🔧' },
-  { id: 'transporte', nome: 'Transporte', ico: '⛽' }, { id: 'limpeza', nome: 'Limpeza', ico: '🧽' }, { id: 'outros', nome: 'Outros', ico: '📦' },
+  { id: 'transporte', nome: 'Transporte', ico: '⛽' }, { id: 'limpeza', nome: 'Limpeza', ico: '🧽' }, { id: 'premio', nome: 'Prêmio de meta', ico: '🏆' }, { id: 'outros', nome: 'Outros', ico: '📦' },
 ];
 const osCat = (id) => OS_CATS.find((c) => c.id === id) || OS_CATS[OS_CATS.length - 1];
 const lerValor = (t) => { const v = Number(String(t).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
@@ -2336,7 +2385,8 @@ const os = {
   iniciar() {
     if (this.iniciado) return; this.iniciado = true;
     $('osMes').value = mesSP(); $('osRelMes').value = mesSP();
-    $('osCats').innerHTML = OS_CATS.map((c, i) => `<label><input type="radio" name="osCat" value="${c.id}" ${i === OS_CATS.length - 1 ? 'checked' : ''}>${c.ico} ${c.nome}</label>`).join('');
+    const catsManuais = OS_CATS.filter((c) => c.id !== 'premio'); // prêmio só pela aba Prêmio (o banco confere a meta)
+    $('osCats').innerHTML = catsManuais.map((c, i) => `<label><input type="radio" name="osCat" value="${c.id}" ${i === catsManuais.length - 1 ? 'checked' : ''}>${c.ico} ${c.nome}</label>`).join('');
     $('osFCat').innerHTML = '<option value="">Todas</option>' + OS_CATS.map((c) => `<option value="${c.id}">${c.ico} ${c.nome}</option>`).join('');
     if (!DEMO) this.canal = sb.channel('os').on('postgres_changes', { event: '*', schema: 'public', table: 'os_lancamentos' }, () => {
       clearTimeout(this.t); this.t = setTimeout(() => { if (abaAtual === 'os') this.carregar(); }, 600);
@@ -2365,6 +2415,8 @@ const os = {
     this.aba = a;
     document.querySelectorAll('[data-osaba]').forEach((b) => b.setAttribute('aria-selected', b.dataset.osaba === a));
     $('osAbaPagar').classList.toggle('hidden', a !== 'pagar'); $('osAbaHist').classList.toggle('hidden', a !== 'hist'); $('osAbaRel').classList.toggle('hidden', a !== 'rel');
+    $('osAbaPremio').classList.toggle('hidden', a !== 'premio'); $('osNova').classList.toggle('hidden', a === 'premio');
+    if (a === 'premio') prem.carregar();
   },
   grupos() { // junta as OS em aberto por pessoa + chave (um Pix só para várias OS)
     const m = new Map();
@@ -2572,7 +2624,7 @@ function abrirDetalhe(id) {
 async function pagarIds(ids, botao) {
   if (botao) botao.disabled = true;
   try { await osDb.mudar(ids, { status: 'pago', pago_em: new Date().toISOString(), pago_por: eu.nome }); }
-  catch (er) { console.error(er); aviso('Não consegui salvar. Tente de novo.'); if (botao) botao.disabled = false; return; }
+  catch (er) { console.error(er); aviso(/meta|prêmio/i.test(er.message || '') ? er.message : 'Não consegui salvar. Tente de novo.'); if (botao) botao.disabled = false; return; }
   await os.carregar();
   if ($('dlgDet').open) $('dlgDet').close();
   comp.abrir(ids, true);
@@ -3367,6 +3419,131 @@ $('dpDet').addEventListener('change', async (e) => {
   catch (er) { console.error(er); aviso('Não consegui anexar. Tente de novo.'); }
 });
 $('fimForma').innerHTML = '<option value="">— não lançar nas Despesas —</option>' + DP_FORMAS.map((c) => `<option value="${c.id}">${c.ico} ${c.nome}</option>`).join('');
+
+// ================= PRÊMIO DE META SEMANAL (aba da OS) =================
+// Semana de segunda a domingo; faturado = vendas do Gcom. O banco confere a meta ao lançar e ao pagar.
+const segundaDe = (iso) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+const somaDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const prDb = {
+  async semana(seg) {
+    if (DEMO) {
+      const fat = { 0: 31200, 1: 57340.5, 2: 61020, 3: 48900 }[Math.round((new Date(segundaDe(isoSP(new Date())) + 'T12:00:00Z') - new Date(seg + 'T12:00:00Z')) / 6048e5)] ?? 52000;
+      const nivel = fat >= 59999.99 ? 3 : fat >= 54999.99 ? 2 : fat >= 49999.99 ? 1 : 0;
+      return { seg, fim: somaDias(seg, 6), faturado: fat, dias: seg === segundaDe(isoSP(new Date())) ? 5 : 7, tem_meta: true, metas: [50000, 55000, 60000], premios: [50, 75, 100], nivel, liberado: [0, 50, 75, 100][nivel] };
+    }
+    const r = await sb.rpc('premio_semana', { p_seg: seg }); if (r.error) throw r.error; return r.data;
+  },
+  async jaLancados(seg) {
+    if (DEMO) return osDb.demo.lanc.filter((x) => x.categoria === 'premio' && x.premio_semana === seg && x.status !== 'cancelado');
+    const r = await sb.from('os_lancamentos').select('nome,valor,status').eq('categoria', 'premio').eq('premio_semana', seg).neq('status', 'cancelado'); if (r.error) throw r.error; return r.data || [];
+  },
+  async metas() {
+    if (DEMO) return this._m || (this._m = { desde: '2026-12-01', meta1: 50000, meta2: 55000, meta3: 60000, v1: 50, v2: 75, v3: 100 });
+    const r = await sb.from('premio_metas').select('*').order('desde', { ascending: false }).limit(1); if (r.error) throw r.error; return r.data?.[0] || null;
+  },
+  async salvarMetas(m) {
+    if (DEMO) { this._m = m; return; }
+    const r = await sb.from('premio_metas').upsert(m); if (r.error) throw r.error;
+  },
+};
+const prem = {
+  seg: null, info: null, ja: [], extras: [], iniciado: false, g: 0,
+  iniciar() {
+    if (this.iniciado) return; this.iniciado = true;
+    const atual = segundaDe(isoSP(new Date()));
+    $('prSemana').innerHTML = [...Array(8)].map((_, i) => { const s = somaDias(atual, -7 * i), f = somaDias(s, 6); return `<option value="${s}">${dataBR(s).slice(0, 5)} a ${dataBR(f).slice(0, 5)}${i === 0 ? ' (esta semana)' : i === 1 ? ' (semana passada)' : ''}</option>`; }).join('');
+    $('prSemana').value = somaDias(atual, -7); // normalmente se paga a semana que acabou
+  },
+  async carregar() {
+    this.iniciar(); const g = ++this.g; this.seg = $('prSemana').value;
+    $('prMetasBox').classList.toggle('hidden', !(eu.admin || DEMO));
+    $('prSituacao').innerHTML = '<p class="empty">Conferindo a semana…</p>'; $('prForm').classList.add('hidden');
+    try {
+      const [info, ja] = await Promise.all([prDb.semana(this.seg), prDb.jaLancados(this.seg)]);
+      if (g !== this.g) return; this.info = info; this.ja = ja;
+      if (eu.admin || DEMO) prDb.metas().then((m) => { if (!m) return; ['meta1', 'meta2', 'meta3', 'v1', 'v2', 'v3'].forEach((k) => { $('pr' + k.replace('meta', 'M').replace('v', 'V')).value = String(m[k]).replace('.', ','); }); $('prDesde').value = mesSP(); }).catch(console.error);
+    } catch (e) {
+      console.error(e);
+      $('prSituacao').innerHTML = `<p class="empty">${/function|does not exist|schema cache/i.test(e.message || '') ? 'O banco ainda não está pronto para o prêmio (passo do administrador).' : esc(e.message || 'Não consegui conferir a semana.')}</p>`; return;
+    }
+    this.render();
+  },
+  render() {
+    const i = this.info, hoje = isoSP(new Date());
+    if (!i.tem_meta) { $('prSituacao').innerHTML = '<p class="empty">Ainda não há metas cadastradas para essa semana.</p>'; return; }
+    const andamento = hoje <= i.fim, futura = hoje < i.seg, temFat = i.faturado != null;
+    $('prSituacao').innerHTML = `${temFat ? `<p class="pr-fat num">${brl(i.faturado)}</p><p class="sub" style="margin:0">vendido de ${dataBR(i.seg).slice(0, 5)} a ${dataBR(i.fim).slice(0, 5)} · ${i.dias} de 7 dias com vendas</p>` : ''}
+      ${andamento ? `<p class="sub" style="margin:6px 0 0">⏳ ${futura ? 'Esta semana ainda não começou.' : 'Semana em andamento: o valor ainda pode subir.'}</p>` : ''}
+      <div class="pr-metas-lista">${i.metas.map((m, k) => { const ok = i.nivel > k; return `<div class="pr-meta${ok ? ' ok' : ''}"><b>Meta ${k + 1}: ${brl0(m)}</b><span>${ok ? `✓ libera ${brl(i.premios[k])}` : temFat ? `faltam ${brl(m - i.faturado)}` : 'não batida'}</span></div>`; }).join('')}</div>
+      ${i.nivel ? '' : `<p class="empty">${andamento ? 'Nenhuma meta batida ainda nesta semana.' : 'Nessa semana nenhuma meta foi batida: sem prêmio.'}</p>`}`;
+    $('prForm').classList.toggle('hidden', !i.nivel);
+    if (!i.nivel) return;
+    const jaPor = new Map(this.ja.map((x) => [normal(x.nome), x]));
+    const pessoas = new Map();
+    for (const c of os.chaves.values()) pessoas.set(normal(c.nome), c);
+    for (const c of this.extras) pessoas.set(normal(c.nome), c);
+    for (const x of this.ja) if (!pessoas.has(normal(x.nome))) pessoas.set(normal(x.nome), { nome: x.nome, chave: '' });
+    $('prPessoas').innerHTML = [...pessoas.values()].sort((a, b) => a.nome.localeCompare(b.nome)).map((c) => {
+      const j = jaPor.get(normal(c.nome));
+      return j ? `<label class="ja"><input type="checkbox" disabled checked>${esc(c.nome)} · já lançado ${brl(j.valor)}</label>`
+        : `<label><input type="checkbox" data-prn="${esc(c.nome)}" data-prc="${esc(c.chave || '')}">${esc(c.nome)}</label>`;
+    }).join('') || '<p class="empty">Ninguém na lista ainda. Adicione abaixo.</p>';
+    $('prValores').innerHTML = i.premios.map((v, k) => `<label><input type="radio" name="prValor" value="${v}" ${i.nivel <= k ? 'disabled' : ''} ${i.nivel === k + 1 ? 'checked' : ''}>${brl(v)} · Meta ${k + 1}</label>`).join('');
+    $('prErr').textContent = ''; this.atualizarBotao();
+  },
+  atualizarBotao() {
+    const n = document.querySelectorAll('[data-prn]:checked').length, v = Number(document.querySelector('input[name="prValor"]:checked')?.value || 0);
+    $('prBtn').textContent = n ? `Lançar prêmio para ${n} ${n === 1 ? 'pessoa' : 'pessoas'} · ${brl(n * v)}` : 'Lançar prêmio';
+  },
+  adicionar() {
+    const nome = $('prNome').value.trim().replace(/\s+/g, ' '), chave = $('prChave').value.trim();
+    if (!nome) return ($('prErr').textContent = 'Escreva o nome.');
+    if (chave.length < 3) return ($('prErr').textContent = 'Escreva a chave Pix da pessoa.');
+    const conhecido = os.chaves.get(normal(nome));
+    this.extras.push({ nome: conhecido ? conhecido.nome : nome.charAt(0).toUpperCase() + nome.slice(1), chave });
+    $('prNome').value = ''; $('prChave').value = ''; this.render();
+    const c = document.querySelector(`[data-prn="${CSS.escape(this.extras.at(-1).nome)}"]`); if (c) { c.checked = true; this.atualizarBotao(); }
+  },
+  async lancar() {
+    $('prErr').textContent = '';
+    const marcados = [...document.querySelectorAll('[data-prn]:checked')].map((c) => ({ nome: c.dataset.prn, chave: c.dataset.prc }));
+    const v = Number(document.querySelector('input[name="prValor"]:checked')?.value || 0), i = this.info;
+    if (!marcados.length) return ($('prErr').textContent = 'Marque quem ganha o prêmio.');
+    if (!v) return ($('prErr').textContent = 'Escolha o valor.');
+    const semChave = marcados.filter((m) => !m.chave);
+    if (semChave.length) return ($('prErr').textContent = `Falta a chave Pix de: ${semChave.map((m) => m.nome).join(', ')}. Adicione a pessoa de novo com a chave.`);
+    const k = i.premios.findIndex((p) => Number(p) === v) + 1;
+    if (!confirm(`Lançar prêmio de ${brl(v)} (Meta ${k}) para ${marcados.length} ${marcados.length === 1 ? 'pessoa' : 'pessoas'}: ${marcados.map((m) => m.nome).join(', ')}?\n\nTotal: ${brl(v * marcados.length)}. Vira OS "a pagar".`)) return;
+    const btn = $('prBtn'); btn.disabled = true; btn.textContent = 'Lançando…';
+    const falhas = [];
+    for (const m of marcados) {
+      try {
+        await osDb.lancar({ nome: m.nome, chave_pix: m.chave, categoria: 'premio', valor: v, data: isoSP(new Date()), premio_semana: i.seg, criado_por: eu.nome,
+          descricao: `Prêmio meta ${k} · semana ${dataBR(i.seg).slice(0, 5)} a ${dataBR(i.fim).slice(0, 5)}` });
+      } catch (e) { console.error(e); falhas.push(`${m.nome}: ${/os_premio_uk|duplicate/i.test(e.message || '') ? 'já tinha prêmio nessa semana' : e.message || 'erro'}`); }
+    }
+    btn.disabled = false;
+    if (falhas.length) $('prErr').textContent = 'Não lançado — ' + falhas.join(' · ');
+    const ok = marcados.length - falhas.length;
+    if (ok) aviso(`Prêmio lançado para ${ok} ${ok === 1 ? 'pessoa' : 'pessoas'}. Está em "A pagar".`);
+    this.extras = []; await os.carregar(); await this.carregar();
+  },
+  async salvarMetas() {
+    $('prMErr').textContent = '';
+    const n = (id) => lerValor($(id).value), m = { desde: ($('prDesde').value || mesSP()) + '-01', meta1: n('prM1'), meta2: n('prM2'), meta3: n('prM3'), v1: n('prV1'), v2: n('prV2'), v3: n('prV3') };
+    if (Object.values(m).some((x) => typeof x === 'number' && !(x > 0))) return ($('prMErr').textContent = 'Preencha todos os valores.');
+    if (!(m.meta1 < m.meta2 && m.meta2 < m.meta3)) return ($('prMErr').textContent = 'As metas precisam subir: Meta 1 < Meta 2 < Meta 3.');
+    if (!(m.v1 < m.v2 && m.v2 < m.v3)) return ($('prMErr').textContent = 'Os prêmios precisam subir: Prêmio 1 < Prêmio 2 < Prêmio 3.');
+    try { await prDb.salvarMetas(m); aviso('Metas salvas'); this.carregar(); } catch (e) { console.error(e); $('prMErr').textContent = 'Não consegui salvar. Tente de novo.'; }
+  },
+};
+$('prSemana').addEventListener('change', () => prem.carregar());
+$('prPessoas').addEventListener('change', () => prem.atualizarBotao());
+$('prValores').addEventListener('change', () => prem.atualizarBotao());
+$('prAdd').addEventListener('click', () => prem.adicionar());
+$('prNome').addEventListener('input', () => { const c = os.chaves.get(normal($('prNome').value.trim())); if (c && !$('prChave').value) $('prChave').value = c.chave; });
+$('prBtn').addEventListener('click', () => prem.lancar());
+$('prMSalvar').addEventListener('click', () => prem.salvarMetas());
 
 // ================= USUÁRIOS (só admin) =================
 document.addEventListener('change', (e) => { // marcar "pagar/decidir" marca também a guia; tirar a guia tira o "pagar/decidir"
