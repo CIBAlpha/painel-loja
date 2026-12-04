@@ -755,6 +755,45 @@
   .il-lista li small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
   .il-nome{flex:none;border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px}
   .il-h3{font:600 15px var(--body);margin:18px 0 4px}
+  .eq-alertas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}
+  .eq-alerta{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:14px}
+  .eq-alerta.warn{border-left-color:var(--warn)} .eq-alerta.bad{border-left-color:var(--red)}
+  .eq-alerta b{font-weight:600;margin-bottom:2px}
+  .eq-alerta span{color:var(--muted)}
+  .eq-filtro{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+  .eq-filtro input[type=search]{flex:1;min-width:200px;margin:0}
+  .eq-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+  .eq-lista li.empty{grid-column:1/-1;color:var(--muted);padding:12px 0}
+  .eq-lista button{width:100%;display:flex;align-items:flex-start;gap:12px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;font:inherit}
+  .eq-lista button:hover{border-color:var(--red)}
+  .eq-foto{flex:none;width:48px;height:48px;border-radius:50%;background:var(--neutral);color:var(--muted);display:grid;place-items:center;font:700 16px var(--display);overflow:hidden}
+  .eq-foto img{width:100%;height:100%;object-fit:cover}
+  .eq-foto.lg{width:84px;height:84px;font-size:34px}
+  .eq-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .eq-txt b{font-weight:600}
+  .eq-txt small{color:var(--muted);font-size:13px}
+  .eq-txt small.eq-falta{color:var(--red)} .eq-txt small.eq-warn{color:var(--warn)}
+  .eq-sit{flex:none;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--neutral);color:var(--muted)}
+  .eq-sit.afastado{background:#FFF4DC;color:#9A6A10}
+  .eq-fototop{display:flex;align-items:center;gap:14px;margin:4px 0 6px}
+  .eq-sec{font:600 16px var(--display);margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+  .eq-so{font-weight:400;color:var(--muted);font-size:12px}
+  .eq-3col{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}
+  .eq-docs{display:grid;gap:8px;margin-bottom:14px}
+  .eq-doc{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .eq-doc.ok{border-color:var(--good-soft);background:color-mix(in srgb,var(--good-soft) 40%,transparent)}
+  .eq-doc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .eq-doc-top b{font-weight:500;font-size:14px}
+  .eq-add{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--red);font-weight:600;font-size:14px;white-space:nowrap}
+  .eq-add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;margin:0}
+  .eq-arqs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .eq-arq{display:inline-flex;align-items:center;gap:4px;background:var(--neutral);border-radius:8px;padding:3px 4px 3px 8px;font-size:13px}
+  .eq-arq.novo{color:var(--muted)}
+  .eq-link{border:0;background:none;color:var(--ink);cursor:pointer;font:inherit;padding:2px 0;text-decoration:underline}
+  .eq-x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;width:24px;height:24px;border-radius:50%}
+  .eq-x:hover{background:var(--soft);color:var(--red)}
+  .eq-apagar{color:var(--red)!important}
+  @media (max-width:640px){.eq-3col{grid-template-columns:1fr 1fr 1fr}}
 </style>
 </head>
 <body>
@@ -1123,6 +1162,19 @@
       </div>
     </div>
 
+    <!-- ===== EQUIPE ===== -->
+    <div id="tabEquipe" class="hidden">
+      <div class="eq-alertas hidden" id="eqAlertas"></div>
+      <section class="panel">
+        <div class="meta-top" style="align-items:flex-end;margin-bottom:12px">
+          <div><h2 style="margin:0">Equipe</h2><p class="sub" style="margin:4px 0 0" id="eqResumo">—</p></div>
+          <button class="btn-copiar" type="button" id="eqNovo">+ Adicionar pessoa</button>
+        </div>
+        <div class="eq-filtro"><input id="eqBusca" type="search" placeholder="Buscar por nome ou cargo" aria-label="Buscar por nome ou cargo"><label class="mt-chk" style="margin:0"><input type="checkbox" id="eqDesl">Mostrar desligados</label></div>
+        <ul class="eq-lista" id="eqLista"><li class="empty">Carregando…</li></ul>
+      </section>
+    </div>
+
     <!-- ===== MANUTENÇÃO ===== -->
     <div id="tabManutencao" class="hidden">
       <div class="os-top">
@@ -1283,6 +1335,61 @@
     <button class="dlg-x" type="button" data-fechar="dlgDp" aria-label="Fechar">✕</button>
     <div id="dpDet"></div>
   </div>
+</dialog>
+<dialog class="dlg lg" id="dlgEq" aria-labelledby="dlgEqTit">
+  <form id="fEq" autocomplete="off" novalidate>
+    <h3 id="dlgEqTit">Adicionar pessoa</h3>
+    <p class="sub">Dados pessoais: só quem tem a guia Equipe vê. Os documentos ficam num cofre privado.</p>
+    <div class="eq-fototop"><span class="eq-foto lg" id="eqFotoPrev">👤</span><label class="eq-add"><input type="file" id="eqFotoArq" accept="image/*">📷 Foto da pessoa</label></div>
+    <h4 class="eq-sec">Trabalho</h4>
+    <label for="eqNome">Nome completo</label><input id="eqNome" maxlength="80" autocomplete="off">
+    <div class="os-2col">
+      <div><label for="eqCargo">Cargo</label><select id="eqCargo"></select></div>
+      <div><label for="eqSit">Situação</label><select id="eqSit"></select></div>
+    </div>
+    <div id="eqSaidaBox" class="hidden"><label for="eqSaida">Data de saída</label><input id="eqSaida" type="date"></div>
+    <div class="os-2col">
+      <div><label for="eqTeste">Início do teste</label><input id="eqTeste" type="date"></div>
+      <div><label for="eqAdm">Admissão (registro)</label><input id="eqAdm" type="date"></div>
+      <div><label for="eqVenc">Fim da experiência</label><input id="eqVenc" type="date"></div>
+      <div><label for="eqProrr">Prorrogação até</label><input id="eqProrr" type="date"></div>
+    </div>
+    <div id="eqSalBox" class="hidden"><label for="eqSal">Salário (R$) <span class="eq-so">só o administrador vê</span></label><input id="eqSal" inputmode="decimal" placeholder="0,00"></div>
+    <h4 class="eq-sec">Dados pessoais</h4>
+    <div class="os-2col">
+      <div><label for="eqNasc">Nascimento</label><input id="eqNasc" type="date"></div>
+      <div><label for="eqCpf">CPF</label><input id="eqCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></div>
+      <div><label for="eqRg">RG</label><input id="eqRg" maxlength="20"></div>
+      <div class="os-2col" style="gap:0 8px"><div><label for="eqRgOrg">Órgão</label><input id="eqRgOrg" maxlength="20" placeholder="SSP"></div><div><label for="eqRgUf">UF</label><input id="eqRgUf" maxlength="2" placeholder="SP"></div></div>
+    </div>
+    <h4 class="eq-sec">Contato</h4>
+    <div class="os-2col">
+      <div><label for="eqFone">Telefone (com DDD)</label><input id="eqFone" inputmode="tel" maxlength="16"></div>
+      <div><label for="eqEmail">E-mail</label><input id="eqEmail" type="email" maxlength="120"></div>
+    </div>
+    <label for="eqEmNome">Contato de emergência</label><input id="eqEmNome" maxlength="80" placeholder="Nome">
+    <div class="os-2col">
+      <div><label for="eqEmTel">Telefone de emergência</label><input id="eqEmTel" inputmode="tel" maxlength="16"></div>
+      <div><label for="eqEmPar">Parentesco</label><select id="eqEmPar"></select></div>
+    </div>
+    <label for="eqAlerg">Alergias <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="eqAlerg" maxlength="300">
+    <h4 class="eq-sec">Uniforme</h4>
+    <div class="eq-3col">
+      <div><label for="eqCalca">Calça</label><select id="eqCalca"></select></div>
+      <div><label for="eqCamis">Camiseta</label><select id="eqCamis"></select></div>
+      <div><label for="eqCalc">Calçado</label><select id="eqCalc"></select></div>
+    </div>
+    <h4 class="eq-sec">Documentos</h4>
+    <p class="sub" style="margin-top:-4px">Foto ou PDF, até 15 MB. Sobem quando você salvar.</p>
+    <div class="eq-docs" id="eqDocs"></div>
+    <label for="eqObs">Observação <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><textarea id="eqObs" maxlength="500"></textarea>
+    <div class="err" id="eqErr" role="alert" style="margin:10px 0 0"></div>
+    <div class="dlg-acoes">
+      <button class="btn" type="submit" id="eqBtn">Salvar</button>
+      <button class="btn-leve" type="button" data-fechar="dlgEq">Cancelar</button>
+      <button class="btn-leve eq-apagar hidden" type="button" id="eqApagar">Excluir cadastro (erro de cadastro)</button>
+    </div>
+  </form>
 </dialog>
 <dialog class="dlg lg" id="dlgMtNovo" aria-labelledby="dlgMtNovoTit">
   <form id="fMt" autocomplete="off" novalidate>
@@ -1642,10 +1749,11 @@ const GUIAS = [
   { id: 'despesas', nome: 'Despesas' },
   { id: 'manutencao', nome: 'Manutenção' },
   { id: 'manutencao_gerir', nome: 'Manutenção: decidir' },
+  { id: 'equipe', nome: 'Equipe (dados pessoais)' },
 ];
 const GUIA_MAE = { os_pagar: 'os', manutencao_gerir: 'manutencao' }; // quem tem a de baixo também vê a de cima
-const NOMES = { despesas: 'Despesas', manutencao: 'Manutenção', os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
-const CURTOS = { despesas: 'Despesas', manutencao: 'Manut.', os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
+const NOMES = { equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manutenção', os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
+const CURTOS = { equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manut.', os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {
   inicio: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
@@ -1656,10 +1764,11 @@ const ICO = {
   etiquetas: svg('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
   os: svg('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/>'),
   despesas: svg('<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>'),
+  equipe: svg('<circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="M4 10.5a2.5 2.5 0 1 1 3-3.9"/><path d="M20 10.5a2.5 2.5 0 1 0-3-3.9"/>'),
   manutencao: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
   usuarios: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
 };
-const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'usuarios'];
+const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe', 'usuarios'];
 const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
 const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a) || Object.entries(GUIA_MAE).some(([f, m]) => a === m && eu.guias.includes(f)));
@@ -1725,7 +1834,7 @@ function irAba() {
   document.querySelectorAll('#tabs a, #bottomNav a, #cfgLink, #cfgTop').forEach((l) => l.setAttribute('aria-current', l.dataset.aba === a ? 'page' : 'false'));
   $('pgTitulo').textContent = a === 'inicio' ? saudacao() : a ? NOMES[a] : 'Painel';
   $('hoje').textContent = a === 'inicio' ? dataHoje() + ' · resumo da loja agora' : a === 'escritorio' ? 'Sua loja ao vivo: os bonecos mostram o que está acontecendo' : dataHoje();
-  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.', os: 'As OS ficam salvas no banco; só quem tem a guia OS vê.', manutencao: 'Os chamados atualizam sozinhos na tela de todo mundo.', despesas: 'As notas ficam guardadas num cofre privado; só quem tem a guia vê.' }[a] || '';
+  $('rodape').textContent = { vendas: 'Atualiza sozinho a cada 2 minutos.', mercado: 'A lista é a mesma para todo mundo e atualiza sozinha.', inicio: 'Atualiza sozinho a cada 2 minutos.', escritorio: 'Atualiza sozinho. Quando o iFood para, o robô vai beber água.', ifood: 'Atualiza sozinho assim que o robô manda uma mensagem.', os: 'As OS ficam salvas no banco; só quem tem a guia OS vê.', manutencao: 'Os chamados atualizam sozinhos na tela de todo mundo.', despesas: 'As notas ficam guardadas num cofre privado; só quem tem a guia vê.', equipe: 'Dados pessoais protegidos: só quem tem a guia Equipe vê; o salário, só o administrador.' }[a] || '';
   document.title = a && a !== 'inicio' ? NOMES[a] + ' · Painel Alphaville' : 'Painel Alphaville';
   if (a !== 'mercado') merc.parar();
   if (a !== 'ifood' && a !== 'inicio' && a !== 'escritorio') robo.parar();
@@ -1744,6 +1853,7 @@ function atualizarAba() {
   else if (abaAtual === 'os') os.carregar();
   else if (abaAtual === 'manutencao') mt.carregar();
   else if (abaAtual === 'despesas') dp.carregar();
+  else if (abaAtual === 'equipe') eq.carregar();
   else if (abaAtual === 'usuarios') usu.carregar();
 }
 
@@ -2100,7 +2210,7 @@ function mostrarApp() {
 }
 
 async function iniciar() {
-  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao'] }); return mostrarApp(); }
+  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe'] }); return mostrarApp(); }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return mostrarLogin();
   await carregarPerfil(session);
@@ -3584,6 +3694,332 @@ $('prNome').addEventListener('input', () => { const c = os.chaves.get(normal($('
 $('prBtn').addEventListener('click', () => prem.lancar());
 $('prMSalvar').addEventListener('click', () => prem.salvarMetas());
 
+// ================= EQUIPE (cadastro e documentos) =================
+const EQ_CARGOS = ['Gerente', 'Subgerente', 'Cozinha', 'Atendimento', 'Caixa', 'Entregador', 'Auxiliar', 'Estagiário'];
+const EQ_SIT = { ativo: 'Ativo', afastado: 'Afastado', desligado: 'Desligado' };
+const EQ_PARENTESCO = ['Mãe', 'Pai', 'Cônjuge', 'Companheiro(a)', 'Filho(a)', 'Irmão(ã)', 'Avô/Avó', 'Tio(a)', 'Primo(a)', 'Amigo(a)', 'Outro'];
+const EQ_CALCA = ['36', '38', '40', '42', '44', '46', '48', '50', '52'];
+const EQ_CAMISETA = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG'];
+const EQ_CALCADO = Array.from({ length: 14 }, (_, i) => String(33 + i));
+// Pasta de documentos: "varios" = acumula arquivos; os outros, o novo vale no lugar do antigo
+const EQ_DOCS = [
+  { id: 'documento', nome: 'RG, CPF ou CNH', varios: true },
+  { id: 'contrato', nome: 'Contrato assinado' },
+  { id: 'aso', nome: 'ASO (exame admissional)', varios: true },
+  { id: 'endereco', nome: 'Comprovante de endereço' },
+  { id: 'epi', nome: 'Termo de EPI assinado' },
+  { id: 'uniforme', nome: 'Termo de uniforme assinado' },
+  { id: 'demissao', nome: 'Demissão / rescisão' },
+  { id: 'outros', nome: 'Outros', varios: true },
+];
+const eqHoje = () => isoSP(new Date());
+const eqSomaDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const eqCpf = (c) => c && c.length === 11 ? `${c.slice(0, 3)}.${c.slice(3, 6)}.${c.slice(6, 9)}-${c.slice(9)}` : (c || '');
+const eqTel = (t) => !t ? '' : t.length === 11 ? `(${t.slice(0, 2)}) ${t.slice(2, 7)}-${t.slice(7)}` : t.length === 10 ? `(${t.slice(0, 2)}) ${t.slice(2, 6)}-${t.slice(6)}` : t;
+const eqDig = (t) => String(t || '').replace(/\D/g, '');
+
+function eqDemo() {
+  const h = eqHoje(), d = (n) => eqSomaDias(h, n);
+  const niver = (n) => { const x = d(n); return '1998' + x.slice(4); };
+  return {
+    pessoas: [
+      { id: 1, nome: 'Ana Souza', cargo: 'Gerente', situacao: 'ativo', admissao: '2025-03-10', nascimento: niver(2), cpf: '52998224725', rg: '123456789', rg_orgao: 'SSP', rg_uf: 'SP', telefone: '11987654321', email: 'ana@exemplo.com', emerg_nome: 'Maria Souza', emerg_tel: '11912345678', emerg_parentesco: 'Mãe', tam_calca: '40', tam_camiseta: 'M', tam_calcado: '37' },
+      { id: 2, nome: 'Bruno Lima', cargo: 'Cozinha', situacao: 'ativo', inicio_teste: d(-40), admissao: d(-35), venc_experiencia: d(10), nascimento: '1995-07-21', telefone: '11955554444', tam_calca: '44', tam_camiseta: 'G', tam_calcado: '42' },
+      { id: 3, nome: 'Carla Dias', cargo: 'Atendimento', situacao: 'ativo', inicio_teste: d(-3), nascimento: '2003-01-15', telefone: '11944443333' },
+      { id: 4, nome: 'Diego Alves', cargo: 'Entregador', situacao: 'desligado', admissao: '2024-05-02', saida: d(-20), nascimento: '1990-11-30' },
+    ],
+    docs: [
+      { id: 1, pessoa_id: 1, tipo: 'documento', caminho: 'pessoas/1/a.jpg', nome: 'RG' }, { id: 2, pessoa_id: 1, tipo: 'contrato', caminho: 'pessoas/1/b.pdf', nome: 'contrato.pdf' },
+      { id: 3, pessoa_id: 1, tipo: 'aso', caminho: 'pessoas/1/c.pdf' }, { id: 4, pessoa_id: 1, tipo: 'endereco', caminho: 'pessoas/1/d.jpg' },
+      { id: 5, pessoa_id: 1, tipo: 'epi', caminho: 'pessoas/1/e.pdf' }, { id: 6, pessoa_id: 1, tipo: 'uniforme', caminho: 'pessoas/1/f.pdf' },
+      { id: 7, pessoa_id: 2, tipo: 'documento', caminho: 'pessoas/2/a.jpg' },
+    ],
+    sal: { 1: 3200, 2: 2100 },
+    arqs: {},
+  };
+}
+
+const eqDb = {
+  demo: null,
+  async carregar() {
+    if (DEMO) { this.demo = this.demo || eqDemo(); const D = this.demo; return { pessoas: D.pessoas.map((p) => ({ ...p })), docs: D.docs.map((x) => ({ ...x })), sal: { ...D.sal } }; }
+    const [p, d, s] = await Promise.all([
+      sb.from('equipe').select('*').order('nome'),
+      sb.from('equipe_docs').select('id,pessoa_id,tipo,caminho,nome,enviado_em,enviado_por').order('id'),
+      eu.admin ? sb.from('equipe_salario').select('pessoa_id,valor') : { data: [] },
+    ]);
+    if (p.error) throw p.error; if (d.error) throw d.error;
+    const sal = {}; for (const x of s.data || []) sal[x.pessoa_id] = Number(x.valor);
+    return { pessoas: p.data || [], docs: d.data || [], sal };
+  },
+  async salvar(id, dados) {
+    if (DEMO) {
+      const D = this.demo;
+      if (dados.cpf && D.pessoas.some((p) => p.id !== id && p.cpf === dados.cpf)) throw { code: '23505' };
+      if (id) Object.assign(D.pessoas.find((p) => p.id === id), dados); else { id = Math.max(0, ...D.pessoas.map((p) => p.id)) + 1; D.pessoas.push({ id, ...dados }); }
+      return id;
+    }
+    if (id) { const r = await sb.from('equipe').update(dados).eq('id', id); if (r.error) throw r.error; return id; }
+    const r = await sb.from('equipe').insert(dados).select('id').single(); if (r.error) throw r.error; return r.data.id;
+  },
+  async salario(id, valor) {
+    if (DEMO) { if (valor == null) delete this.demo.sal[id]; else this.demo.sal[id] = valor; return; }
+    const r = valor == null ? await sb.from('equipe_salario').delete().eq('pessoa_id', id) : await sb.from('equipe_salario').upsert({ pessoa_id: id, valor, atualizado_em: new Date().toISOString() });
+    if (r.error) throw r.error;
+  },
+  async anexar(pessoa_id, tipo, arq, nome) {
+    const ext = arq.type === 'application/pdf' ? 'pdf' : arq.type === 'image/png' ? 'png' : 'jpg';
+    const caminho = `pessoas/${pessoa_id}/${tipo}-${mtNovaChave()}.${ext}`;
+    if (DEMO) { this.demo.arqs[caminho] = URL.createObjectURL(arq); this.demo.docs.push({ id: Date.now() + Math.random(), pessoa_id, tipo, caminho, nome }); return; }
+    const up = await sb.storage.from('equipe').upload(caminho, arq, { contentType: arq.type, upsert: false }); if (up.error) throw up.error;
+    const r = await sb.from('equipe_docs').insert({ pessoa_id, tipo, caminho, nome: nome ? String(nome).slice(0, 120) : null });
+    if (r.error) { await sb.storage.from('equipe').remove([caminho]); throw r.error; }
+  },
+  async tirarDoc(doc) {
+    if (DEMO) { this.demo.docs = this.demo.docs.filter((x) => x.id !== doc.id); return; }
+    const r = await sb.from('equipe_docs').delete().eq('id', doc.id); if (r.error) throw r.error;
+    await sb.storage.from('equipe').remove([doc.caminho]);
+  },
+  async links(caminhos) {
+    const m = {}; if (!caminhos.length) return m;
+    if (DEMO) { for (const c of caminhos) m[c] = this.demo.arqs[c] || null; return m; }
+    const r = await sb.storage.from('equipe').createSignedUrls(caminhos, 3600); if (r.error) throw r.error;
+    for (const x of r.data || []) if (x.signedUrl) m[x.path] = x.signedUrl;
+    return m;
+  },
+  async apagar(id) {
+    if (DEMO) { this.demo.pessoas = this.demo.pessoas.filter((p) => p.id !== id); this.demo.docs = this.demo.docs.filter((x) => x.pessoa_id !== id); return; }
+    const docs = eq.docs.filter((x) => x.pessoa_id === id).map((x) => x.caminho);
+    const r = await sb.from('equipe').delete().eq('id', id); if (r.error) throw r.error;
+    if (docs.length) await sb.storage.from('equipe').remove(docs);
+  },
+};
+
+const eq = {
+  pessoas: [], docs: [], sal: {}, fotos: {}, edit: null, fila: {}, fotoNova: null, ocupado: false,
+  async carregar() {
+    try {
+      Object.assign(this, await eqDb.carregar());
+      const fotos = this.pessoas.map((p) => this.ultimo(p.id, 'foto')?.caminho).filter(Boolean);
+      this.fotos = await eqDb.links(fotos).catch(() => ({}));
+      this.render();
+    } catch (e) {
+      console.error(e);
+      $('eqLista').innerHTML = `<li class="empty">${/relation|does not exist|schema cache/.test(e.message || '') ? 'Falta preparar o banco de dados (passo do administrador).' : 'Não consegui carregar a equipe.'}</li>`;
+    }
+  },
+  docsDe(id, tipo) { return this.docs.filter((x) => x.pessoa_id === id && (!tipo || x.tipo === tipo)); },
+  ultimo(id, tipo) { const l = this.docsDe(id, tipo); return l[l.length - 1] || null; },
+  // O que falta no cadastro de cada pessoa (só para quem está ativo ou afastado)
+  faltas(p) {
+    const f = [];
+    if (p.situacao === 'desligado') { if (!this.ultimo(p.id, 'demissao')) f.push('demissão/rescisão'); return f; }
+    const tem = (t) => !!this.ultimo(p.id, t), est = p.cargo === 'Estagiário';
+    if (!tem('documento')) f.push('RG/CPF');
+    if (p.admissao && !tem('contrato')) f.push('contrato');
+    if (p.admissao && !est && !tem('aso')) f.push('ASO');
+    if (p.admissao && !tem('endereco')) f.push('comprovante de endereço');
+    if (!est && !tem('epi')) f.push('termo de EPI');
+    if (!est && !tem('uniforme')) f.push('termo de uniforme');
+    if (!p.cpf) f.push('CPF');
+    if (!p.nascimento) f.push('nascimento');
+    if (!p.telefone) f.push('telefone');
+    if (!p.emerg_nome || !p.emerg_tel) f.push('contato de emergência');
+    return f;
+  },
+  vencendo(p) {
+    if (p.situacao === 'desligado') return null;
+    const h = eqHoje(), lim = eqSomaDias(h, 15);
+    for (const [d, t] of [[p.prorrogacao, 'prorrogação'], [p.venc_experiencia, 'experiência']]) if (d && d >= h && d <= lim) return { d, t };
+    return null;
+  },
+  niverSemana(p) {
+    if (!p.nascimento || p.situacao !== 'ativo') return null;
+    const h = new Date(eqHoje() + 'T12:00:00Z'), dow = (h.getUTCDay() + 6) % 7;
+    const seg = eqSomaDias(eqHoje(), -dow);
+    for (let i = 0; i < 7; i++) {
+      const dia = eqSomaDias(seg, i), ano = Number(dia.slice(0, 4));
+      let md = p.nascimento.slice(5);
+      if (md === '02-29' && !((ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0)) md = '02-28';
+      if (dia.slice(5) === md) return dia;
+    }
+    return null;
+  },
+  render() {
+    const ativos = this.pessoas.filter((p) => p.situacao !== 'desligado');
+    const venc = ativos.map((p) => ({ p, v: this.vencendo(p) })).filter((x) => x.v).sort((a, b) => a.v.d.localeCompare(b.v.d));
+    const niver = ativos.map((p) => ({ p, d: this.niverSemana(p) })).filter((x) => x.d).sort((a, b) => a.d.localeCompare(b.d));
+    const teste = ativos.filter((p) => !p.admissao && p.inicio_teste);
+    const comFalta = ativos.filter((p) => this.faltas(p).length);
+    const cards = [];
+    if (venc.length) cards.push(`<div class="eq-alerta warn"><b>⏰ Experiência vencendo</b>${venc.map(({ p, v }) => `<span>${esc(p.nome)}: fim da ${v.t} em ${dataBR(v.d)}</span>`).join('')}</div>`);
+    if (niver.length) cards.push(`<div class="eq-alerta"><b>🎂 Aniversariantes da semana</b>${niver.map(({ p, d }) => `<span>${esc(p.nome)}: ${dataBR(d).slice(0, 5)}</span>`).join('')}</div>`);
+    if (teste.length) cards.push(`<div class="eq-alerta"><b>🧪 Em teste (sem admissão)</b>${teste.map((p) => `<span>${esc(p.nome)}: desde ${dataBR(p.inicio_teste)}</span>`).join('')}</div>`);
+    if (comFalta.length) cards.push(`<div class="eq-alerta bad"><b>📄 Cadastro incompleto</b><span>${comFalta.length} pessoa${comFalta.length > 1 ? 's' : ''} com documento ou dado faltando (veja nos cartões abaixo).</span></div>`);
+    $('eqAlertas').innerHTML = cards.join('');
+    $('eqAlertas').classList.toggle('hidden', !cards.length);
+    const busca = normal($('eqBusca').value.trim()), desl = $('eqDesl').checked;
+    const ordem = { ativo: 0, afastado: 1, desligado: 2 };
+    const lista = this.pessoas.filter((p) => (desl || p.situacao !== 'desligado') && (!busca || normal(p.nome + ' ' + p.cargo).includes(busca)))
+      .sort((a, b) => ordem[a.situacao] - ordem[b.situacao] || EQ_CARGOS.indexOf(a.cargo) - EQ_CARGOS.indexOf(b.cargo) || a.nome.localeCompare(b.nome));
+    $('eqResumo').textContent = `${ativos.filter((p) => p.situacao === 'ativo').length} ativos${ativos.some((p) => p.situacao === 'afastado') ? ` · ${ativos.filter((p) => p.situacao === 'afastado').length} afastado(s)` : ''}`;
+    $('eqLista').innerHTML = lista.length ? lista.map((p) => {
+      const f = this.faltas(p), foto = this.fotos[this.ultimo(p.id, 'foto')?.caminho];
+      const ini = p.nome.split(' ').filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+      const tag = p.situacao === 'ativo' ? '' : `<span class="eq-sit ${p.situacao}">${EQ_SIT[p.situacao]}${p.saida ? ' em ' + dataBR(p.saida) : ''}</span>`;
+      const v = this.vencendo(p);
+      return `<li><button type="button" data-eq="${p.id}"><span class="eq-foto">${foto ? `<img src="${esc(foto)}" alt="">` : esc(ini)}</span><span class="eq-txt"><b>${esc(p.nome)}</b><small>${esc(p.cargo)}${p.admissao ? ' · desde ' + dataBR(p.admissao) : p.inicio_teste ? ' · em teste desde ' + dataBR(p.inicio_teste) : ''}</small>${v ? `<small class="eq-warn">⏰ Fim da ${v.t} em ${dataBR(v.d)}</small>` : ''}${f.length ? `<small class="eq-falta">Falta: ${esc(f.join(', '))}</small>` : ''}</span>${tag}</button></li>`;
+    }).join('') : `<li class="empty">${this.pessoas.length ? 'Ninguém encontrado.' : 'Nenhuma pessoa cadastrada ainda. Toque em “Adicionar pessoa”.'}</li>`;
+  },
+
+  // ----- formulário -----
+  abrir(id) {
+    const p = id ? this.pessoas.find((x) => x.id === id) : { situacao: 'ativo' };
+    if (!p) return;
+    this.edit = id || null; this.fila = {}; this.fotoNova = null;
+    $('dlgEqTit').textContent = id ? p.nome : 'Adicionar pessoa';
+    const v = (k) => p[k] ?? '';
+    $('eqNome').value = v('nome'); $('eqCargo').value = v('cargo'); $('eqSit').value = p.situacao || 'ativo'; $('eqSaida').value = v('saida');
+    $('eqTeste').value = v('inicio_teste'); $('eqAdm').value = v('admissao'); $('eqVenc').value = v('venc_experiencia'); $('eqProrr').value = v('prorrogacao');
+    $('eqNasc').value = v('nascimento'); $('eqCpf').value = eqCpf(p.cpf); $('eqRg').value = v('rg'); $('eqRgOrg').value = v('rg_orgao'); $('eqRgUf').value = v('rg_uf');
+    $('eqFone').value = eqTel(p.telefone); $('eqEmail').value = v('email'); $('eqEmNome').value = v('emerg_nome'); $('eqEmTel').value = eqTel(p.emerg_tel); $('eqEmPar').value = v('emerg_parentesco');
+    $('eqAlerg').value = v('alergias'); $('eqCalca').value = v('tam_calca'); $('eqCamis').value = v('tam_camiseta'); $('eqCalc').value = v('tam_calcado'); $('eqObs').value = v('obs');
+    $('eqSalBox').classList.toggle('hidden', !(eu.admin || DEMO));
+    $('eqSal').value = id && this.sal[id] != null ? String(this.sal[id]).replace('.', ',') : '';
+    $('eqApagar').classList.toggle('hidden', !id || !(eu.admin || DEMO));
+    $('eqErr').textContent = '';
+    this.sitMudou(); this.renderFoto(); this.renderDocs();
+    if (!$('dlgEq').open) $('dlgEq').showModal();
+    $('dlgEq').scrollTop = 0;
+  },
+  sitMudou() { $('eqSaidaBox').classList.toggle('hidden', $('eqSit').value !== 'desligado'); },
+  renderFoto() {
+    const atual = this.edit ? this.fotos[this.ultimo(this.edit, 'foto')?.caminho] : null;
+    const src = this.fotoNova ? URL.createObjectURL(this.fotoNova) : atual;
+    $('eqFotoPrev').innerHTML = src ? `<img src="${esc(src)}" alt="Foto">` : '👤';
+  },
+  renderDocs() {
+    const id = this.edit;
+    $('eqDocs').innerHTML = EQ_DOCS.map((t) => {
+      const tem = id ? this.docsDe(id, t.id) : [], fila = this.fila[t.id] || [];
+      const mostrar = t.varios ? tem : tem.slice(-1);
+      const itens = mostrar.map((d, i) => `<span class="eq-arq"><button type="button" class="eq-link" data-abrir="${d.id}">📄 ${esc(d.nome || (t.varios ? `Arquivo ${i + 1}` : 'Abrir'))}</button><button type="button" class="eq-x" data-tirar="${d.id}" aria-label="Tirar arquivo">✕</button></span>`).join('')
+        + fila.map((f, i) => `<span class="eq-arq novo">⏳ ${esc(f.name || 'arquivo')} <button type="button" class="eq-x" data-tirarfila="${t.id}:${i}" aria-label="Não anexar">✕</button></span>`).join('');
+      const ok = tem.length || fila.length;
+      return `<div class="eq-doc ${ok ? 'ok' : ''}"><div class="eq-doc-top"><b>${ok ? '✅' : '⬜'} ${esc(t.nome)}</b><label class="eq-add"><input type="file" accept="image/*,application/pdf" data-tipo="${t.id}" ${t.varios ? 'multiple' : ''}>${ok && !t.varios ? 'Trocar' : '+ Anexar'}</label></div>${itens ? `<div class="eq-arqs">${itens}</div>` : ''}</div>`;
+    }).join('');
+  },
+  async salvar() {
+    if (this.ocupado) return;
+    const err = (m) => { $('eqErr').textContent = m; };
+    const nome = $('eqNome').value.trim().replace(/\s+/g, ' ');
+    const cpf = eqDig($('eqCpf').value), fone = eqDig($('eqFone').value), emTel = eqDig($('eqEmTel').value);
+    const sit = $('eqSit').value;
+    if (nome.length < 2) return err('Escreva o nome da pessoa.');
+    if (!$('eqCargo').value) return err('Escolha o cargo.');
+    if (cpf && !cpfValido(cpf)) return err('CPF inválido. Confira os números.');
+    if (fone && !/^\d{10,11}$/.test(fone)) return err('Telefone com DDD (10 ou 11 números).');
+    if (emTel && !/^\d{10,11}$/.test(emTel)) return err('Telefone de emergência com DDD (10 ou 11 números).');
+    const email = $('eqEmail').value.trim();
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('E-mail inválido.');
+    if (sit === 'desligado' && !$('eqSaida').value) return err('Informe a data de saída.');
+    const rgUf = $('eqRgUf').value.trim().toUpperCase();
+    if (rgUf && !/^[A-Z]{2}$/.test(rgUf)) return err('UF do RG com 2 letras (ex.: SP).');
+    let sal;
+    if (eu.admin || DEMO) {
+      const t = $('eqSal').value.trim();
+      sal = t ? Number(t.replace(/\./g, '').replace(',', '.')) : null;
+      if (t && !(sal >= 0)) return err('Salário inválido.');
+    }
+    const n = (x) => x.trim() || null;
+    const dados = {
+      nome, cargo: $('eqCargo').value, situacao: sit, saida: sit === 'desligado' ? $('eqSaida').value : null,
+      inicio_teste: $('eqTeste').value || null, admissao: $('eqAdm').value || null, venc_experiencia: $('eqVenc').value || null, prorrogacao: $('eqProrr').value || null,
+      nascimento: $('eqNasc').value || null, cpf: cpf || null, rg: n($('eqRg').value), rg_orgao: n($('eqRgOrg').value.toUpperCase()), rg_uf: rgUf || null,
+      telefone: fone || null, email: email || null, emerg_nome: n($('eqEmNome').value), emerg_tel: emTel || null, emerg_parentesco: $('eqEmPar').value || null,
+      alergias: n($('eqAlerg').value), tam_calca: $('eqCalca').value || null, tam_camiseta: $('eqCamis').value || null, tam_calcado: $('eqCalc').value || null, obs: n($('eqObs').value),
+    };
+    this.ocupado = true; $('eqBtn').disabled = true; $('eqBtn').textContent = 'Salvando…'; err('');
+    let id = this.edit, etapa = 'cadastro';
+    try {
+      id = await eqDb.salvar(id, dados);
+      this.edit = id;
+      if ((eu.admin || DEMO) && sal !== undefined && sal !== (this.sal[id] ?? null)) { etapa = 'salário'; await eqDb.salario(id, sal); }
+      etapa = 'arquivos';
+      if (this.fotoNova) { await eqDb.anexar(id, 'foto', await prepararImagem(this.fotoNova), 'Foto'); this.fotoNova = null; }
+      for (const [tipo, arqs] of Object.entries(this.fila)) {
+        while (arqs.length) { const a = arqs[0]; await eqDb.anexar(id, tipo, await prepararImagem(a), a.name); arqs.shift(); }
+      }
+      this.fila = {};
+      $('dlgEq').close();
+      aviso('Cadastro salvo.');
+      await this.carregar();
+    } catch (e) {
+      console.error(e);
+      const m = String(e.message || '');
+      err(e.code === '23505' ? 'Já existe alguém cadastrado com esse CPF.'
+        : etapa === 'arquivos' ? 'O cadastro foi salvo, mas um arquivo não subiu. Tente anexar de novo.' + (m ? ' (' + m + ')' : '')
+        : 'Não consegui salvar: ' + (m || 'erro desconhecido'));
+      if (etapa !== 'cadastro') { await this.carregar(); this.renderDocs(); }
+    } finally {
+      this.ocupado = false; $('eqBtn').disabled = false; $('eqBtn').textContent = 'Salvar';
+    }
+  },
+  async abrirDoc(docId) {
+    const d = this.docs.find((x) => String(x.id) === String(docId)); if (!d) return;
+    const w = window.open('', '_blank');
+    try {
+      const url = (await eqDb.links([d.caminho]))[d.caminho];
+      if (!url) throw new Error('sem link');
+      if (w) w.location.href = url; else location.href = url;
+    } catch (e) { if (w) w.close(); aviso(DEMO ? 'Na demonstração os arquivos de exemplo não abrem.' : 'Não consegui abrir o arquivo.'); }
+  },
+  async tirarDoc(docId) {
+    const d = this.docs.find((x) => String(x.id) === String(docId)); if (!d) return;
+    if (!confirm('Tirar este arquivo da pasta da pessoa? Ele será apagado.')) return;
+    try { await eqDb.tirarDoc(d); this.docs = this.docs.filter((x) => x !== d); if (DEMO) this.docs = eqDb.demo.docs.map((x) => ({ ...x })); this.renderDocs(); this.render(); aviso('Arquivo tirado.'); }
+    catch (e) { console.error(e); aviso('Não consegui tirar: ' + (e.message || '')); }
+  },
+  async apagar() {
+    const p = this.pessoas.find((x) => x.id === this.edit); if (!p) return;
+    if (!confirm(`Excluir de vez o cadastro de ${p.nome} e todos os documentos?\n\nIsso não tem volta. Se a pessoa saiu da empresa, use "Desligado" em vez de excluir.`)) return;
+    try { await eqDb.apagar(p.id); $('dlgEq').close(); aviso('Cadastro excluído.'); await this.carregar(); }
+    catch (e) { console.error(e); $('eqErr').textContent = 'Não consegui excluir: ' + (e.message || ''); }
+  },
+};
+(() => {
+  const opts = (l, vazio) => (vazio ? `<option value="">${vazio}</option>` : '') + l.map((x) => `<option>${esc(x)}</option>`).join('');
+  $('eqCargo').innerHTML = opts(EQ_CARGOS, 'Escolha…');
+  $('eqSit').innerHTML = Object.entries(EQ_SIT).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('eqEmPar').innerHTML = opts(EQ_PARENTESCO, '—');
+  $('eqCalca').innerHTML = opts(EQ_CALCA, '—'); $('eqCamis').innerHTML = opts(EQ_CAMISETA, '—'); $('eqCalc').innerHTML = opts(EQ_CALCADO, '—');
+})();
+$('eqNovo').addEventListener('click', () => eq.abrir(null));
+$('eqBusca').addEventListener('input', () => eq.render());
+$('eqDesl').addEventListener('change', () => eq.render());
+$('eqLista').addEventListener('click', (ev) => { const b = ev.target.closest('[data-eq]'); if (b) eq.abrir(Number(b.dataset.eq)); });
+$('eqSit').addEventListener('change', () => eq.sitMudou());
+$('eqCpf').addEventListener('blur', () => { const d = eqDig($('eqCpf').value); if (d.length === 11) $('eqCpf').value = eqCpf(d); });
+for (const c of ['eqFone', 'eqEmTel']) $(c).addEventListener('blur', () => { const d = eqDig($(c).value); if (d.length >= 10) $(c).value = eqTel(d); });
+$('eqFotoArq').addEventListener('change', (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) { eq.fotoNova = f; eq.renderFoto(); } });
+$('eqDocs').addEventListener('change', (ev) => {
+  const i = ev.target.closest('input[data-tipo]'); if (!i) return;
+  const t = EQ_DOCS.find((x) => x.id === i.dataset.tipo), arqs = [...i.files].filter((f) => f.size <= 15 * 1024 * 1024);
+  if (arqs.length < i.files.length) aviso('Arquivo grande demais (máximo 15 MB).');
+  i.value = '';
+  if (!arqs.length) return;
+  eq.fila[t.id] = t.varios ? [...(eq.fila[t.id] || []), ...arqs] : [arqs[0]];
+  eq.renderDocs();
+});
+$('eqDocs').addEventListener('click', (ev) => {
+  const a = ev.target.closest('[data-abrir]'), x = ev.target.closest('[data-tirar]'), f = ev.target.closest('[data-tirarfila]');
+  if (a) eq.abrirDoc(a.dataset.abrir);
+  else if (x) eq.tirarDoc(x.dataset.tirar);
+  else if (f) { const [t, i] = f.dataset.tirarfila.split(':'); eq.fila[t].splice(Number(i), 1); eq.renderDocs(); }
+});
+$('fEq').addEventListener('submit', (ev) => { ev.preventDefault(); eq.salvar(); });
+$('eqApagar').addEventListener('click', () => eq.apagar());
+
 // ================= SINO DE AVISOS + LOJAS NO iFOOD =================
 // O robô do PC da loja manda a situação de cada loja do iFood; o banco cria os avisos
 // (fechada no horário por 10 min / reaberta). Aqui: o sino no topo e o quadro na Sala iFood.
