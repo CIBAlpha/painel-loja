@@ -19,7 +19,7 @@
   const hoje = () => new Date().toLocaleDateString("sv-SE"); // AAAA-MM-DD
   // só manda "saiu para entrega" / "avaliação" se a mudança de situação foi há pouco
   const JANELA_MIN = 60;
-  let ocupado = false;
+  let ocupado = false, ocupadoDesde = 0;
 
   // ---------------- caixinha na tela (só informa; o trabalho é por trás) ----------------
   const painel = document.createElement("div");
@@ -298,8 +298,9 @@
 
   // ---------------- ciclo principal ----------------
   async function ciclo() {
-    if (ocupado) return;
-    ocupado = true;
+    // trava de segurança: um ciclo nunca segura o robô por mais de 5 min
+    if (ocupado && Date.now() - ocupadoDesde < 5 * 60000) return;
+    ocupado = true; ocupadoDesde = Date.now();
     try {
       if (location.hash.startsWith("#/home/order-display")) await store.set("vivo", Date.now()); // Painel: tela do Gestor aberta
       if (await store.get("pausado")) {
