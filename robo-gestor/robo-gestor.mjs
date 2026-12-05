@@ -21,7 +21,9 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '4.0.0';
+const VERSAO = '4.0.1';
+// cada vez que este programa liga, ganha uma marca nova; robô na tela com outra marca é de uma rodada anterior
+const SESSAO = Math.random().toString(36).slice(2);
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
 const PORTA = 9222;                 // porta de controle do Gestor
 const PORTA_TRAVA = 9333;           // impede dois robôs ao mesmo tempo
@@ -360,7 +362,8 @@ const CALCO = `
   window.__roboGestor = true;
   let seq = 0; const pend = {};
   window.__roboResp = (id, res) => { const p = pend[id]; if (p) { delete pend[id]; p(res); } };
-  const chamar = (msg) => new Promise((r) => { const id = ++seq; pend[id] = r; window.__roboNode(JSON.stringify({ id, msg })); });
+  // nunca espera para sempre: se o programa não responder em 30 s, segue com resposta vazia
+  const chamar = (msg) => new Promise((r) => { const id = ++seq; pend[id] = r; setTimeout(() => { if (pend[id]) { delete pend[id]; r(null); } }, 30000); try { window.__roboNode(JSON.stringify({ id, msg })); } catch (e) { delete pend[id]; r(null); } });
   const ouvintes = [];
   window.__roboMudou = (m) => ouvintes.forEach((f) => { try { f(m); } catch (e) {} });
   const cb = (f) => (v) => { if (typeof f === 'function') f(v); };
@@ -383,20 +386,21 @@ const CALCO = `
 
 let ultimoRecarregar = 0;
 async function injetarSePreciso() {
-  const estado = await avaliar(`JSON.stringify({ url: location.href, ja: !!window.__roboGestor, versao: window.__roboVersao || null })`);
-  const { url, ja, versao } = JSON.parse(estado);
+  const estado = await avaliar(`JSON.stringify({ url: location.href, ja: !!window.__roboGestor, versao: window.__roboVersao || null, sessao: window.__roboSessao || null })`);
+  const { url, ja, versao, sessao } = JSON.parse(estado);
   if (!url.startsWith(SITE)) return;
-  if (ja && versao === VERSAO) return;
+  if (ja && versao === VERSAO && sessao === SESSAO) return;
   if (ja) {
-    // a tela ainda tem o robô de uma versão antiga: recarrega a página uma vez para ele sair
-    if (Date.now() - ultimoRecarregar < 10 * 60000) return;
+    // a tela ainda tem o robô de outra versão ou de uma rodada anterior deste programa
+    // (ele pode ter ficado esperando uma resposta perdida): recarrega a página para trocar
+    if (Date.now() - ultimoRecarregar < 2 * 60000) return;
     ultimoRecarregar = Date.now();
-    log(`Trocando o robô do Gestor (versão ${versao || 'antiga'} -> ${VERSAO}): recarregando a página.`);
+    log(versao === VERSAO ? 'O robô da tela era de uma rodada anterior: recarregando a página do Gestor.' : `Trocando o robô do Gestor (versão ${versao || 'antiga'} -> ${VERSAO}): recarregando a página.`);
     await cdp('Page.reload', {});
     return;
   }
   const codigo = ler('config.js') + '\n' + CALCO + '\n' +
-    `window.__roboVersao = '${VERSAO}';\n(function (chrome) {\n${ler('robo.js')}\n})(window.__roboChrome);`;
+    `window.__roboVersao = '${VERSAO}'; window.__roboSessao = '${SESSAO}';\n(function (chrome) {\n${ler('robo.js')}\n})(window.__roboChrome);`;
   await avaliar(codigo);
   log('Robô colocado no Gestor (trabalha por trás, sem mexer na tela).');
 }
