@@ -1687,7 +1687,7 @@ begin
   on conflict (merchant_id) do nothing;
 
   create temp table if not exists _preparo (merchant_id text primary key, n int, desde timestamptz) on commit drop;
-  delete from _preparo;
+  delete from _preparo where true;   -- o Supabase recusa DELETE sem WHERE vindo da API
   insert into _preparo
   select l.merchant_id, coalesce(x.n, 0), case when coalesce(x.n, 0) > 0 then x.desde end
     from public.ifood_lojas l
