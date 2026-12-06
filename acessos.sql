@@ -1662,6 +1662,7 @@ grant execute on function public.ifood_resposta_resultado(uuid, text, boolean, t
 alter table public.ifood_lojas add column if not exists em_preparo    int;
 alter table public.ifood_lojas add column if not exists preparo_desde timestamptz;  -- pedido em preparo mais antigo
 alter table public.ifood_lojas add column if not exists preparo_em    timestamptz;  -- última contagem do robô
+alter table public.ifood_lojas add column if not exists preparo_pedidos jsonb;      -- [{p, c, prazo, desde, ag, quem}] (nome curto, sem telefone/endereço)
 create table if not exists public.ifood_preparo_hist (
   id          bigserial primary key,
   merchant_id text not null references public.ifood_lojas(merchant_id) on delete cascade,
@@ -1686,19 +1687,22 @@ begin
   select distinct i->>'merchant' from jsonb_array_elements(p_itens) i
   on conflict (merchant_id) do nothing;
 
-  create temp table if not exists _preparo (merchant_id text primary key, n int, desde timestamptz) on commit drop;
+  create temp table if not exists _preparo (merchant_id text primary key, n int, desde timestamptz, pedidos jsonb) on commit drop;
   delete from _preparo where true;   -- o Supabase recusa DELETE sem WHERE vindo da API
   insert into _preparo
-  select l.merchant_id, coalesce(x.n, 0), case when coalesce(x.n, 0) > 0 then x.desde end
+  select l.merchant_id, coalesce(x.n, 0), case when coalesce(x.n, 0) > 0 then x.desde end,
+         case when coalesce(x.n, 0) > 0 then x.pedidos else '[]'::jsonb end
     from public.ifood_lojas l
     left join (select i->>'merchant' as m, (i->>'n')::int as n,
-                      case when (i->>'desde') ~ '^\d{4}-\d\d-\d\dT[0-9:.]+Z$' then (i->>'desde')::timestamptz end as desde
+                      case when (i->>'desde') ~ '^\d{4}-\d\d-\d\dT[0-9:.]+Z$' then (i->>'desde')::timestamptz end as desde,
+                      case when jsonb_typeof(i->'pedidos') = 'array' and jsonb_array_length(i->'pedidos') <= 60
+                            and octet_length((i->'pedidos')::text) <= 20000 then i->'pedidos' end as pedidos
                  from jsonb_array_elements(p_itens) i) x on x.m = l.merchant_id;
 
   insert into public.ifood_preparo_hist (merchant_id, n)
   select p.merchant_id, p.n from _preparo p join public.ifood_lojas l using (merchant_id)
    where l.em_preparo is distinct from p.n;
-  update public.ifood_lojas l set em_preparo = p.n, preparo_desde = p.desde, preparo_em = now()
+  update public.ifood_lojas l set em_preparo = p.n, preparo_desde = p.desde, preparo_em = now(), preparo_pedidos = p.pedidos
     from _preparo p where p.merchant_id = l.merchant_id;
   delete from public.ifood_preparo_hist where em < now() - interval '90 days';
 end $$;

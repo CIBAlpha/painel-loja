@@ -223,16 +223,30 @@
   // Conta, por loja, os pedidos que estão na coluna "Em preparo" do Gestor (situação CONFIRMED).
   // Agendado que ainda não começou a ser preparado não entra.
   const quando = (x) => (typeof x === "number" ? x : Date.parse((x && x.__value) || x || "") || 0);
-  function contarPreparo(pedidos) {
+  // Também manda a lista (número, nome curto como no cartão "Felipe O." e o horário-limite da entrega),
+  // para o Painel mostrar o tempo de cada pedido igual ao Gestor. Nada de telefone ou endereço.
+  const nomeCurto = (n) => {
+    const p = String(n || "").trim().split(/\s+/).filter(Boolean);
+    if (!p.length) return "";
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+    return (cap(p[0]) + (p.length > 1 ? " " + p[p.length - 1].charAt(0).toUpperCase() + "." : "")).slice(0, 30);
+  };
+  const isoDe = (x) => { const t = quando(x); return t ? new Date(t).toISOString() : null; };
+  function contarPreparo(pedidos, agrupados) {
     const agora = Date.now(), r = {};
     for (const o of pedidos.values()) {
       if (o.isTest || o.currentStatus.value !== "CONFIRMED") continue;
       const ini = quando(o.preparationStartDateTime);
       if (o.isScheduled && ini > agora) continue;
-      const L = r[o.merchant.id] || (r[o.merchant.id] = { n: 0, desde: 0 });
+      const L = r[o.merchant.id] || (r[o.merchant.id] = { n: 0, desde: 0, pedidos: [] });
       L.n++;
       const t = quando(o.createdAt) || ini;
       if (t && (!L.desde || t < L.desde)) L.desde = t;
+      if (L.pedidos.length < 60) L.pedidos.push({
+        p: String(o.displayId), c: nomeCurto(o.customer && o.customer.name),
+        prazo: isoDe(o.delivery && o.delivery.deliveryDateTime), desde: isoDe(o.createdAt) || isoDe(o.preparationStartDateTime),
+        ag: !!(agrupados && agrupados.has(o.id)), quem: String((o.delivery && o.delivery.deliveredBy) || ""),
+      });
     }
     return r;
   }
@@ -332,7 +346,9 @@
       if (naTela) await store.set("vivo", Date.now()); // Painel: tela do Gestor aberta
       const vista = naTela ? varrer() : null;
       // quantos pedidos em preparo (vale mesmo com o robô pausado: é só leitura)
-      if (vista) chrome.runtime.sendMessage({ type: "preparo", lojas: contarPreparo(todosPedidos(vista)) });
+      // só conta com a coluna "Em preparo" já desenhada (logo depois de abrir, a lista ainda está vazia)
+      if (vista && document.querySelector('[data-testid="lane--preparation"]'))
+        chrome.runtime.sendMessage({ type: "preparo", lojas: contarPreparo(todosPedidos(vista), vista.agrupados) });
       if (await store.get("pausado")) {
         const b = (await store.get("batida")) || {};
         if (!b.pausado) await store.set("batida", { ts: b.ts || 0, pausado: true });

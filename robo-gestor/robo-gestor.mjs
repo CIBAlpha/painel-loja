@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '4.2.0';
+const VERSAO = '4.3.0';
 // cada vez que este programa liga, ganha uma marca nova; robô na tela com outra marca é de uma rodada anterior
 const SESSAO = Math.random().toString(36).slice(2);
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
@@ -227,16 +227,27 @@ async function situacaoLoja(loja, texto) {
 
 // ---------------- pedidos em preparo ----------------
 // A página conta, a cada ciclo, quantos pedidos estão "Em preparo" em cada loja (só leitura da memória
-// do Gestor). Aqui mandamos ao Painel quando o número muda ou, sem mudança, a cada 1 minuto.
+// do Gestor) e quais são. Aqui mandamos ao Painel quando a lista muda ou, sem mudança, a cada 1 minuto.
 let preparoUltimo = '', preparoEm = 0, preparoEnviando = false;
+const RE_ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
+function limparPedidos(l) {
+  return (Array.isArray(l) ? l : []).slice(0, 60).map((x) => ({
+    p: String(x && x.p || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 12),
+    c: String(x && x.c || '').replace(/[<>"'`]/g, '').slice(0, 30),
+    prazo: RE_ISO.test(x && x.prazo) ? x.prazo : null,
+    desde: RE_ISO.test(x && x.desde) ? x.desde : null,
+    ag: !!(x && x.ag),
+    quem: /^[A-Z_]{1,20}$/.test(x && x.quem) ? x.quem : '',
+  })).filter((x) => x.p);
+}
 async function preparo(lojas) {
   if (!lojas || typeof lojas !== 'object' || preparoEnviando) return;
   const itens = Object.entries(lojas)
     .filter(([id, v]) => /^[A-Za-z0-9-]{1,80}$/.test(id) && v && Number.isInteger(v.n) && v.n >= 0 && v.n < 1000)
     .slice(0, 20)
-    .map(([id, v]) => ({ merchant: id, n: v.n, desde: v.desde > 0 ? new Date(v.desde).toISOString() : null }))
+    .map(([id, v]) => ({ merchant: id, n: v.n, desde: v.desde > 0 ? new Date(v.desde).toISOString() : null, pedidos: limparPedidos(v.pedidos) }))
     .sort((a, b) => a.merchant.localeCompare(b.merchant));
-  const chave = JSON.stringify(itens.map((i) => [i.merchant, i.n]));
+  const chave = JSON.stringify(itens.map((i) => [i.merchant, i.n, i.pedidos.map((x) => x.p + x.prazo).sort()]));
   if (chave === preparoUltimo && Date.now() - preparoEm < 60000) return;
   const mudou = chave !== preparoUltimo;
   preparoEnviando = true;
