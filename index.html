@@ -510,6 +510,8 @@
     .os-top{flex-direction:column;align-items:stretch}
     .os-abas{display:grid;grid-template-columns:repeat(3,1fr)}
     .os-abas button{justify-content:center;padding:9px 6px}
+    .os-abas.sf-abas{display:flex}
+    .os-abas.sf-abas button{padding:9px 12px}
     .os-nova{width:100%}
     .os-kpis{grid-template-columns:1fr 1fr}
     .os-kpis .os-kpi:first-child{grid-column:1/-1}
@@ -778,6 +780,34 @@
   .pp-tempo.perto{background:#FFC24A;color:#3B2600}
   .pp-tempo.atraso{background:var(--red);color:#fff}
   .pp-tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:#DCEBFF;color:#0B4A99;margin-left:6px}
+  .sf-faixa{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .sf-kpi{font:inherit;color:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;min-width:0}
+  .sf-kpi:hover{border-color:var(--muted)}
+  .sf-kpi small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sf-kpi b{display:block;font:700 26px/1.15 var(--display);white-space:nowrap}
+  .sf-kpi em{display:block;font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sf-kpi.ruim{border-color:var(--red);background:var(--soft)} .sf-kpi.ruim b,.sf-kpi.ruim em{color:var(--red)}
+  .sf-kpi.ok b{color:var(--good)} .sf-kpi.meio b{color:var(--warn)}
+  .os-abas.sf-abas{display:flex;max-width:100%;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}
+  .os-abas.sf-abas button{white-space:nowrap;flex:none}
+  .sf-precisa{list-style:none;margin:10px 0 0;padding:0}
+  .sf-precisa li{border-top:1px solid var(--line)}
+  .sf-precisa li:first-child{border-top:0}
+  .sf-precisa button,.sf-precisa .sf-linha{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:10px 2px;cursor:pointer}
+  .sf-precisa .sf-linha{cursor:default;color:var(--muted)}
+  .sf-precisa button span:last-child{margin-left:auto;color:var(--muted)}
+  .sf-precisa i{font-style:normal;width:22px;text-align:center}
+  .sf-precisa .ruim{color:var(--red);font-weight:600}
+  .sf-tit{display:flex;align-items:center;gap:8px}
+  .sf-i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font:italic 700 13px Georgia,serif;cursor:pointer;padding:0;flex:none}
+  .sf-i[aria-expanded="true"]{background:var(--ink);color:var(--paper)}
+  .sp-hist{margin-top:10px} .sp-hist summary{cursor:pointer;color:var(--muted);font-size:14px}
+  @media (max-width:720px){
+    .sf-faixa{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+    .sf-kpi{padding:8px 10px;grid-column:span 2} .sf-kpi b{font-size:21px}
+    .sf-kpi:nth-child(4),.sf-kpi:nth-child(5){grid-column:span 3}
+    .pp-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
   .sp-loja{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
   .sp-loja + .sp-loja{margin-top:12px}
   .sp-topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -1086,34 +1116,46 @@
 
     <!-- ===== SALA iFOOD (robô de mensagens) ===== -->
     <div id="tabIfood" class="hidden">
+      <div class="sf-faixa" id="sfFaixa" aria-label="Resumo do iFood"></div>
+      <div class="os-abas sf-abas" role="tablist" aria-label="Partes da Sala iFood" id="sfAbas">
+        <button type="button" role="tab" data-sf="agora" aria-selected="true">Agora</button>
+        <button type="button" role="tab" data-sf="super" aria-selected="false">Meta Super</button>
+        <button type="button" role="tab" data-sf="chamados" aria-selected="false">Chamados</button>
+        <button type="button" role="tab" data-sf="avaliacoes" aria-selected="false">Avaliações</button>
+        <button type="button" role="tab" data-sf="robo" aria-selected="false">Robô e lojas</button>
+      </div>
+      <div class="sf-pane" data-pane="agora">
       <section class="panel" id="ppBox" style="margin-bottom:16px">
         <div class="meta-top" style="align-items:flex-end;flex-wrap:wrap;gap:8px">
-          <div><h2 style="margin:0">Pedidos em preparo agora</h2><p class="sub" style="margin:4px 0 0" id="ppSub">A coluna "Em preparo" do Gestor de Pedidos, atualizada a cada minuto.</p></div>
+          <div><h2 style="margin:0">Pedidos em preparo</h2><p class="sub" style="margin:4px 0 0" id="ppSub">A coluna "Em preparo" do Gestor de Pedidos, atualizada a cada minuto.</p></div>
           <button type="button" class="pp-lim" id="ppLim"></button>
         </div>
         <div class="pp-grade" id="ppGrade"><div class="pp-card sem"><small>Carregando…</small></div></div>
       </section>
+      <section class="panel" style="margin-bottom:16px">
+        <h2 style="margin:0">Precisa de você agora</h2>
+        <ul class="sf-precisa" id="sfPrecisa"><li class="empty">Carregando…</li></ul>
+      </section>
+      </div>
+      <div class="sf-pane hidden" data-pane="super">
       <section class="panel" id="spBox" style="margin-bottom:16px">
-        <h2 style="margin:0">Meta Super do iFood</h2>
-        <p class="sub" style="margin:4px 0 0">Para ser Super, os 3 pilares precisam estar no nível 5. O que mais pesa hoje são os <b>chamados</b>. Meta da loja: no máximo <b>2,4% dos pedidos com chamado</b> (o iFood aceita até 2,5%). Dados do iFood até ontem, lidos pelo robô a cada 3 horas.</p>
+        <h2 style="margin:0" class="sf-tit">Meta Super do iFood <button type="button" class="sf-i" aria-label="Explicação" aria-expanded="false">i</button></h2>
+        <p class="sub sf-dica hidden" style="margin:4px 0 0">Para ser Super, os 3 pilares precisam estar no nível 5. O que mais pesa hoje são os <b>chamados</b>. Meta da loja: no máximo <b>2,4% dos pedidos com chamado</b> (o iFood aceita até 2,5%). Dados do iFood até ontem, lidos pelo robô a cada 3 horas.</p>
         <div id="spLojas"><p class="sub">Carregando…</p></div>
       </section>
+      </div>
+      <div class="sf-pane hidden" data-pane="chamados">
       <section class="panel" id="chBox" style="margin-bottom:16px">
         <div class="meta-top" style="align-items:flex-end;flex-wrap:wrap;gap:8px">
-          <div><h2 style="margin:0">Chamados dos clientes</h2><p class="sub" style="margin:4px 0 0">Quando o cliente reclama no iFood de atraso ou de problema no pedido. O robô anota tudo o que o Gestor de Pedidos recebe.</p></div>
+          <div><h2 style="margin:0" class="sf-tit">Chamados dos clientes <button type="button" class="sf-i" aria-label="Explicação" aria-expanded="false">i</button></h2><p class="sub sf-dica hidden" style="margin:4px 0 0">Quando o cliente reclama no iFood de atraso ou de problema no pedido. O robô anota tudo o que o Gestor de Pedidos recebe.</p></div>
           <select id="chPer" aria-label="Período" style="width:auto;margin:0"><option value="1">Hoje</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select>
         </div>
         <div class="ch-resumo" id="chResumo"></div>
         <p class="ch-ifood" id="chIfood"></p>
         <ul class="ch-lista" id="chLista"><li class="empty">Carregando…</li></ul>
       </section>
-      <section class="panel" id="ilBox" style="margin-bottom:16px">
-        <h2>Lojas no iFood</h2>
-        <p class="sub">A situação que o Gestor de Pedidos recebe do iFood. Fechada dentro do horário por 10 minutos avisa no sino 🔔.</p>
-        <ul class="il-lista" id="ilLista"><li><div><small>Carregando…</small></div></li></ul>
-        <h3 class="il-h3">Fechamentos dentro do horário</h3>
-        <ul class="rlist" id="ilHist"></ul>
-      </section>
+      </div>
+      <div class="sf-pane hidden" data-pane="avaliacoes">
       <section class="panel" id="avBox" style="margin-bottom:16px">
         <div class="meta-top" style="align-items:flex-end;flex-wrap:wrap;gap:8px">
           <div><h2 style="margin:0">Avaliações dos clientes</h2><p class="sub" style="margin:4px 0 0" id="avSub"></p></div>
@@ -1129,6 +1171,8 @@
         <ul class="av-lista" id="avLista"><li class="empty">Carregando…</li></ul>
         <button class="btn-leve hidden" type="button" id="avMais" style="margin-top:10px">Mostrar mais</button>
       </section>
+      </div>
+      <div class="sf-pane hidden" data-pane="robo">
       <section class="panel rhero" id="rHero" data-e="nunca">
         <div class="rbot" aria-hidden="true"><svg viewBox="0 0 70 70"><line x1="35" y1="6" x2="35" y2="16" stroke="#6E6866" stroke-width="3"/><circle class="luz" cx="35" cy="6" r="5"/><rect x="12" y="16" width="46" height="36" rx="10" fill="#D9DEE3" stroke="#8B95A0" stroke-width="2.5"/><rect x="18" y="24" width="34" height="18" rx="6" fill="#2B2F36"/><circle class="olho" cx="28" cy="33" r="4"/><circle class="olho" cx="42" cy="33" r="4"/><rect x="20" y="52" width="30" height="16" rx="5" fill="#C8102E"/></svg></div>
         <div>
@@ -1151,10 +1195,11 @@
         <div class="panel" id="rErrosBox"><p>Erros</p><strong class="num" id="rErros">—</strong></div>
       </div>
 
+
       <section class="panel" style="margin-top:16px">
         <h2>Mensagens de hoje</h2>
-        <p class="sub">As mais recentes primeiro. Atualiza sozinho.</p>
         <ul class="rlist" id="rLista"><li><span></span><span class="empty">Carregando…</span><span></span></li></ul>
+        <button class="btn-leve hidden" type="button" id="rMais" style="margin-top:10px"></button>
       </section>
 
       <section class="panel rcon hidden" style="margin-top:16px" id="rCon">
@@ -1162,6 +1207,15 @@
         <p class="sub">Informações para conferir se o robô está conversando com o Painel.</p>
         <dl id="rConDl"></dl>
       </section>
+
+      <section class="panel" id="ilBox" style="margin-bottom:16px">
+        <h2 class="sf-tit">Lojas no iFood <button type="button" class="sf-i" aria-label="Explicação" aria-expanded="false">i</button></h2>
+        <p class="sub sf-dica hidden">A situação que o Gestor de Pedidos recebe do iFood. Fechada dentro do horário por 10 minutos avisa no sino 🔔.</p>
+        <ul class="il-lista" id="ilLista"><li><div><small>Carregando…</small></div></li></ul>
+        <h3 class="il-h3">Fechamentos dentro do horário</h3>
+        <ul class="rlist" id="ilHist"></ul>
+      </section>
+      </div>
     </div>
 
     <!-- ===== MERCADO (v2) ===== -->
@@ -2510,12 +2564,15 @@ const robo = {
     const erros = this.msgs.filter((x) => !x.ok).length;
     $('rErros').textContent = int(erros);
     $('rErrosBox').classList.toggle('erro', erros > 0);
-    $('rLista').innerHTML = this.msgs.length ? this.msgs.slice(0, 60).map((x) => {
+    const nMsg = this.verTodas ? 60 : 8;
+    $('rLista').innerHTML = this.msgs.length ? this.msgs.slice(0, nMsg).map((x) => {
       const tipo = x.tipo === 'rota' ? 'Saiu para entrega' : x.tipo === 'quase' ? 'Pedido quase pronto' : 'Pedido de avaliação';
       const tag = !x.ok ? '<span class="rtag falha">Erro</span>' : x.modo === 'teste' ? '<span class="rtag teste">Teste</span>' : `<span class="rtag ${x.tipo}">Enviada</span>`;
       const det = [x.pedido ? 'Pedido #' + x.pedido : '', x.loja || '', !x.ok && x.erro ? x.erro : ''].filter(Boolean).join(' · ');
       return `<li><time>${hhmm(x.enviado_em)}</time><div>${tipo}${det ? `<small>${esc(det)}</small>` : ''}</div>${tag}</li>`;
     }).join('') : '<li><span></span><span class="empty">Nenhuma mensagem hoje ainda.</span><span></span></li>';
+    $('rMais').classList.toggle('hidden', this.msgs.length <= 8);
+    $('rMais').textContent = this.verTodas ? 'Mostrar só as últimas' : `Ver todas as ${Math.min(this.msgs.length, 60)} de hoje`;
     $('rCon').classList.toggle('hidden', !eu.admin || DEMO);
     if (eu.admin && !DEMO) {
       const i = e?.info || {};
@@ -5498,9 +5555,10 @@ const ch = {
       const linhas = s.meses.map((m) => { const pct = m.pedidos ? (m.chamados / m.pedidos) * 100 : 0, n = this.nivelCh(pct);
         return `<tr><td>${nomeMes(m.mes)}${m.parcial ? ' <small class="sub">(até ontem)</small>' : ''}</td><td>${m.pedidos.toLocaleString('pt-BR')}</td><td>${m.chamados}</td><td>${m.pedidos ? pctTxt(pct) : '—'}</td><td class="sp-n${n}">${m.pedidos ? n : '—'}</td></tr>`; }).join('');
       return `<div class="sp-loja"><div class="sp-topo"><b style="font-size:16px">${esc(l.nome || 'Loja sem nome')}</b><span class="sp-nivel">${nv === 5 ? 'Super' : 'Nível ' + (nv || '?')}<small>de 5</small></span>${bolas}</div>
-        <div class="sp-pil">${pil}</div><p class="sub" style="margin:0">${esc(avTxt)} Vale sempre o pior dos 3 pilares.</p>${prox}${meta}${sem}
-        <table class="sp-tab"><thead><tr><th>Mês</th><th>Pedidos</th><th>Chamados da loja</th><th>%</th><th>Nível</th></tr></thead><tbody>${linhas}</tbody></table>
-        <p class="sub" style="margin:6px 0 0;font-size:12px">Atualizado ${idadeTxt(l.super_em)}. Faixas dos chamados: até 2,5% = Super · até 3% = 4 · até 4,5% = 3 · até 10% = 2.</p></div>`;
+        <div class="sp-pil">${pil}</div><p class="sub" style="margin:0">${esc(avTxt)}</p>${prox}${meta}${sem}
+        <details class="sp-hist"><summary>Ver histórico mês a mês</summary><table class="sp-tab"><thead><tr><th>Mês</th><th>Pedidos</th><th>Chamados da loja</th><th>%</th><th>Nível</th></tr></thead><tbody>${linhas}</tbody></table>
+        <p class="sub" style="margin:6px 0 0;font-size:12px">Faixas dos chamados: até 2,5% = Super · até 3% = 4 · até 4,5% = 3 · até 10% = 2.</p></details>
+        <p class="sub" style="margin:6px 0 0;font-size:12px">Atualizado ${idadeTxt(l.super_em)}.</p></div>`;
     }).join('');
   },
   render() {
@@ -5535,6 +5593,74 @@ const ch = {
   },
 };
 $('chPer').addEventListener('change', () => ch.render());
+
+// ================= SALA iFOOD: resumo no topo, abas e "Precisa de você agora" =================
+const sf = {
+  aba: localStorage.getItem('sfAba') || 'agora', _t: null,
+  ir(aba) {
+    if (!document.querySelector(`#tabIfood [data-pane="${aba}"]`)) aba = 'agora';
+    this.aba = aba; localStorage.setItem('sfAba', aba);
+    document.querySelectorAll('#tabIfood .sf-pane').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== aba));
+    document.querySelectorAll('#sfAbas [data-sf]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sf === aba)));
+  },
+  agendar() { clearTimeout(this._t); this._t = setTimeout(() => { try { this.render(); } catch (e) { console.error(e); } }, 60); },
+  render() {
+    const agora = Date.now(), hoje = isoSP(new Date());
+    const fresco = (l) => l.preparo_em && agora - new Date(l.preparo_em).getTime() < 5 * 60e3;
+    const ativas = (l) => !(l.codigos || []).some((c) => /churn/.test(c));
+    // em preparo
+    const lp = pp.lojas.filter((l) => fresco(l) && ativas(l));
+    const atrasoDe = (l) => (Array.isArray(l.preparo_pedidos) ? l.preparo_pedidos : []).filter((x) => x.prazo && new Date(x.prazo).getTime() < agora).length;
+    const totPrep = lp.reduce((s, l) => s + (l.em_preparo || 0), 0), totAtr = lp.reduce((s, l) => s + atrasoDe(l), 0);
+    const altoPrep = lp.some((l) => (l.em_preparo || 0) >= pp.limite());
+    // chamados
+    const chHoje = ch.lista.filter((c) => c.aberto_em && isoSP(new Date(c.aberto_em)) === hoje && c.situacao !== 'registrado');
+    const gestorHoje = ch.lojas.filter((l) => l.chamados_resumo && l.chamados_resumo_em && isoSP(new Date(l.chamados_resumo_em)) === hoje).reduce((s, l) => s + (l.chamados_resumo.total || 0), 0);
+    const nCh = Math.max(chHoje.length, gestorHoje);
+    const abertos = ch.lista.filter((c) => (!c.situacao || c.situacao === 'aberto') && c.prazo_resposta && new Date(c.prazo_resposta).getTime() > agora);
+    // super: a loja com mais pedidos
+    const sup = ch.lojas.filter((l) => l.super && ativas(l)).sort((a, b) => ((b.super.avaliado || {}).pedidos || 0) - ((a.super.avaliado || {}).pedidos || 0))[0];
+    const nv = sup ? sup.super.nivel : null;
+    // avaliações (7 dias)
+    const a7 = av.lista.filter((a) => a.avaliada_em && agora - new Date(a.avaliada_em).getTime() < 7 * 864e5);
+    const media = a7.length ? a7.reduce((s, a) => s + a.nota, 0) / a7.length : null;
+    const ruinsSemResp = a7.filter((a) => a.nota <= 3 && avAberta(a)).length;
+    // robô
+    const re = $('rHero').dataset.e || '', robTxt = { ok: 'Ligado', teste: 'Modo teste', semsinal: 'Parado', semaba: 'Gestor fechado', desligado: 'Desligado', nunca: '—' }[re] || ($('rEstado').textContent || '—').slice(0, 18);
+    const robRuim = re === 'semsinal' || re === 'semaba';
+    const k = (ir, cls, rot, val, sub) => `<button type="button" class="sf-kpi ${cls}" data-ir="${ir}"><small>${esc(rot)}</small><b>${esc(val)}</b>${sub ? `<em>${esc(sub)}</em>` : '<em>&nbsp;</em>'}</button>`;
+    $('sfFaixa').innerHTML = [
+      k('agora', totAtr || altoPrep ? 'ruim' : '', 'Em preparo', lp.length ? String(totPrep) : '—', totAtr ? `${totAtr} atrasado${totAtr > 1 ? 's' : ''}` : lp.length ? 'nenhum atrasado' : 'sem contagem'),
+      k('chamados', abertos.length ? 'ruim' : '', 'Chamados hoje', String(nCh), abertos.length ? `${abertos.length} esperando resposta` : nCh ? 'todos respondidos' : 'nenhum'),
+      k('super', nv === 5 ? 'ok' : nv ? 'meio' : '', 'Nível Super', nv ? (nv === 5 ? 'Super' : `${nv} de 5`) : '—', sup ? sup.nome || '' : ''),
+      k('avaliacoes', ruinsSemResp ? 'ruim' : media >= 4.7 ? 'ok' : '', 'Nota (7 dias)', media ? media.toFixed(1).replace('.', ',') : '—', ruinsSemResp ? `${ruinsSemResp} ruim sem resposta` : `${a7.length} avaliações`),
+      k('robo', robRuim ? 'ruim' : re === 'ok' ? 'ok' : '', 'Robô', robTxt, ''),
+    ].join('');
+    // precisa de você agora
+    const it = [];
+    for (const c of abertos) it.push(`<li><button type="button" data-ir="chamados"><i>📞</i><span class="ruim">Chamado ${c.tipo === 'atraso' ? 'de atraso' : 'de problema no pedido'}${c.pedido ? ' · #' + esc(c.pedido) : ''} · responder até ${hhmm(c.prazo_resposta)}</span><span>›</span></button></li>`);
+    for (const l of lp) { const n = atrasoDe(l); if (n) it.push(`<li><button type="button" data-pp="${esc(l.merchant_id)}"><i>⏰</i><span class="ruim">${n} pedido${n > 1 ? 's' : ''} atrasado${n > 1 ? 's' : ''} · ${esc(l.nome || 'Loja')}</span><span>›</span></button></li>`); }
+    const fechadas = sino.lojas.filter((l) => il.situacao(l) === 'fechada');
+    for (const l of fechadas) it.push(`<li><button type="button" data-ir="robo"><i>🔴</i><span class="ruim">${esc(l.nome || 'Loja')} fechada no iFood${l.fechada_desde ? ' desde ' + hhmm(l.fechada_desde) : ''}</span><span>›</span></button></li>`);
+    if (ruinsSemResp) it.push(`<li><button type="button" data-ir="avaliacoes" data-avf="aguard"><i>⭐</i><span>${ruinsSemResp} avaliaç${ruinsSemResp > 1 ? 'ões' : 'ão'} com nota ≤ 3 sem resposta</span><span>›</span></button></li>`);
+    if (robRuim) it.push(`<li><button type="button" data-ir="robo"><i>🤖</i><span class="ruim">Robô: ${esc($('rEstado').textContent || 'sem sinal')}</span><span>›</span></button></li>`);
+    if (!it.length) it.push('<li><span class="sf-linha"><i>✅</i><span>Tudo em dia. Nada esperando por você.</span></span></li>');
+    if (!fechadas.length && sino.lojas.length) it.push('<li><span class="sf-linha"><i>🟢</i><span>Lojas: nenhuma fechada dentro do horário</span></span></li>');
+    $('sfPrecisa').innerHTML = it.join('');
+  },
+};
+$('rMais').addEventListener('click', () => { robo.verTodas = !robo.verTodas; robo.render(); });
+$('sfAbas').addEventListener('click', (ev) => { const b = ev.target.closest('[data-sf]'); if (b) sf.ir(b.dataset.sf); });
+$('tabIfood').addEventListener('click', (ev) => {
+  const i = ev.target.closest('.sf-i');
+  if (i) { const d = i.closest('section').querySelector('.sf-dica'); if (d) { d.classList.toggle('hidden'); i.setAttribute('aria-expanded', String(!d.classList.contains('hidden'))); } return; }
+  const p = ev.target.closest('#sfPrecisa [data-pp]'); if (p) { pp.abrir(p.dataset.pp); return; }
+  const b = ev.target.closest('#sfFaixa [data-ir], #sfPrecisa [data-ir]'); if (!b) return;
+  sf.ir(b.dataset.ir);
+  if (b.dataset.avf) { const f = document.querySelector(`#avFiltros [data-avf="${b.dataset.avf}"]`); if (f) f.click(); }
+  $('sfAbas').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+sf.ir(sf.aba);
 
 // ================= PEDIDOS EM PREPARO (iFood) =================
 // O robô do PC da loja conta os pedidos da coluna "Em preparo" do Gestor e manda a cada minuto.
@@ -5608,6 +5734,7 @@ const pp = {
     }).join('') : '<li><div><small>Nenhum pedido em preparo agora.</small></div></li>';
   },
 };
+for (const m of [pp, ch, av, il, robo]) { const r = m.render; m.render = function (...a) { const x = r.apply(this, a); sf.agendar(); return x; }; }
 $('ppGrade').addEventListener('click', (ev) => { const b = ev.target.closest('[data-pp]'); if (b) pp.abrir(b.dataset.pp); });
 setInterval(() => { if ($('dlgPP').open) pp.desenharLista(); }, 15000);
 $('ppLim').addEventListener('click', () => {
