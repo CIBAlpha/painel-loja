@@ -1708,3 +1708,90 @@ begin
 end $$;
 revoke all on function public.ifood_preparo_gravar(uuid, jsonb) from public, authenticated;
 grant execute on function public.ifood_preparo_gravar(uuid, jsonb) to anon;
+
+-- =====================================================================
+-- 22) Chamados dos clientes no iFood (guia "ifood")
+--    * O robô de mensagens lê, a cada 30 s, os chamados que o Gestor de Pedidos recebe do iFood
+--      (cliente reclamou de atraso ou de problema no pedido), a resposta da loja e o resultado,
+--      e o resumo do dia que o iFood manda (total, respondidos, ignorados). Só leitura do Gestor.
+--    * Chamado novo avisa no sino. Fica guardado 1 ano (indicador de chamados do Super iFood).
+-- =====================================================================
+create table if not exists public.ifood_chamados (
+  id             text primary key check (id ~ '^[A-Za-z0-9-]{1,80}$'),
+  merchant_id    text not null references public.ifood_lojas(merchant_id) on delete cascade,
+  pedido         text,
+  aberto_em      timestamptz,
+  prazo_resposta timestamptz,
+  acao           text,
+  tipo_hs        text,
+  grupo          text,
+  tipo           text not null default 'pedido' check (tipo in ('atraso', 'pedido')),
+  mensagem       text,
+  resposta       text,
+  situacao       text,
+  resultado      text,
+  visto_em       timestamptz not null default now(),
+  criado_em      timestamptz not null default now()
+);
+create index if not exists ifood_chamados_idx on public.ifood_chamados (aberto_em desc);
+alter table public.ifood_chamados enable row level security;
+drop policy if exists "guia ifood" on public.ifood_chamados;
+create policy "guia ifood" on public.ifood_chamados for select to authenticated using (public.tenho_guia('ifood'));
+alter table public.ifood_lojas add column if not exists chamados_resumo    jsonb;
+alter table public.ifood_lojas add column if not exists chamados_resumo_em timestamptz;
+
+create or replace function public.ifood_chamados_gravar(p_chave uuid, p_itens jsonb, p_resumos jsonb default '[]')
+returns int language plpgsql security definer set search_path = public as $$
+declare i jsonb; novos int := 0; ja boolean; v_nome text; ped text; aberto timestamptz;
+begin
+  if not exists (select 1 from public.robo_ifood_chave where id = 1 and chave = p_chave) then raise exception 'Chave do robô inválida'; end if;
+  if p_itens is null or jsonb_typeof(p_itens) <> 'array' or jsonb_array_length(p_itens) > 50 then raise exception 'Lista inválida'; end if;
+  for i in select * from jsonb_array_elements(p_itens) loop
+    continue when coalesce(i->>'id', '') !~ '^[A-Za-z0-9-]{1,80}$' or coalesce(i->>'loja', '') !~ '^[A-Za-z0-9-]{1,80}$';
+    insert into public.ifood_lojas (merchant_id) values (i->>'loja') on conflict (merchant_id) do nothing;
+    aberto := case when (i->>'aberto') ~ '^\d{4}-\d\d-\d\dT[0-9:.]+Z$' then (i->>'aberto')::timestamptz end;
+    ped := nullif(left(regexp_replace(coalesce(i->>'pedido', ''), '[^0-9A-Za-z-]', '', 'g'), 12), '');
+    ja := exists (select 1 from public.ifood_chamados where id = i->>'id');
+    insert into public.ifood_chamados as c (id, merchant_id, pedido, aberto_em, prazo_resposta, acao, tipo_hs, grupo, tipo, mensagem, resposta, situacao, resultado)
+    values (i->>'id', i->>'loja', ped, aberto,
+      case when (i->>'prazo') ~ '^\d{4}-\d\d-\d\dT[0-9:.]+Z$' then (i->>'prazo')::timestamptz end,
+      nullif(left(i->>'acao', 40), ''), nullif(left(i->>'tipoHs', 60), ''), nullif(left(i->>'grupo', 60), ''),
+      case when i->>'tipo' = 'atraso' then 'atraso' else 'pedido' end,
+      nullif(left(i->>'msg', 400), ''), nullif(left(i->>'resposta', 120), ''), nullif(left(i->>'situacao', 40), ''), nullif(left(i->>'resultado', 200), ''))
+    on conflict (id) do update set
+      pedido = coalesce(excluded.pedido, c.pedido), aberto_em = coalesce(c.aberto_em, excluded.aberto_em),
+      prazo_resposta = coalesce(excluded.prazo_resposta, c.prazo_resposta), acao = coalesce(excluded.acao, c.acao),
+      tipo_hs = coalesce(excluded.tipo_hs, c.tipo_hs), grupo = coalesce(excluded.grupo, c.grupo), tipo = excluded.tipo,
+      mensagem = coalesce(excluded.mensagem, c.mensagem), resposta = coalesce(excluded.resposta, c.resposta),
+      -- "aberto" que chega depois de já ter resposta (memória do Gestor recarregada) não apaga o andamento
+      situacao = case when excluded.situacao = 'aberto' and c.situacao is not null and c.situacao <> 'aberto' then c.situacao else coalesce(excluded.situacao, c.situacao) end,
+      resultado = coalesce(excluded.resultado, c.resultado), visto_em = now();
+    if not ja then
+      novos := novos + 1;
+      if aberto is null or aberto > now() - interval '6 hours' then
+        select coalesce(nome, 'Loja do iFood') into v_nome from public.ifood_lojas where merchant_id = i->>'loja';
+        insert into public.avisos (guia, tipo, titulo, texto, chave)
+        values ('ifood', 'ifood_chamado',
+          left('📞 Chamado ' || case when i->>'tipo' = 'atraso' then 'de atraso' else 'de problema no pedido' end || coalesce(' · pedido #' || ped, '') || ' · ' || coalesce(v_nome, 'Loja do iFood'), 120),
+          left(coalesce('Cliente: "' || nullif(trim(i->>'msg'), '') || '"', 'Cliente abriu chamado no iFood.') || ' Responda pelo Gestor de Pedidos.', 400),
+          'chamado-' || (i->>'id'))
+        on conflict (chave) do nothing;
+      end if;
+    end if;
+  end loop;
+  if p_resumos is not null and jsonb_typeof(p_resumos) = 'array' then
+    for i in select * from jsonb_array_elements(p_resumos) limit 20 loop
+      continue when coalesce(i->>'merchant', '') !~ '^[A-Za-z0-9-]{1,80}$';
+      update public.ifood_lojas set chamados_resumo = jsonb_build_object(
+          'total', least(greatest(coalesce((i->>'total')::int, 0), 0), 9999), 'respondidos', least(greatest(coalesce((i->>'respondidos')::int, 0), 0), 9999),
+          'ignorados', least(greatest(coalesce((i->>'ignorados')::int, 0), 0), 9999), 'abertos', least(greatest(coalesce((i->>'abertos')::int, 0), 0), 9999),
+          'abertos_atraso', least(greatest(coalesce((i->>'abertos_atraso')::int, 0), 0), 9999)),
+        chamados_resumo_em = now()
+       where merchant_id = i->>'merchant';
+    end loop;
+  end if;
+  delete from public.ifood_chamados where criado_em < now() - interval '365 days';
+  return novos;
+end $$;
+revoke all on function public.ifood_chamados_gravar(uuid, jsonb, jsonb) from public, authenticated;
+grant execute on function public.ifood_chamados_gravar(uuid, jsonb, jsonb) to anon;

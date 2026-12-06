@@ -778,6 +778,24 @@
   .pp-tempo.perto{background:#FFC24A;color:#3B2600}
   .pp-tempo.atraso{background:var(--red);color:#fff}
   .pp-tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:#DCEBFF;color:#0B4A99;margin-left:6px}
+  .ch-resumo{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+  .ch-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .ch-box b{display:block;font:700 28px/1.1 var(--display)}
+  .ch-box small{color:var(--muted);font-size:13px}
+  .ch-box.ruim b{color:var(--red)}
+  .ch-ifood{font-size:13px;color:var(--muted);margin:0 0 10px}
+  .ch-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .ch-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .ch-item.aberto{border-color:var(--red);background:var(--soft)}
+  .ch-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ch-top b{font:700 18px var(--display)}
+  .ch-tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+  .ch-tag.atraso{background:#FFE1C2;color:#8A3B00}
+  .ch-tag.pedido{background:#E9DDFF;color:#4B2A99}
+  .ch-quando{color:var(--muted);font-size:13px;margin-left:auto}
+  .ch-msg{margin:6px 0 0;font-style:italic;overflow-wrap:anywhere}
+  .ch-resp{margin:6px 0 0;font-size:14px}
+  .ch-resp.ok{color:var(--good)} .ch-resp.ruim{color:var(--red);font-weight:600}
   .il-h3{font:600 15px var(--body);margin:18px 0 4px}
   .eq-alertas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}
   .eq-alerta{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:14px}
@@ -1051,6 +1069,15 @@
           <button type="button" class="pp-lim" id="ppLim"></button>
         </div>
         <div class="pp-grade" id="ppGrade"><div class="pp-card sem"><small>Carregando…</small></div></div>
+      </section>
+      <section class="panel" id="chBox" style="margin-bottom:16px">
+        <div class="meta-top" style="align-items:flex-end;flex-wrap:wrap;gap:8px">
+          <div><h2 style="margin:0">Chamados dos clientes</h2><p class="sub" style="margin:4px 0 0">Quando o cliente reclama no iFood de atraso ou de problema no pedido. O robô anota tudo o que o Gestor de Pedidos recebe.</p></div>
+          <select id="chPer" aria-label="Período" style="width:auto;margin:0"><option value="1">Hoje</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select>
+        </div>
+        <div class="ch-resumo" id="chResumo"></div>
+        <p class="ch-ifood" id="chIfood"></p>
+        <ul class="ch-lista" id="chLista"><li class="empty">Carregando…</li></ul>
       </section>
       <section class="panel" id="ilBox" style="margin-bottom:16px">
         <h2>Lojas no iFood</h2>
@@ -2147,7 +2174,7 @@ function atualizarAba() {
   if (abaAtual === 'vendas') carregar().catch((e) => { setStatus('bad', 'Não foi possível carregar os dados'); console.error(e); });
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.carregar();
-  else if (abaAtual === 'ifood') { robo.carregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); pp.carregar().catch(console.error); }
+  else if (abaAtual === 'ifood') { robo.carregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); pp.carregar().catch(console.error); ch.carregar().catch(console.error); }
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
   else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
   else if (abaAtual === 'os') os.carregar();
@@ -5365,6 +5392,64 @@ const il = {
 };
 $('ilLista').addEventListener('click', (ev) => { const b = ev.target.closest('.il-nome'); if (b) il.nomear(b.dataset.m); });
 
+// ================= CHAMADOS DOS CLIENTES (iFood) =================
+const ch = {
+  lista: [], lojas: [], _t: null,
+  async carregar() {
+    if (DEMO) {
+      const ag = Date.now(), iso = (m) => new Date(ag - m * 60e3).toISOString();
+      this.lista = [
+        { id: 'd1', merchant_id: 'demo-cib', pedido: '1011', aberto_em: iso(35), prazo_resposta: iso(30), tipo: 'atraso', mensagem: 'O pedido está atrasado. Quero uma nova previsão de entrega.', resposta: 'Loja pediu +10 min (muitos pedidos)', situacao: 'cliente aceitou', resultado: 'Cliente aceitou a nova previsão de entrega do pedido #1011' },
+        { id: 'd2', merchant_id: 'demo-cib', pedido: '2870', aberto_em: iso(3), prazo_resposta: iso(-2), tipo: 'pedido', mensagem: 'Veio faltando o rolinho primavera.', resposta: null, situacao: 'aberto', resultado: null },
+        { id: 'd3', merchant_id: 'demo-gokei', pedido: '3301', aberto_em: iso(140), prazo_resposta: iso(135), tipo: 'atraso', mensagem: 'O pedido está atrasado. Quero uma nova previsão de entrega.', resposta: null, situacao: 'aberto', resultado: null },
+      ];
+      this.lojas = [{ merchant_id: 'demo-cib', nome: 'China in Box', chamados_resumo: { total: 6, respondidos: 5, ignorados: 1, abertos: 0 }, chamados_resumo_em: iso(1) }];
+    } else {
+      const desde = new Date(Date.now() - 31 * 864e5).toISOString();
+      const [c, l] = await Promise.all([
+        sb.from('ifood_chamados').select('id,merchant_id,pedido,aberto_em,prazo_resposta,tipo,mensagem,resposta,situacao,resultado').gte('aberto_em', desde).order('aberto_em', { ascending: false }).limit(500),
+        sb.from('ifood_lojas').select('merchant_id,nome,chamados_resumo,chamados_resumo_em'),
+      ]);
+      if (c.error) { console.error(c.error); $('chLista').innerHTML = `<li class="empty">${/relation|does not exist|schema cache/.test(c.error.message || '') ? 'Falta preparar o banco de dados (passo do administrador).' : 'Não consegui carregar os chamados.'}</li>`; return; }
+      this.lista = c.data || []; this.lojas = l.error ? [] : (l.data || []);
+    }
+    this.render();
+    clearTimeout(this._t);
+    this._t = setTimeout(() => { if (appAberto() && abaAtual === 'ifood' && !document.hidden) this.carregar().catch(console.error); }, 60000);
+  },
+  nome(id) { return this.lojas.find((x) => x.merchant_id === id)?.nome || il.nome(id); },
+  render() {
+    const dias = Number($('chPer').value || 1);
+    const ini = dias === 1 ? new Date(isoSP(new Date()) + 'T00:00:00-03:00').getTime() : Date.now() - dias * 864e5;
+    const L = this.lista.filter((c) => c.aberto_em && new Date(c.aberto_em).getTime() >= ini);
+    const atraso = L.filter((c) => c.tipo === 'atraso').length, pedido = L.length - atraso;
+    const semResp = L.filter((c) => (!c.situacao || c.situacao === 'aberto') && c.prazo_resposta && new Date(c.prazo_resposta).getTime() < Date.now()).length;
+    const per = dias === 1 ? 'hoje' : `em ${dias} dias`;
+    $('chResumo').innerHTML = [
+      [L.length, `chamado${L.length === 1 ? '' : 's'} ${per}`, L.length > 0],
+      [atraso, 'de atraso', atraso > 0],
+      [pedido, 'de problema no pedido', pedido > 0],
+      [semResp, 'sem resposta da loja', semResp > 0],
+    ].map(([n, txt, ruim]) => `<div class="ch-box ${ruim ? 'ruim' : ''}"><b>${n}</b><small>${esc(txt)}</small></div>`).join('');
+    const hoje = isoSP(new Date());
+    const res = this.lojas.filter((l) => l.chamados_resumo && l.chamados_resumo_em && isoSP(new Date(l.chamados_resumo_em)) === hoje && l.chamados_resumo.total > 0);
+    $('chIfood').textContent = res.length ? 'Resumo do iFood: ' + res.map((l) => { const r = l.chamados_resumo; return `${l.nome || 'Loja'}: ${r.total} chamado${r.total === 1 ? '' : 's'} (${r.respondidos} respondido${r.respondidos === 1 ? '' : 's'}, ${r.ignorados} ignorado${r.ignorados === 1 ? '' : 's'}${r.abertos ? `, ${r.abertos} aberto${r.abertos === 1 ? '' : 's'} agora` : ''})`; }).join(' · ') : '';
+    $('chLista').innerHTML = L.length ? L.map((c) => {
+      const aberto = !c.situacao || c.situacao === 'aberto';
+      const prazo = c.prazo_resposta ? new Date(c.prazo_resposta).getTime() : 0;
+      const vencido = aberto && prazo && prazo < Date.now();
+      const dia = isoSP(new Date(c.aberto_em)) === hoje ? '' : new Date(c.aberto_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }) + ' ';
+      let resp;
+      if (aberto && !vencido) resp = `<p class="ch-resp ruim">⏳ Responda no Gestor${prazo ? ' até ' + hhmm(c.prazo_resposta) : ''}</p>`;
+      else if (vencido) resp = '<p class="ch-resp ruim">⚠ Sem resposta da loja no prazo</p>';
+      else resp = `<p class="ch-resp ${/aceitou/.test(c.situacao || '') ? 'ok' : ''}">${esc([c.resposta, c.resultado || c.situacao].filter(Boolean).join(' → '))}</p>`;
+      return `<li class="ch-item ${aberto && !vencido ? 'aberto' : ''}"><div class="ch-top">${c.pedido ? `<b>#${esc(c.pedido)}</b>` : ''}<span class="ch-tag ${c.tipo === 'atraso' ? 'atraso' : 'pedido'}">${c.tipo === 'atraso' ? 'Atraso' : 'Problema no pedido'}</span><small>${esc(this.nome(c.merchant_id))}</small><span class="ch-quando">${esc(dia + hhmm(c.aberto_em))}</span></div>
+        ${c.mensagem ? `<p class="ch-msg">"${esc(c.mensagem)}"</p>` : ''}${resp}</li>`;
+    }).join('') : `<li class="empty">${dias === 1 ? 'Nenhum chamado hoje. 🎉' : 'Nenhum chamado no período.'}</li>`;
+  },
+};
+$('chPer').addEventListener('change', () => ch.render());
+
 // ================= PEDIDOS EM PREPARO (iFood) =================
 // O robô do PC da loja conta os pedidos da coluna "Em preparo" do Gestor e manda a cada minuto.
 const pp = {
@@ -5538,7 +5623,7 @@ setInterval(() => {
   if (abaAtual === 'vendas') carregar().catch(console.error);
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
-  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); pp.carregar().catch(console.error); }
+  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); pp.carregar().catch(console.error); ch.carregar().catch(console.error); }
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
 }, 120000);
 document.addEventListener('visibilitychange', () => {
@@ -5546,7 +5631,7 @@ document.addEventListener('visibilitychange', () => {
   if (abaAtual === 'vendas') carregar().catch(console.error);
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
-  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); pp.carregar().catch(console.error); }
+  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); pp.carregar().catch(console.error); ch.carregar().catch(console.error); }
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
 });
 // ---------- Aplicativo instalável ----------
