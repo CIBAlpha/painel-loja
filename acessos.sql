@@ -1652,3 +1652,55 @@ begin
 end $$;
 revoke all on function public.ifood_resposta_resultado(uuid, text, boolean, text, text, text) from public, authenticated;
 grant execute on function public.ifood_resposta_resultado(uuid, text, boolean, text, text, text) to anon;
+
+-- =====================================================================
+-- 21) Pedidos em preparo no iFood (guia "ifood")
+--    * O robô de mensagens conta, por loja, os pedidos da coluna "Em preparo" do Gestor de Pedidos
+--      (só leitura da memória do Gestor) e manda aqui quando o número muda ou a cada 1 minuto.
+--    * Loja que não veio na lista = 0 em preparo. Cada mudança fica no histórico (pico do dia).
+-- =====================================================================
+alter table public.ifood_lojas add column if not exists em_preparo    int;
+alter table public.ifood_lojas add column if not exists preparo_desde timestamptz;  -- pedido em preparo mais antigo
+alter table public.ifood_lojas add column if not exists preparo_em    timestamptz;  -- última contagem do robô
+create table if not exists public.ifood_preparo_hist (
+  id          bigserial primary key,
+  merchant_id text not null references public.ifood_lojas(merchant_id) on delete cascade,
+  em          timestamptz not null default now(),
+  n           int not null check (n between 0 and 999)
+);
+create index if not exists ifood_preparo_hist_idx on public.ifood_preparo_hist (em desc);
+alter table public.ifood_preparo_hist enable row level security;
+drop policy if exists "guia ifood" on public.ifood_preparo_hist;
+create policy "guia ifood" on public.ifood_preparo_hist for select to authenticated using (public.tenho_guia('ifood'));
+
+create or replace function public.ifood_preparo_gravar(p_chave uuid, p_itens jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.robo_ifood_chave where id = 1 and chave = p_chave) then raise exception 'Chave do robô inválida'; end if;
+  if p_itens is null or jsonb_typeof(p_itens) <> 'array' or jsonb_array_length(p_itens) > 20 then raise exception 'Lista inválida'; end if;
+  if exists (select 1 from jsonb_array_elements(p_itens) i
+              where coalesce(i->>'merchant', '') !~ '^[A-Za-z0-9-]{1,80}$' or coalesce(i->>'n', '') !~ '^\d{1,3}$') then
+    raise exception 'Lista inválida';
+  end if;
+  insert into public.ifood_lojas (merchant_id)
+  select distinct i->>'merchant' from jsonb_array_elements(p_itens) i
+  on conflict (merchant_id) do nothing;
+
+  create temp table if not exists _preparo (merchant_id text primary key, n int, desde timestamptz) on commit drop;
+  delete from _preparo;
+  insert into _preparo
+  select l.merchant_id, coalesce(x.n, 0), case when coalesce(x.n, 0) > 0 then x.desde end
+    from public.ifood_lojas l
+    left join (select i->>'merchant' as m, (i->>'n')::int as n,
+                      case when (i->>'desde') ~ '^\d{4}-\d\d-\d\dT[0-9:.]+Z$' then (i->>'desde')::timestamptz end as desde
+                 from jsonb_array_elements(p_itens) i) x on x.m = l.merchant_id;
+
+  insert into public.ifood_preparo_hist (merchant_id, n)
+  select p.merchant_id, p.n from _preparo p join public.ifood_lojas l using (merchant_id)
+   where l.em_preparo is distinct from p.n;
+  update public.ifood_lojas l set em_preparo = p.n, preparo_desde = p.desde, preparo_em = now()
+    from _preparo p where p.merchant_id = l.merchant_id;
+  delete from public.ifood_preparo_hist where em < now() - interval '90 days';
+end $$;
+revoke all on function public.ifood_preparo_gravar(uuid, jsonb) from public, authenticated;
+grant execute on function public.ifood_preparo_gravar(uuid, jsonb) to anon;

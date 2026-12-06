@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '4.0.1';
+const VERSAO = '4.1.0';
 // cada vez que este programa liga, ganha uma marca nova; robô na tela com outra marca é de uma rodada anterior
 const SESSAO = Math.random().toString(36).slice(2);
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
@@ -161,6 +161,9 @@ async function mensagem(m) {
     case 'definirPC':
       await rpc('robo_ifood_definir_pc', { p_chave: P.chave, p_ligado: !!m.ligado, p_modo: m.modo === 'real' ? 'real' : 'teste' }).catch(() => {});
       return { ok: true };
+    case 'preparo':
+      preparo(m.lojas);
+      return { ok: true };
     case 'testeAviso':
       return enviarAviso('✅ Teste: o aviso do Robô de Mensagens iFood está funcionando.');
   }
@@ -220,6 +223,29 @@ async function situacaoLoja(loja, texto) {
   try {
     await rpc('ifood_loja_situacao', { p_chave: P.chave, p_merchant: loja, p_disponivel: s.disponivel, p_estado: s.estado, p_codigos: s.codigos, p_motivo: s.motivo });
   } catch (e) { L.enviadoEm = 0; L.ultima = ''; log('Painel (situação da loja):', e.message); }
+}
+
+// ---------------- pedidos em preparo ----------------
+// A página conta, a cada ciclo, quantos pedidos estão "Em preparo" em cada loja (só leitura da memória
+// do Gestor). Aqui mandamos ao Painel quando o número muda ou, sem mudança, a cada 1 minuto.
+let preparoUltimo = '', preparoEm = 0, preparoEnviando = false;
+async function preparo(lojas) {
+  if (!lojas || typeof lojas !== 'object' || preparoEnviando) return;
+  const itens = Object.entries(lojas)
+    .filter(([id, v]) => /^[A-Za-z0-9-]{1,80}$/.test(id) && v && Number.isInteger(v.n) && v.n >= 0 && v.n < 1000)
+    .slice(0, 20)
+    .map(([id, v]) => ({ merchant: id, n: v.n, desde: v.desde > 0 ? new Date(v.desde).toISOString() : null }))
+    .sort((a, b) => a.merchant.localeCompare(b.merchant));
+  const chave = JSON.stringify(itens.map((i) => [i.merchant, i.n]));
+  if (chave === preparoUltimo && Date.now() - preparoEm < 60000) return;
+  const mudou = chave !== preparoUltimo;
+  preparoEnviando = true;
+  try {
+    await rpc('ifood_preparo_gravar', { p_chave: P.chave, p_itens: itens });
+    if (mudou) log('Em preparo:', itens.length ? itens.map((i) => `${i.merchant.slice(0, 8)}=${i.n}`).join(' ') : 'nenhum');
+    preparoUltimo = chave; preparoEm = Date.now();
+  } catch (e) { log('Painel (em preparo):', e.message); }
+  finally { preparoEnviando = false; }
 }
 
 // ---------------- avaliações dos clientes ----------------
