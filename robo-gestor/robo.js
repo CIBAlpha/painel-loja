@@ -135,6 +135,7 @@
   // percorre a memória das telas e junta: todos os pedidos (por id) e a conexão de chat
   function varrer() {
     const pedidos = new Map();
+    const agrupados = new Map(); // pedidos agrupados (cartão azul "agrupado"): ficam em outro lugar da memória
     let chat = null;
     const vistos = new Set();
     const guardar = (o) => {
@@ -160,11 +161,15 @@
       let st = f.memoizedState, i = 0;
       while (st && typeof st === "object" && i < 40) { olhar(st.memoizedState, 0); st = st.next; i++; }
       const p = f.memoizedProps;
-      if (p && typeof p === "object") { if (p.value) olhar(p.value, 0); if (p.order) olhar(p.order, 0); }
+      if (p && typeof p === "object") {
+        if (p.value) olhar(p.value, 0);
+        if (p.order) olhar(p.order, 0);
+        if (ehPedido(p.groupedOrder)) agrupados.set(p.groupedOrder.id, p.groupedOrder);
+      }
       if (f.child) pilha.push(f.child);
       if (f.sibling) pilha.push(f.sibling);
     }
-    return { pedidos, chat };
+    return { pedidos, chat, agrupados };
   }
 
   // ---------------- cronômetro dos cartões (só leitura do texto da tela) ----------------
@@ -324,7 +329,7 @@
       if (naTela) await store.set("vivo", Date.now()); // Painel: tela do Gestor aberta
       const vista = naTela ? varrer() : null;
       // quantos pedidos em preparo (vale mesmo com o robô pausado: é só leitura)
-      if (vista) chrome.runtime.sendMessage({ type: "preparo", lojas: contarPreparo(vista.pedidos) });
+      if (vista) chrome.runtime.sendMessage({ type: "preparo", lojas: contarPreparo(new Map([...vista.agrupados, ...vista.pedidos])) });
       if (await store.get("pausado")) {
         const b = (await store.get("batida")) || {};
         if (!b.pausado) await store.set("batida", { ts: b.ts || 0, pausado: true });
