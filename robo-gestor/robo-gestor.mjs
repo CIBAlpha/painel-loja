@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '4.3.0';
+const VERSAO = '4.4.0';
 // cada vez que este programa liga, ganha uma marca nova; robô na tela com outra marca é de uma rodada anterior
 const SESSAO = Math.random().toString(36).slice(2);
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
@@ -164,6 +164,9 @@ async function mensagem(m) {
     case 'preparo':
       preparo(m.lojas);
       return { ok: true };
+    case 'chamados':
+      chamados(m.itens, m.resumos);
+      return { ok: true };
     case 'testeAviso':
       return enviarAviso('✅ Teste: o aviso do Robô de Mensagens iFood está funcionando.');
   }
@@ -257,6 +260,38 @@ async function preparo(lojas) {
     preparoUltimo = chave; preparoEm = Date.now();
   } catch (e) { log('Painel (em preparo):', e.message); }
   finally { preparoEnviando = false; }
+}
+
+// ---------------- chamados dos clientes ----------------
+// A página lê, a cada 30 s, os chamados que o Gestor recebeu do iFood e o resumo do dia.
+// Aqui mandamos ao Painel quando algo muda ou, sem mudança, a cada 10 min.
+let chamadosUltimo = '', chamadosEnviadoEm = 0, chamadosEnviando = false;
+const txt = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+const isoOuNada = (v) => (typeof v === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(v) ? v : null);
+async function chamados(itens, resumos) {
+  if (chamadosEnviando) return;
+  const lista = (Array.isArray(itens) ? itens : []).slice(0, 50).map((c) => ({
+    id: txt(c && c.id, 80), loja: txt(c && c.loja, 80), pedido: txt(c && c.pedido, 12).replace(/[^0-9A-Za-z-]/g, ''),
+    aberto: isoOuNada(c && c.aberto && String(c.aberto).replace(/(\.\d{3})\d+Z$/, '$1Z')),
+    prazo: isoOuNada(c && c.prazo && String(c.prazo).replace(/(\.\d{3})\d+Z$/, '$1Z')),
+    acao: txt(c && c.acao, 40), tipoHs: txt(c && c.tipoHs, 60), grupo: txt(c && c.grupo, 60),
+    tipo: c && c.tipo === 'atraso' ? 'atraso' : 'pedido', msg: txt(c && c.msg, 400),
+    resposta: txt(c && c.resposta, 120), situacao: txt(c && c.situacao, 40), resultado: txt(c && c.resultado, 200),
+  })).filter((c) => /^[A-Za-z0-9-]{1,80}$/.test(c.id) && /^[A-Za-z0-9-]{1,80}$/.test(c.loja));
+  const res = Object.entries(resumos && typeof resumos === 'object' ? resumos : {}).slice(0, 20)
+    .filter(([id]) => /^[A-Za-z0-9-]{1,80}$/.test(id))
+    .map(([id, v]) => ({ merchant: id, total: +v.handshakeTotal || 0, respondidos: +v.handshakeAnswered || 0, ignorados: +v.handshakeIgnored || 0,
+      abertos: +v.handshakeOpen || 0, abertos_atraso: +v.handshakeOpenByDelay || 0 }));
+  if (!lista.length && !res.length) return;
+  const chave = JSON.stringify([lista, res]);
+  if (chave === chamadosUltimo && Date.now() - chamadosEnviadoEm < 10 * 60000) return;
+  chamadosEnviando = true;
+  try {
+    const novos = await rpc('ifood_chamados_gravar', { p_chave: P.chave, p_itens: lista, p_resumos: res });
+    if (novos) log(`Chamados: ${novos} novo(s) registrado(s).`);
+    chamadosUltimo = chave; chamadosEnviadoEm = Date.now();
+  } catch (e) { log('Painel (chamados):', e.message); }
+  finally { chamadosEnviando = false; }
 }
 
 // ---------------- avaliações dos clientes ----------------

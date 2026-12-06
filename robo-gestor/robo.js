@@ -251,6 +251,113 @@
     return r;
   }
 
+  // ---------------- chamados do cliente (para o Painel) ----------------
+  // O Gestor guarda os avisos que o iFood manda para cada loja ("order/merchants/<loja>" e
+  // "notification/merchants/<loja>"). Daqui saem os chamados (cliente reclamou de atraso ou de problema
+  // no pedido), a resposta da loja e o resumo do dia. Só leitura.
+  function canaisEventos() {
+    const raiz = raizReact(); if (!raiz) return null;
+    const vistos = new Set();
+    const achar = (v, prof) => {
+      if (!v || typeof v !== "object" || prof > 3 || vistos.has(v)) return null;
+      vistos.add(v);
+      if (v instanceof Node || v.$$typeof || Array.isArray(v) || v === window) return null;
+      let ks; try { ks = Object.keys(v); } catch (e) { return null; }
+      if (ks.some((k) => /^(order|notification)\/merchants\//.test(k))) return v;
+      for (const k of ks.slice(0, 60)) { let r = null; try { r = achar(v[k], prof + 1); } catch (e) {} if (r) return r; }
+      return null;
+    };
+    const pilha = [raiz]; let n = 0;
+    while (pilha.length && n < 50000) {
+      const f = pilha.pop(); n++;
+      let st = f.memoizedState, i = 0;
+      while (st && typeof st === "object" && i < 40) { const r = achar(st.memoizedState, 0); if (r) return r; st = st.next; i++; }
+      if (f.child) pilha.push(f.child);
+      if (f.sibling) pilha.push(f.sibling);
+    }
+    return null;
+  }
+  const MOTIVO_TEMPO = { HIGH_STORE_DEMAND: "muitos pedidos", STORE_SYSTEM_ISSUES: "problema no sistema", STORE_INTERNAL_DIFFICULTIES: "dificuldade interna", LACK_OF_DRIVERS: "falta de entregador", OTHER_REASONS: "outro motivo" };
+  function textoAlternativa(a) {
+    if (!a) return "";
+    const md = a.metadata || {};
+    if (a.type === "ADDITIONAL_TIME") return `Loja pediu +${md.additionalTimeMinutes || "?"} min` + (MOTIVO_TEMPO[md.additionalTimeReason] ? ` (${MOTIVO_TEMPO[md.additionalTimeReason]})` : "");
+    if (a.type === "REFUND") return "Loja ofereceu reembolso";
+    if (a.type === "BENEFIT" || a.type === "COUPON") return "Loja ofereceu cupom";
+    return "Loja respondeu: " + String(a.type || "").toLowerCase().replace(/_/g, " ");
+  }
+  function lerChamados(pedidos) {
+    const c = canaisEventos(); if (!c) return null;
+    const chamados = new Map(), resumos = {}, porPedido = {};
+    const lojaDoCanal = (k) => k.split("/")[2] || "";
+    // 1) chamados abertos (HSD) e respostas (HSS)
+    for (const [k, l] of Object.entries(c)) {
+      if (!k.startsWith("order/") || !Array.isArray(l)) continue;
+      const loja = lojaDoCanal(k);
+      for (const e of l) {
+        const b = e && e.body; if (!b || !b.metadata) continue;
+        const md = b.metadata;
+        if (b.code === "HSD" && md.disputeId) {
+          chamados.set(md.disputeId, { id: md.disputeId, loja, pedidoId: b.orderId || "", aberto: md.createdAt || b.createdAt || null,
+            prazo: md.expiresAt || null, acao: String(md.action || ""), msg: String(md.message || ""), tipoHs: "", grupo: "",
+            resposta: "", situacao: "", resultado: "" });
+        } else if (b.code === "HSS") {
+          (porPedido[b.orderId] = porPedido[b.orderId] || []).push({ em: md.createdAt || b.createdAt || "", status: String(md.status || ""), disputa: md.disputeId || "", alt: md.selectedDisputeAlternative || null });
+        }
+      }
+    }
+    // 2) avisos (tipo do chamado, número do pedido no título e o resultado em texto do iFood) + resumo do dia
+    for (const [k, l] of Object.entries(c)) {
+      if (!k.startsWith("notification/") || !Array.isArray(l)) continue;
+      const loja = lojaDoCanal(k);
+      for (const e of l) {
+        const tipo = e && e.type, b = (e && e.body) || {}, md = b.metadata || {};
+        if (tipo === "INSIGHT_NOTIFICATION_V2" && md.handshake && md.handshake.values) {
+          if (!resumos[loja] || String(e.date) > resumos[loja].em) resumos[loja] = { em: String(e.date || ""), ...md.handshake.values };
+          continue;
+        }
+        if (!/^HANDSHAKE_/.test(tipo || "")) continue;
+        const ch = md.dispute && chamados.get(md.dispute.id);
+        if (ch && tipo === "HANDSHAKE_DISPUTE") { ch.tipoHs = String(md.handshakeType || ""); ch.grupo = String(md.handshakeGroup || ""); ch.titulo = String(b.title || ""); }
+        const num = String(b.title || "").match(/#(\d{2,8})/);
+        if (md.orderId) {
+          const p = (porPedido["t:" + md.orderId] = porPedido["t:" + md.orderId] || {});
+          if (num) p.num = num[1];
+          if (tipo !== "HANDSHAKE_DISPUTE" && b.title && (!p.em || String(e.date) > p.em)) { p.em = String(e.date || ""); p.ultimo = String(b.title); }
+        }
+      }
+    }
+    // 3) junta tudo por chamado
+    const out = [];
+    for (const ch of chamados.values()) {
+      const o = pedidos && pedidos.get(ch.pedidoId);
+      const extra = porPedido["t:" + ch.pedidoId] || {};
+      const respostas = (porPedido[ch.pedidoId] || []).filter((r) => !ch.aberto || r.em >= ch.aberto).sort((a, b) => (a.em < b.em ? -1 : 1));
+      let situacao = "aberto", resposta = "";
+      for (const r of respostas) {
+        if (r.disputa === ch.id) { // decisão da loja sobre o pedido do cliente
+          if (r.status === "ALTERNATIVE_REPLIED") { situacao = "loja respondeu"; resposta = textoAlternativa(r.alt); }
+          else if (r.status === "ACCEPTED") { situacao = "loja aceitou"; resposta = resposta || "Loja aceitou o pedido do cliente"; }
+          else if (r.status === "REJECTED") { situacao = "loja recusou"; resposta = resposta || "Loja recusou"; }
+          else if (r.status) situacao = r.status.toLowerCase();
+        } else { // resposta do cliente à proposta da loja
+          if (r.status === "ACCEPTED") situacao = "cliente aceitou";
+          else if (r.status === "REJECTED") situacao = "cliente recusou";
+          else if (r.status) situacao = "cliente: " + r.status.toLowerCase();
+        }
+      }
+      const texto = (ch.msg + " " + ch.tipoHs + " " + (ch.titulo || "")).toLowerCase();
+      out.push({
+        id: ch.id, loja: ch.loja, pedido: (o && String(o.displayId)) || extra.num || "",
+        aberto: ch.aberto, prazo: ch.prazo, acao: ch.acao, tipoHs: ch.tipoHs, grupo: ch.grupo,
+        tipo: /atras|demor|previs|_time|late|delay/.test(texto) ? "atraso" : "pedido",
+        msg: ch.msg, resposta, situacao, resultado: extra.ultimo || "",
+      });
+    }
+    return { itens: out.slice(0, 50), resumos };
+  }
+  let chamadosEm = 0;
+
   function primeiroNome(n) {
     const p = (n || "").trim().split(/\s+/)[0] || "";
     if (!p || p.length < 2) return "cliente";
@@ -349,6 +456,11 @@
       // só conta com a coluna "Em preparo" já desenhada (logo depois de abrir, a lista ainda está vazia)
       if (vista && document.querySelector('[data-testid="lane--preparation"]'))
         chrome.runtime.sendMessage({ type: "preparo", lojas: contarPreparo(todosPedidos(vista), vista.agrupados) });
+      // chamados dos clientes: a cada 30 s (também só leitura)
+      if (vista && Date.now() - chamadosEm > 30000) {
+        chamadosEm = Date.now();
+        try { const ch = lerChamados(todosPedidos(vista)); if (ch) chrome.runtime.sendMessage({ type: "chamados", ...ch }); } catch (e) {}
+      }
       if (await store.get("pausado")) {
         const b = (await store.get("batida")) || {};
         if (!b.pausado) await store.set("batida", { ts: b.ts || 0, pausado: true });
