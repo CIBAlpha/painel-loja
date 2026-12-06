@@ -756,6 +756,16 @@
   .il-lista li div{flex:1;min-width:0}
   .il-lista li small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
   .il-nome{flex:none;border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px}
+  .pp-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}
+  .pp-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:2px}
+  .pp-card b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pp-num{font:700 40px/1.05 var(--display);color:var(--good)}
+  .pp-num span{font:500 14px var(--body);color:var(--muted);margin-left:6px}
+  .pp-card small{color:var(--muted);font-size:13px}
+  .pp-card.alto{border-color:var(--red);background:var(--soft)} .pp-card.alto .pp-num{color:var(--red)}
+  .pp-card.sem{opacity:.65} .pp-card.sem .pp-num{color:var(--muted)}
+  .pp-total{font-weight:600}
+  .pp-lim{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
   .il-h3{font:600 15px var(--body);margin:18px 0 4px}
   .eq-alertas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}
   .eq-alerta{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:14px}
@@ -1023,6 +1033,13 @@
 
     <!-- ===== SALA iFOOD (robô de mensagens) ===== -->
     <div id="tabIfood" class="hidden">
+      <section class="panel" id="ppBox" style="margin-bottom:16px">
+        <div class="meta-top" style="align-items:flex-end;flex-wrap:wrap;gap:8px">
+          <div><h2 style="margin:0">Pedidos em preparo agora</h2><p class="sub" style="margin:4px 0 0" id="ppSub">A coluna "Em preparo" do Gestor de Pedidos, atualizada a cada minuto.</p></div>
+          <button type="button" class="pp-lim" id="ppLim"></button>
+        </div>
+        <div class="pp-grade" id="ppGrade"><div class="pp-card sem"><small>Carregando…</small></div></div>
+      </section>
       <section class="panel" id="ilBox" style="margin-bottom:16px">
         <h2>Lojas no iFood</h2>
         <p class="sub">A situação que o Gestor de Pedidos recebe do iFood. Fechada dentro do horário por 10 minutos avisa no sino 🔔.</p>
@@ -2112,7 +2129,7 @@ function atualizarAba() {
   if (abaAtual === 'vendas') carregar().catch((e) => { setStatus('bad', 'Não foi possível carregar os dados'); console.error(e); });
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.carregar();
-  else if (abaAtual === 'ifood') { robo.carregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); }
+  else if (abaAtual === 'ifood') { robo.carregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); pp.carregar().catch(console.error); }
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
   else if (abaAtual === 'etiquetas') { const f = $('etqFrame'); if (!f.getAttribute('src')) f.setAttribute('src', 'etiquetas/?painel'); }
   else if (abaAtual === 'os') os.carregar();
@@ -5330,6 +5347,62 @@ const il = {
 };
 $('ilLista').addEventListener('click', (ev) => { const b = ev.target.closest('.il-nome'); if (b) il.nomear(b.dataset.m); });
 
+// ================= PEDIDOS EM PREPARO (iFood) =================
+// O robô do PC da loja conta os pedidos da coluna "Em preparo" do Gestor e manda a cada minuto.
+const pp = {
+  lojas: [], hist: [], _t: null,
+  limite() { const n = parseInt(localStorage.getItem('ppLimite') || '', 10); return n > 0 && n < 100 ? n : 6; },
+  async carregar() {
+    if (DEMO) {
+      const ag = Date.now(), iso = (m) => new Date(ag - m * 60e3).toISOString();
+      this.lojas = [
+        { merchant_id: 'demo-cib', nome: 'China in Box', codigos: [], em_preparo: 7, preparo_desde: iso(38), preparo_em: iso(0.3) },
+        { merchant_id: 'demo-gokei', nome: 'Gokei Sushi', codigos: [], em_preparo: 2, preparo_desde: iso(12), preparo_em: iso(0.3) },
+      ];
+      this.hist = [{ merchant_id: 'demo-cib', em: iso(70), n: 9 }, { merchant_id: 'demo-gokei', em: iso(40), n: 3 }];
+    } else {
+      const ini = new Date(isoSP(new Date()) + 'T00:00:00-03:00').toISOString();
+      const [l, h] = await Promise.all([
+        sb.from('ifood_lojas').select('merchant_id,nome,codigos,em_preparo,preparo_desde,preparo_em'),
+        sb.from('ifood_preparo_hist').select('merchant_id,em,n').gte('em', ini).order('n', { ascending: false }).limit(200),
+      ]);
+      if (l.error) { console.error(l.error); $('ppGrade').innerHTML = `<div class="pp-card sem"><small>${/column|does not exist|schema cache/.test(l.error.message || '') ? 'Falta preparar o banco de dados (passo do administrador).' : 'Não consegui carregar.'}</small></div>`; return; }
+      this.lojas = l.data || []; this.hist = h.error ? [] : (h.data || []);
+    }
+    this.render();
+    clearTimeout(this._t);
+    this._t = setTimeout(() => { if (appAberto() && abaAtual === 'ifood' && !document.hidden) this.carregar().catch(console.error); }, 30000);
+  },
+  render() {
+    const lim = this.limite();
+    $('ppLim').textContent = `Alerta a partir de ${lim} pedidos (mudar)`;
+    const fresco = (l) => l.preparo_em && Date.now() - new Date(l.preparo_em).getTime() < 5 * 60e3;
+    const L = this.lojas.filter((l) => l.preparo_em && !(l.codigos || []).some((c) => /churn/.test(c)))
+      .sort((a, b) => (b.em_preparo || 0) - (a.em_preparo || 0) || (a.nome || '~').localeCompare(b.nome || '~'));
+    if (!L.length) { $('ppGrade').innerHTML = '<div class="pp-card sem"><small>Ainda sem contagem. Ela começa assim que o robô do PC da loja for atualizado e o Gestor de Pedidos estiver aberto.</small></div>'; return; }
+    const pico = (id) => this.hist.filter((x) => x.merchant_id === id).sort((a, b) => b.n - a.n || new Date(a.em) - new Date(b.em))[0];
+    const vivos = L.filter(fresco), total = vivos.reduce((s, l) => s + (l.em_preparo || 0), 0);
+    $('ppSub').textContent = vivos.length > 1 ? `Total agora: ${total} em preparo · atualizado a cada minuto pelo robô` : 'A coluna "Em preparo" do Gestor de Pedidos, atualizada a cada minuto.';
+    $('ppGrade').innerHTML = L.map((l) => {
+      const ok = fresco(l), n = l.em_preparo || 0, p = pico(l.merchant_id);
+      const antigo = ok && n && l.preparo_desde ? Math.max(0, Math.round((Date.now() - new Date(l.preparo_desde).getTime()) / 60e3)) : null;
+      const linhas = ok
+        ? [antigo !== null ? `Mais antigo: há ${antigo} min` : 'Nenhum pedido em preparo', p && p.n ? `Pico hoje: ${p.n} às ${hhmm(p.em)}` : '']
+        : [`Sem contagem ${idadeTxt(l.preparo_em)}`, 'Confira se o Gestor e o robô estão ligados'];
+      return `<div class="pp-card ${!ok ? 'sem' : n >= lim ? 'alto' : ''}"><b>${esc(l.nome || 'Loja sem nome')}</b>
+        <span class="pp-num" aria-label="${n} pedidos em preparo">${ok ? n : '—'}<span>em preparo</span></span>
+        ${linhas.filter(Boolean).map((x) => `<small>${esc(x)}</small>`).join('')}</div>`;
+    }).join('');
+  },
+};
+$('ppLim').addEventListener('click', () => {
+  const n = prompt('Deixar o quadro vermelho a partir de quantos pedidos em preparo?', String(pp.limite()));
+  if (n === null) return;
+  const v = parseInt(n, 10);
+  if (!(v > 0 && v < 100)) { aviso('Digite um número de 1 a 99.'); return; }
+  localStorage.setItem('ppLimite', String(v)); pp.render();
+});
+
 // ================= USUÁRIOS (só admin) =================
 document.addEventListener('change', (e) => { // marcar "pagar/decidir" marca também a guia; tirar a guia tira o "pagar/decidir"
   const c = e.target, g = c.dataset?.g, box = c.closest?.('.guias'); if (!g || !box) return;
@@ -5421,7 +5494,7 @@ setInterval(() => {
   if (abaAtual === 'vendas') carregar().catch(console.error);
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
-  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); }
+  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); pp.carregar().catch(console.error); }
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
 }, 120000);
 document.addEventListener('visibilitychange', () => {
@@ -5429,7 +5502,7 @@ document.addEventListener('visibilitychange', () => {
   if (abaAtual === 'vendas') carregar().catch(console.error);
   else if (abaAtual === 'inicio') inicio.carregar().catch(console.error);
   else if (abaAtual === 'mercado') merc.recarregar();
-  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); }
+  else if (abaAtual === 'ifood') { robo.recarregar().catch(console.error); il.carregar().catch(console.error); av.carregar().catch(console.error); pp.carregar().catch(console.error); }
   else if (abaAtual === 'escritorio') escr.carregar().catch(console.error);
 });
 // ---------- Aplicativo instalável ----------

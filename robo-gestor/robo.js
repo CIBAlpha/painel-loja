@@ -211,6 +211,24 @@
     return r;
   }
 
+  // ---------------- pedidos em preparo (para o Painel) ----------------
+  // Conta, por loja, os pedidos que estão na coluna "Em preparo" do Gestor (situação CONFIRMED).
+  // Agendado que ainda não começou a ser preparado não entra.
+  const quando = (x) => (typeof x === "number" ? x : Date.parse((x && x.__value) || x || "") || 0);
+  function contarPreparo(pedidos) {
+    const agora = Date.now(), r = {};
+    for (const o of pedidos.values()) {
+      if (o.isTest || o.currentStatus.value !== "CONFIRMED") continue;
+      const ini = quando(o.preparationStartDateTime);
+      if (o.isScheduled && ini > agora) continue;
+      const L = r[o.merchant.id] || (r[o.merchant.id] = { n: 0, desde: 0 });
+      L.n++;
+      const t = quando(o.createdAt) || ini;
+      if (t && (!L.desde || t < L.desde)) L.desde = t;
+    }
+    return r;
+  }
+
   function primeiroNome(n) {
     const p = (n || "").trim().split(/\s+/)[0] || "";
     if (!p || p.length < 2) return "cliente";
@@ -302,13 +320,17 @@
     if (ocupado && Date.now() - ocupadoDesde < 5 * 60000) return;
     ocupado = true; ocupadoDesde = Date.now();
     try {
-      if (location.hash.startsWith("#/home/order-display")) await store.set("vivo", Date.now()); // Painel: tela do Gestor aberta
+      const naTela = location.hash.startsWith("#/home/order-display");
+      if (naTela) await store.set("vivo", Date.now()); // Painel: tela do Gestor aberta
+      const vista = naTela ? varrer() : null;
+      // quantos pedidos em preparo (vale mesmo com o robô pausado: é só leitura)
+      if (vista) chrome.runtime.sendMessage({ type: "preparo", lojas: contarPreparo(vista.pedidos) });
       if (await store.get("pausado")) {
         const b = (await store.get("batida")) || {};
         if (!b.pausado) await store.set("batida", { ts: b.ts || 0, pausado: true });
         return atualizarPainel();
       }
-      const { pedidos, chat } = varrer();
+      const { pedidos, chat } = vista || varrer();
       if (!pedidos.size) return atualizarPainel("Aguardando a lista de pedidos do Gestor…");
       await store.set("batida", { ts: Date.now(), pausado: false }); // sinal de vida para o vigia
       if (!chat) return atualizarPainel("Aguardando a conexão de chat do Gestor…");
