@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '4.1.1';
+const VERSAO = '4.2.0';
 // cada vez que este programa liga, ganha uma marca nova; robô na tela com outra marca é de uma rodada anterior
 const SESSAO = Math.random().toString(36).slice(2);
 const PASTA = path.dirname(fileURLToPath(import.meta.url));

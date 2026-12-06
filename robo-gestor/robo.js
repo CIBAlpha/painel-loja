@@ -171,6 +171,8 @@
     }
     return { pedidos, chat, agrupados };
   }
+  // todos os pedidos: os da lista + os agrupados (o da lista vale quando aparece nos dois)
+  const todosPedidos = (v) => new Map([...v.agrupados, ...v.pedidos]);
 
   // ---------------- cronômetro dos cartões (só leitura do texto da tela) ----------------
   function secao(titulo) {
@@ -200,6 +202,7 @@
     for (let i = 0; f && i < 10; i++, f = f.return) {
       const p = f.memoizedProps;
       if (p && ehPedido(p.order)) return p.order.id;
+      if (p && ehPedido(p.groupedOrder)) return p.groupedOrder.id; // cartão agrupado
     }
     return null;
   }
@@ -307,7 +310,7 @@
 
   // simulação (para conferir sem enviar nada): window.__roboSimular()
   window.__roboSimular = async () => {
-    const { pedidos, chat } = varrer();
+    const v = varrer(), chat = v.chat, pedidos = todosPedidos(v);
     const crono = cronometros();
     const env = (await store.get("enviados")) || {};
     const tarefas = [];
@@ -329,13 +332,13 @@
       if (naTela) await store.set("vivo", Date.now()); // Painel: tela do Gestor aberta
       const vista = naTela ? varrer() : null;
       // quantos pedidos em preparo (vale mesmo com o robô pausado: é só leitura)
-      if (vista) chrome.runtime.sendMessage({ type: "preparo", lojas: contarPreparo(new Map([...vista.agrupados, ...vista.pedidos])) });
+      if (vista) chrome.runtime.sendMessage({ type: "preparo", lojas: contarPreparo(todosPedidos(vista)) });
       if (await store.get("pausado")) {
         const b = (await store.get("batida")) || {};
         if (!b.pausado) await store.set("batida", { ts: b.ts || 0, pausado: true });
         return atualizarPainel();
       }
-      const { pedidos, chat } = vista || varrer();
+      const v = vista || varrer(), chat = v.chat, pedidos = todosPedidos(v);
       if (!pedidos.size) return atualizarPainel("Aguardando a lista de pedidos do Gestor…");
       await store.set("batida", { ts: Date.now(), pausado: false }); // sinal de vida para o vigia
       if (!chat) return atualizarPainel("Aguardando a conexão de chat do Gestor…");
