@@ -1950,7 +1950,7 @@ create or replace function public.push_inscrever(p_endpoint text, p_p256dh text,
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'Faça login de novo.'; end if;
-  if coalesce(p_endpoint, '') !~ '^https://[^\s]{10,990}$' then raise exception 'Endereço inválido'; end if;
+  if coalesce(p_endpoint, '') !~ '^https://\S+$' or char_length(p_endpoint) not between 18 and 1000 then raise exception 'Endereço inválido'; end if;
   insert into public.push_inscricoes (endpoint, user_id, p256dh, auth, aparelho)
   values (p_endpoint, auth.uid(), p_p256dh, p_auth, left(p_aparelho, 120))
   on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth,

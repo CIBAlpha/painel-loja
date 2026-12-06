@@ -5729,6 +5729,8 @@ const pushCel = {
     if (!silencioso) aviso('Avisos desligados neste aparelho.');
   },
   async teste() {
+    const s = await this.inscricao(); // garante que o servidor conhece este celular
+    if (s) await this.gravar(s);
     const { data, error } = await sb.functions.invoke('push', { body: { acao: 'teste' } });
     if (error) throw new Error(await this.erroDaFuncao(error));
     aviso(data?.enviados ? 'Teste enviado. Deve chegar em alguns segundos.' : 'O servidor não conseguiu entregar. Tente desligar e ligar de novo.');
