@@ -2204,7 +2204,7 @@ async function carregar() {
 // ================= INDICADORES (TrigON) =================
 // O robô do PC (trigon.mjs) grava 1 linha por dia em indicadores_dia (só Alphaville, até ONTEM).
 // Contas do período: tempos = média ponderada pelos pedidos do dia; NPS = média ponderada pelas avaliações.
-const IN_META_SAIDA = 7 * 60; // meta de saída (segundos)
+const IN_META_SAIDA = 15 * 60; // meta de saída (segundos) — escolhida pelo dono em 06/12/2026
 const ind = {
   per: localStorage.inPer || '7', dias: [], com: [], busca: null, todos: false, _t: null,
   ontem() { const d = new Date(isoSP(new Date()) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); },
