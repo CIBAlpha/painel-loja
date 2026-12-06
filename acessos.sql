@@ -1998,3 +1998,69 @@ begin
 end $$;
 drop trigger if exists push_avisar on public.avisos;
 create trigger push_avisar after insert on public.avisos for each row execute function public.push_avisar();
+
+-- =====================================================================
+-- 26) Vigia do robô do iFood (aviso no sino e no celular)
+--    * De 5 em 5 minutos, das 11h às 23h (horário de São Paulo), o próprio banco confere:
+--        - o PC da loja (robô de mensagens) não dá notícia há mais de 10 min;
+--        - o robô está ligado mas o Gestor de Pedidos está fechado;
+--        - o Gestor está aberto mas a situação das lojas não chega há mais de 10 min.
+--    * Começou um problema → um aviso (guia ifood), que vai para o celular pela seção 25.
+--      Voltou ao normal → aviso "voltou". Não repete enquanto o mesmo problema continua.
+--    * Mesma regra que o sino já mostra na tela (sinteticos() no index.html).
+-- =====================================================================
+create extension if not exists pg_cron;
+
+create table if not exists public.vigia_estado (
+  id       int primary key default 1 check (id = 1),
+  problema text,
+  desde    timestamptz
+);
+insert into public.vigia_estado (id) values (1) on conflict (id) do nothing;
+alter table public.vigia_estado enable row level security;   -- sem regra: só o banco mexe
+revoke all on public.vigia_estado from anon, authenticated;
+
+create or replace function public.vigia_robo()
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  v record; e record; p text; tit text; txt text;
+  hora time := (now() at time zone 'America/Sao_Paulo')::time;
+begin
+  select * into v from public.vigia_estado where id = 1 for update;
+  if hora < time '11:00' or hora >= time '23:00' then   -- fora do horário: esquece, sem avisar
+    update public.vigia_estado set problema = null, desde = null where id = 1;
+    return;
+  end if;
+
+  select visto_em, info into e from public.robo_ifood_estado where id = 1;
+  if e.visto_em is null or e.visto_em < now() - interval '10 minutes' then p := 'robo';
+  elsif e.info->>'gestor' = 'false' then p := 'gestor';
+  elsif exists (select 1 from public.ifood_lojas)
+    and not exists (select 1 from public.ifood_lojas where visto_em > now() - interval '10 minutes') then p := 'lojas';
+  end if;
+
+  if p is not distinct from v.problema then return; end if;   -- nada mudou
+
+  if p is null then
+    tit := '✅ Robô do iFood voltou a funcionar';
+    txt := 'Tudo normal de novo. Tinha parado às ' || to_char(v.desde at time zone 'America/Sao_Paulo', 'HH24:MI') || '.';
+  elsif p = 'robo' then
+    tit := '⚠️ Robô do iFood sem sinal';
+    txt := 'O PC da loja parou de dar notícia. Confira se o computador está ligado e com internet. Sem ele, o aviso de loja fechada não funciona.';
+  elsif p = 'gestor' then
+    tit := '⚠️ Gestor de Pedidos fechado';
+    txt := 'O robô está ligado, mas o Gestor de Pedidos não está aberto no PC da loja. Sem ele a loja fecha no iFood.';
+  else
+    tit := '⚠️ Sem notícia das lojas no iFood';
+    txt := 'O Gestor está aberto, mas a situação das lojas não chega há mais de 10 minutos.';
+  end if;
+
+  insert into public.avisos (guia, tipo, titulo, texto, chave)
+  values ('ifood', case when p is null then 'robo_voltou' else 'robo_parado' end, tit, txt,
+          'vigia-' || coalesce(p, 'ok') || '-' || extract(epoch from now())::bigint)
+  on conflict (chave) do nothing;
+  update public.vigia_estado set problema = p, desde = case when p is null then null else now() end where id = 1;
+end $$;
+revoke all on function public.vigia_robo() from public, anon, authenticated;
+
+select cron.schedule('vigia-robo', '*/5 * * * *', 'select public.vigia_robo()');
