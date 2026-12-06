@@ -6207,6 +6207,23 @@ if ('serviceWorker' in navigator) {
   // Saiu versão nova do painel: recarrega uma vez sozinho para mostrar
   let recarregou = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!recarregou && navigator.serviceWorker.controller) { recarregou = true; location.reload(); } });
+  // Ao voltar para o Painel (iPhone/Android não recarregam o app sozinhos): procura versão nova
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {}); });
+}
+// Versão nova do site (mudou o index.html no GitHub): recarrega ao voltar para o Painel, se ninguém estiver digitando
+const versaoSite = { em: null,
+  async ler() { const r = await fetch('./index.html', { method: 'HEAD', cache: 'no-store' }); return r.headers.get('etag') || r.headers.get('last-modified'); },
+};
+if (!DEMO && location.protocol === 'https:') {
+  versaoSite.ler().then((v) => { versaoSite.em = v; }).catch(() => {});
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || !versaoSite.em) return;
+    try {
+      const v = await versaoSite.ler();
+      const ocupado = document.querySelector('dialog[open]') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      if (v && v !== versaoSite.em && !ocupado) location.reload();
+    } catch {}
+  });
 }
 let pedidoInstalar = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedidoInstalar = e; $('instalar').classList.remove('hidden'); });
