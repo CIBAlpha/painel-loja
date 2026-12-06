@@ -1906,3 +1906,95 @@ create policy "guia indicadores" on public.indicadores_comentarios for select to
 drop policy if exists "guia indicadores" on public.indicadores_busca;
 create policy "guia indicadores" on public.indicadores_busca for select to authenticated using (public.tenho_guia('indicadores'));
 revoke insert, update, delete on public.indicadores_dia, public.indicadores_comentarios, public.indicadores_busca from anon, authenticated;
+
+-- =====================================================================
+-- 25) Avisos do sino no celular (notificação / Web Push)
+--    * Cada celular liga os avisos no Painel (botão do sino) → push_inscrever guarda o endereço dele.
+--    * Entrou aviso novo em "avisos" → o gatilho chama a função "push" (Supabase Edge Function), que
+--      manda a notificação para os celulares de quem tem a guia do aviso (admin recebe tudo).
+--    * As chaves do servidor nascem dentro da função e ficam só aqui (push_config, sem acesso pela tela).
+--    * Endereço que o celular recusou (saiu/desinstalou) é apagado; 5 falhas seguidas também.
+-- =====================================================================
+create extension if not exists pg_net;
+
+create table if not exists public.push_config (
+  id            int primary key default 1 check (id = 1),
+  vapid_publica text,
+  vapid_privada jsonb,
+  segredo       text not null default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
+);
+insert into public.push_config (id) values (1) on conflict (id) do nothing;
+alter table public.push_config enable row level security;   -- sem regra: só a chave de serviço lê
+revoke all on public.push_config from anon, authenticated;
+
+create table if not exists public.push_inscricoes (
+  endpoint  text primary key check (endpoint ~ '^https://' and char_length(endpoint) <= 1000),
+  user_id   uuid not null references auth.users(id) on delete cascade,
+  p256dh    text not null check (char_length(p256dh) between 40 and 200),
+  auth      text not null check (char_length(auth) between 10 and 100),
+  aparelho  text check (char_length(aparelho) <= 120),
+  criado_em timestamptz not null default now(),
+  ultimo_ok timestamptz,
+  falhas    int not null default 0
+);
+create index if not exists push_inscricoes_user_idx on public.push_inscricoes (user_id);
+alter table public.push_inscricoes enable row level security;
+drop policy if exists "as minhas" on public.push_inscricoes;
+create policy "as minhas" on public.push_inscricoes for select to authenticated using (user_id = auth.uid());
+revoke insert, update, delete on public.push_inscricoes from anon, authenticated;
+
+alter table public.avisos add column if not exists push_em timestamptz;
+update public.avisos set push_em = now() where push_em is null;   -- avisos antigos não vão para o celular
+
+create or replace function public.push_inscrever(p_endpoint text, p_p256dh text, p_auth text, p_aparelho text default null)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Faça login de novo.'; end if;
+  if coalesce(p_endpoint, '') !~ '^https://[^\s]{10,990}$' then raise exception 'Endereço inválido'; end if;
+  insert into public.push_inscricoes (endpoint, user_id, p256dh, auth, aparelho)
+  values (p_endpoint, auth.uid(), p_p256dh, p_auth, left(p_aparelho, 120))
+  on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth,
+    aparelho = excluded.aparelho, falhas = 0;
+end $$;
+create or replace function public.push_sair(p_endpoint text)
+returns void language sql security definer set search_path = public as $$
+  delete from public.push_inscricoes where endpoint = p_endpoint and user_id = auth.uid();
+$$;
+revoke all on function public.push_inscrever(text, text, text, text) from public, anon;
+revoke all on function public.push_sair(text) from public, anon;
+grant execute on function public.push_inscrever(text, text, text, text) to authenticated;
+grant execute on function public.push_sair(text) to authenticated;
+
+-- usadas só pela função "push" (chave de serviço)
+create or replace function public.push_falhou(p_endpoint text)
+returns void language sql security definer set search_path = public as $$
+  update public.push_inscricoes set falhas = falhas + 1 where endpoint = p_endpoint;
+  delete from public.push_inscricoes where endpoint = p_endpoint and falhas >= 5;
+$$;
+create or replace function public.push_pegar_avisos()
+returns table (id bigint, guia text, titulo text, texto text)
+language sql security definer set search_path = public as $$
+  update public.avisos a set push_em = now()
+   where a.push_em is null and a.criado_em > now() - interval '15 minutes'
+  returning a.id, a.guia, a.titulo, a.texto;
+$$;
+revoke all on function public.push_falhou(text) from public, anon, authenticated;
+revoke all on function public.push_pegar_avisos() from public, anon, authenticated;
+
+-- gatilho: aviso novo → chama a função (nunca atrapalha a gravação do aviso)
+create or replace function public.push_avisar()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  begin
+    perform net.http_post(
+      url := 'https://vncwdtbpiwfnzdjpjnjb.supabase.co/functions/v1/push',
+      body := '{"acao":"enviar"}'::jsonb,
+      headers := jsonb_build_object('Content-Type', 'application/json',
+                                    'x-push-segredo', (select segredo from public.push_config where id = 1)),
+      timeout_milliseconds := 10000);
+  exception when others then null;
+  end;
+  return null;
+end $$;
+drop trigger if exists push_avisar on public.avisos;
+create trigger push_avisar after insert on public.avisos for each row execute function public.push_avisar();
