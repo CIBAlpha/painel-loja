@@ -739,6 +739,12 @@
   .sino-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
   .sino-som,.sino-perm{border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;padding:6px 0}
   .sino-perm{display:block;width:100%;text-align:left;text-decoration:underline;border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
+  .sino-push{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-size:13px;color:var(--muted)}
+  .sino-push p{margin:0 0 8px;line-height:1.4}
+  .sino-push .ok{color:var(--good);font-weight:600}
+  .sino-push button{font:600 14px var(--body);border-radius:10px;padding:9px 12px;cursor:pointer;min-height:40px;margin:0 6px 6px 0}
+  .sino-push .prim{border:0;background:var(--red);color:#fff;width:100%}
+  .sino-push .sec{border:1px solid var(--line);background:none;color:var(--ink)}
   #sinoLista{list-style:none;margin:0;padding:0}
   #sinoLista li{padding:10px 0;border-top:1px solid var(--line);font-size:14px;white-space:normal}
   #sinoLista li:first-child{border-top:0}
@@ -1068,7 +1074,7 @@
     <div class="top-acoes"><button class="btn-atual hidden" id="btnAtualizar" type="button" title="Busca os números no Gcom agora, sem esperar os 15 minutos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span id="btnAtualizarTxt">Atualizar agora</span></button>
     <span class="status" id="status"><i></i><span>Carregando…</span></span>
     <div class="sino-wrap hidden" id="sinoWrap"><button class="sino" id="sino" type="button" aria-label="Avisos" aria-expanded="false" aria-controls="sinoPainel" title="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b class="sino-n hidden" id="sinoN">0</b></button>
-      <div class="sino-painel hidden" id="sinoPainel" role="dialog" aria-label="Avisos"><div class="sino-cab"><b>Avisos</b><button type="button" class="sino-som" id="sinoSom">🔔 Som ligado</button></div><ul id="sinoLista"></ul><button type="button" class="sino-perm hidden" id="sinoPerm">Mostrar os avisos também como notificação do celular/computador</button></div></div>
+      <div class="sino-painel hidden" id="sinoPainel" role="dialog" aria-label="Avisos"><div class="sino-cab"><b>Avisos</b><button type="button" class="sino-som" id="sinoSom">🔔 Som ligado</button></div><ul id="sinoLista"></ul><div class="sino-push" id="sinoPush"></div></div></div>
     <a class="cfg-top hidden" id="cfgTop" href="#usuarios" data-aba="usuarios" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div>
   </header>
 
@@ -2887,6 +2893,7 @@ function mostrarApp() {
   $('login').classList.add('hidden'); $('app').classList.remove('hidden');
   montarAbas(); irAba();
   sino.iniciar().catch(console.error);
+  pushCel.conferir().catch(console.error);
 }
 
 async function iniciar() {
@@ -5549,7 +5556,7 @@ function demoSino() {
 const sino = {
   avisos: [], ate: 0, lojas: [], roboEst: null, canal: null, aberto: false, ac: null,
   som: (() => { try { return localStorage.getItem('sinoSom') !== 'nao'; } catch { return true; } })(),
-  pode: () => DEMO || eu.admin || podeGuia('ifood') || podeGuia('escala') || podeGuia('equipe'),
+  pode: () => DEMO || eu.admin || podeGuia('ifood') || podeGuia('escala') || podeGuia('equipe') || podeGuia('indicadores'),
   async iniciar() {
     $('sinoWrap').classList.toggle('hidden', !this.pode());
     if (!this.pode()) return;
@@ -5621,7 +5628,6 @@ const sino = {
     $('sino').classList.toggle('tem', n > 0);
     $('sino').setAttribute('aria-label', n ? `Avisos: ${n} novo${n > 1 ? 's' : ''}` : 'Avisos');
     $('sinoSom').textContent = this.som ? '🔔 Som ligado' : '🔕 Som desligado';
-    $('sinoPerm').classList.toggle('hidden', !('Notification' in window) || Notification.permission !== 'default');
     $('sinoLista').innerHTML = [
       ...sint.map((s) => `<li class="alerta"><b>${esc(s.titulo)}</b><small>${esc(s.texto)}</small></li>`),
       ...this.avisos.map((a) => `<li class="${a.id > ateLista ? 'novo' : ''}"><b>${esc(a.titulo)}</b>${a.texto ? `<small>${esc(a.texto)}</small>` : ''}<small class="quando">${esc(quando(a.criado_em))}${isoSP(new Date(a.criado_em)) === isoSP(new Date()) ? '' : ' ' + esc(hhmm(a.criado_em))}</small></li>`),
@@ -5640,6 +5646,7 @@ const sino = {
     this.aberto = true;
     $('sinoPainel').classList.remove('hidden'); $('sino').setAttribute('aria-expanded', 'true');
     this.marcarLidos();
+    pushCel.render().catch(console.error);
   },
   fechar() {
     this.aberto = false;
@@ -5662,7 +5669,7 @@ const sino = {
     } catch {}
   },
   notificar(a) {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (!('Notification' in window) || Notification.permission !== 'granted' || pushCel.ligadoAqui) return;
     const op = { body: a.texto || '', tag: 'aviso-' + a.id, icon: 'icones/icone-192.png' };
     const simples = () => { try { new Notification(a.titulo, op); } catch {} };
     if (navigator.serviceWorker?.controller) navigator.serviceWorker.ready.then((r) => r.showNotification(a.titulo, op)).catch(simples);
@@ -5678,9 +5685,89 @@ $('sinoSom').addEventListener('click', () => {
   sino.som = !sino.som; try { localStorage.setItem('sinoSom', sino.som ? 'sim' : 'nao'); } catch {}
   sino.liberarSom(); sino.render(); if (sino.som) sino.tocar();
 });
-$('sinoPerm').addEventListener('click', async () => {
-  try { await Notification.requestPermission(); } catch {}
-  sino.render();
+// ----- Avisos no celular (notificação mesmo com o Painel fechado) -----
+// O celular se inscreve (push_inscrever) e a função "push" do Supabase manda cada aviso novo do sino.
+const pushCel = {
+  ligadoAqui: false, ocupado: false,
+  suporta: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+  iphone: () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+  instalado: () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+  aparelho() {
+    const u = navigator.userAgent;
+    const so = /iphone/i.test(u) ? 'iPhone' : /ipad/i.test(u) ? 'iPad' : /android/i.test(u) ? 'Android' : /windows/i.test(u) ? 'Windows' : /mac/i.test(u) ? 'Mac' : 'Outro';
+    const nav = /edg\//i.test(u) ? 'Edge' : /samsungbrowser/i.test(u) ? 'Samsung' : /crios|chrome/i.test(u) ? 'Chrome' : /fxios|firefox/i.test(u) ? 'Firefox' : /safari/i.test(u) ? 'Safari' : '';
+    return (so + (nav ? ' · ' + nav : '') + (this.instalado() ? ' · app' : '')).slice(0, 120);
+  },
+  chaveU8(b64) { const s = atob(b64.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64.length + 3) % 4)); return Uint8Array.from(s, (c) => c.charCodeAt(0)); },
+  pronto: () => Promise.race([navigator.serviceWorker.ready, new Promise((_, nao) => setTimeout(() => nao(new Error('O app ainda está carregando. Tente de novo em instantes.')), 6000))]),
+  async inscricao() { if (!this.suporta()) return null; const r = await this.pronto(); return r.pushManager.getSubscription(); },
+  async erroDaFuncao(error) { try { const j = await error.context.json(); return j.erro || error.message; } catch { return error?.message || 'erro'; } },
+  async gravar(s) {
+    const j = s.toJSON();
+    const { error } = await sb.rpc('push_inscrever', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_aparelho: this.aparelho() });
+    if (error) throw new Error(/function|does not exist|schema cache/.test(error.message || '') ? 'Falta preparar o banco de dados.' : error.message);
+  },
+  async ligar() {
+    if (DEMO) { aviso('Na demonstração não dá para ligar os avisos.'); return; }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') throw new Error('O celular não deu permissão para notificações.');
+    const { data, error } = await sb.functions.invoke('push', { body: { acao: 'chave' } });
+    if (error || !data?.chave) throw new Error(error ? await this.erroDaFuncao(error) : 'Não consegui falar com o servidor.');
+    const r = await this.pronto();
+    let s = await r.pushManager.getSubscription();
+    if (s) { // inscrição antiga com outra chave do servidor: troca
+      const k = s.options?.applicationServerKey ? btoa(String.fromCharCode(...new Uint8Array(s.options.applicationServerKey))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : data.chave;
+      if (k !== data.chave) { await s.unsubscribe(); s = null; }
+    }
+    s = s || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this.chaveU8(data.chave) });
+    await this.gravar(s);
+    aviso('Pronto! Os avisos vão chegar neste celular.');
+  },
+  async desligar(silencioso) {
+    const s = await this.inscricao();
+    if (s) { await sb.rpc('push_sair', { p_endpoint: s.endpoint }); await s.unsubscribe().catch(() => {}); }
+    if (!silencioso) aviso('Avisos desligados neste aparelho.');
+  },
+  async teste() {
+    const { data, error } = await sb.functions.invoke('push', { body: { acao: 'teste' } });
+    if (error) throw new Error(await this.erroDaFuncao(error));
+    aviso(data?.enviados ? 'Teste enviado. Deve chegar em alguns segundos.' : 'O servidor não conseguiu entregar. Tente desligar e ligar de novo.');
+  },
+  // Ao entrar: se este aparelho já está inscrito, confirma que ele é desta pessoa
+  async conferir() {
+    if (DEMO || !this.suporta() || Notification.permission !== 'granted') { this.ligadoAqui = false; return; }
+    const s = await this.inscricao(); this.ligadoAqui = !!s;
+    if (s) await this.gravar(s).catch(() => {});
+  },
+  async render() {
+    const el = $('sinoPush'); if (!el) return;
+    if (!this.suporta()) {
+      el.innerHTML = this.iphone() && !this.instalado()
+        ? '<p>📱 <b>Para receber os avisos no iPhone:</b> no Safari, toque em Compartilhar → <b>Adicionar à Tela de Início</b>. Depois abra o Painel pelo ícone novo e volte aqui.</p>'
+        : '<p>Este navegador não recebe notificações. No celular, use o Chrome (Android) ou o Painel instalado na Tela de Início (iPhone).</p>';
+      return;
+    }
+    if (this.iphone() && !this.instalado()) {
+      el.innerHTML = '<p>📱 <b>Para receber os avisos no iPhone:</b> no Safari, toque em Compartilhar → <b>Adicionar à Tela de Início</b>. Depois abra o Painel pelo ícone novo e volte aqui.</p>';
+      return;
+    }
+    const s = await this.inscricao().catch(() => null);
+    this.ligadoAqui = !!s && Notification.permission === 'granted';
+    if (Notification.permission === 'denied') {
+      el.innerHTML = '<p>As notificações estão bloqueadas neste aparelho. Libere nas configurações do celular (Notificações → Painel) e volte aqui.</p>';
+    } else if (this.ligadoAqui) {
+      el.innerHTML = '<p class="ok">✓ Avisos ligados neste aparelho</p><button type="button" class="sec" data-push="teste">Enviar teste</button><button type="button" class="sec" data-push="desligar">Desligar</button>';
+    } else {
+      el.innerHTML = '<button type="button" class="prim" data-push="ligar">📱 Receber os avisos neste celular</button><p>Chega como notificação, mesmo com o Painel fechado. Cada celular liga o seu.</p>';
+    }
+  },
+};
+$('sinoPush').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-push]'); if (!b || pushCel.ocupado) return;
+  pushCel.ocupado = true; b.disabled = true;
+  try { await pushCel[b.dataset.push](); }
+  catch (e) { console.error(e); aviso(e.message || 'Não deu certo. Tente de novo.'); }
+  finally { pushCel.ocupado = false; pushCel.render().catch(console.error); }
 });
 // Rebusca a cada 2 minutos (situação do robô) e redesenha a cada 30 s ("há X min")
 setInterval(() => { if (appAberto() && !document.hidden) sino.buscar().catch(console.error); }, 120000);
@@ -6091,6 +6178,7 @@ $('fLogin').addEventListener('submit', async (e) => {
 });
 async function sair() {
   if (DEMO) { location.href = location.pathname; return; }
+  await pushCel.desligar(true).catch(() => {}); // quem sai deixa de receber os avisos neste aparelho
   await sb.auth.signOut(); location.hash = ''; iniciar();
 }
 $('sair').addEventListener('click', sair);
