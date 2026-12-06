@@ -21,12 +21,12 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '4.5.2';
+const VERSAO = '4.5.3';
 // cada vez que este programa liga, ganha uma marca nova; robô na tela com outra marca é de uma rodada anterior
 const SESSAO = Math.random().toString(36).slice(2);
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
 const PORTA = 9222;                 // porta de controle do Gestor
-const PORTA_TRAVA = 9333;           // impede dois robôs ao mesmo tempo
+const PORTA_TRAVA = 47333;          // impede dois robôs ao mesmo tempo
 const EXE = 'C:\\Program Files (x86)\\Gestor de Pedidos\\Gestor de Pedidos.exe';
 const SITE = process.env.ROBO_SITE || 'https://gestordepedidos.ifood.com.br';  // ROBO_SITE só para teste
 const ARQ_DADOS = path.join(PASTA, 'dados.json');
