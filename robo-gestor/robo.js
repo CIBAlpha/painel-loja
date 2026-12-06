@@ -234,10 +234,15 @@
   const isoDe = (x) => { const t = quando(x); return t ? new Date(t).toISOString() : null; };
   function contarPreparo(pedidos, agrupados) {
     const agora = Date.now(), r = {};
+    // o que o Gestor mostra na coluna "Em preparo" sempre conta (ex.: agendado já confirmado,
+    // que aparece na coluna antes da hora de começar o preparo)
+    const naColuna = new Set();
+    const coluna = document.querySelector('[data-testid="lane--preparation"]');
+    if (coluna) for (const card of coluna.querySelectorAll('[data-testid="card"]')) { const id = idDoCartao(card); if (id) naColuna.add(id); }
     for (const o of pedidos.values()) {
       if (o.isTest || o.currentStatus.value !== "CONFIRMED") continue;
       const ini = quando(o.preparationStartDateTime);
-      if (o.isScheduled && ini > agora) continue;
+      if (o.isScheduled && ini > agora && !naColuna.has(o.id)) continue;
       const L = r[o.merchant.id] || (r[o.merchant.id] = { n: 0, desde: 0, pedidos: [] });
       L.n++;
       const t = quando(o.createdAt) || ini;
