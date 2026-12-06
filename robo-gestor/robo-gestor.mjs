@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '4.5.0';
+const VERSAO = '4.5.1';
 // cada vez que este programa liga, ganha uma marca nova; robô na tela com outra marca é de uma rodada anterior
 const SESSAO = Math.random().toString(36).slice(2);
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
@@ -445,7 +445,8 @@ const num = (v) => (Number.isFinite(+v) ? +v : null);
 async function portalGet(caminho) {
   const r = await fetch(PORTAL_API + caminho, { headers: { Authorization: bearer, Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error('iFood respondeu ' + r.status);
-  return r.json();
+  const txt = await r.text();
+  return txt.trim() ? JSON.parse(txt) : null;   // loja sem dados: o iFood responde vazio
 }
 // chamados de culpa da loja + pedidos num período (dias inclusivos, até ontem no máximo)
 async function periodo(loja, de, ate) {
@@ -468,7 +469,8 @@ async function lerSuper() {
   for (const loja of lojasVistas) {
     try {
       const rep = await portalGet(`/merchants/${loja}/reputation?cycleFilter=CURRENT`);
-      const mp = rep?.merchantPerformance || {};
+      if (!rep || !Array.isArray(rep.experienceIndicators)) { await sleep(1500); continue; }   // loja fora do Super (fechada/sem dados)
+      const mp = rep.merchantPerformance || {};
       const ind = (Array.isArray(rep?.experienceIndicators) ? rep.experienceIndicators : []).slice(0, 5)
         .map((x) => ({ id: String(x.identifier || '').slice(0, 30), valor: String(x.value || '').slice(0, 10), nivel: num(x.status) }));
       // meses fechados (guardados) + mês atual até ontem
