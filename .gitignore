@@ -16,3 +16,9 @@ ultimo-vigia.txt
 atualizador-log.txt
 atualizador-log.txt.antigo
 copias/
+
+# Robo do TrigON: login (so no PC da loja) e arquivos que mudam sozinhos
+trigon.env
+trigon-estado.json
+trigon.trava
+trigon-log.txt

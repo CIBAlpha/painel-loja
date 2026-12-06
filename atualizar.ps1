@@ -9,7 +9,7 @@
 #      dos antigos em C:\pc-loja\copias, troca e reinicia o robo de mensagens.
 #      Se der errado, volta a versao antiga sozinho.
 #
-#  NUNCA mexe em: config.env, robo-gestor\painel.js, dados.json, logs.
+#  NUNCA mexe em: config.env, trigon.env, robo-gestor\painel.js, dados.json, logs.
 #  (so mexe nos arquivos da lista $ARQUIVOS abaixo)
 #  O que ele fez fica anotado em C:\pc-loja\atualizador-log.txt
 #
@@ -38,6 +38,7 @@ $ARQUIVOS = @(
   'atualizar.ps1', 'rodar-atualizar.vbs',
   'coletar.mjs', 'vigia.mjs', 'package.json',
   'rodar-oculto.vbs', 'rodar-vigia.vbs', 'testar.bat',
+  'trigon.mjs', 'trigon-lib.mjs', 'rodar-trigon.vbs',
   'robo-gestor\robo-gestor.mjs', 'robo-gestor\robo.js', 'robo-gestor\config.js',
   'robo-gestor\aviso.js', 'robo-gestor\iniciar-robo.vbs', 'robo-gestor\LEIA-ME.txt'
 )

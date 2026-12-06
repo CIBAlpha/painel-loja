@@ -77,7 +77,7 @@ begin
   end if;
   select coalesce(array_agg(distinct x), '{}') into g
   from unnest(coalesce(p_guias, '{}')) as x
-  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar','manutencao','manutencao_gerir','despesas','equipe','escala','atestados');
+  where x in ('vendas','mercado','etiquetas','ifood','os','os_pagar','manutencao','manutencao_gerir','despesas','equipe','escala','atestados','indicadores');
   if 'os_pagar' = any(g) and not 'os' = any(g) then g := g || 'os'::text; end if; -- quem paga também vê
   if 'manutencao_gerir' = any(g) and not 'manutencao' = any(g) then g := g || 'manutencao'::text; end if; -- quem decide também vê
 
@@ -1835,3 +1835,74 @@ begin
 end $$;
 revoke all on function public.ifood_super_gravar(uuid, text, jsonb, jsonb) from public, authenticated;
 grant execute on function public.ifood_super_gravar(uuid, text, jsonb, jsonb) to anon;
+
+-- =====================================================================
+-- 24) Indicadores do TrigON (guia "indicadores")
+--    * Todo dia às 8h (e de novo das 9h às 13h, se ontem ainda não veio) o robô do PC da loja
+--      (trigon.mjs) entra no TrigON com o login do dono (só no PC, arquivo trigon.env) e lê 3
+--      relatórios: Tempos, Avaliações e NPS (com comentários) e Fidelidade. SÓ a loja de Alphaville.
+--    * Regrava sempre os últimos 7 dias (o TrigON corrige números atrasados); 60 na primeira vez.
+--    * Grava com a chave de serviço (não passa pela tela); a tela só lê, por quem tem a guia.
+--    * A lista de guias do salvar_acesso (seção do começo) ganhou 'indicadores'.
+-- =====================================================================
+create table if not exists public.indicadores_dia (
+  loja                  text not null default 'alphaville',
+  data                  date not null,
+  pedidos               integer,
+  atendimento_s         integer,      -- guardado, não exibido
+  producao_s            integer,
+  expedicao_s           integer,
+  saida_s               integer,      -- "Saída" do próprio TrigON
+  entrega_s             integer,
+  avaliacoes            integer,
+  nps                   numeric(5,1) check (nps between -100 and 100),
+  promotores            integer,
+  neutros               integer,
+  detratores            integer,
+  clientes              integer,
+  pedidos_identificados integer,
+  identificados_pct     numeric(7,4) check (identificados_pct between 0 and 1),
+  fat_liquido           numeric(12,2),
+  fat_identificado      numeric(12,2),
+  clientes_resgate      integer,
+  frequencia            numeric(8,3),
+  margem_cliente        numeric(12,2),
+  tempos_em             timestamptz,  -- quando cada relatório gravou por último
+  nps_em                timestamptz,
+  fidelidade_em         timestamptz,
+  primary key (loja, data)
+);
+create table if not exists public.indicadores_comentarios (
+  id        bigserial primary key,
+  loja      text not null default 'alphaville',
+  data      date not null,
+  nota      smallint check (nota in (-100, 0, 100)),   -- 100 promotor, 0 neutro, -100 detrator
+  assuntos  text[] not null default '{}',
+  texto     text not null check (char_length(texto) between 1 and 2000),
+  criado_em timestamptz not null default now()
+);
+create index if not exists indicadores_comentarios_idx on public.indicadores_comentarios (loja, data desc);
+create table if not exists public.indicadores_busca (
+  id         bigserial primary key,
+  loja       text not null default 'alphaville',
+  quando     timestamptz not null default now(),
+  origem     text not null check (origem in ('rotina', 'rebusca', 'manual')),
+  ok         boolean not null,
+  motivo     text check (char_length(motivo) <= 300),     -- nunca login/senha
+  avisos     text[] not null default '{}',
+  paineis_ok text[] not null default '{}',
+  de         date,
+  ate        date
+);
+create index if not exists indicadores_busca_idx on public.indicadores_busca (quando desc);
+
+alter table public.indicadores_dia         enable row level security;
+alter table public.indicadores_comentarios enable row level security;
+alter table public.indicadores_busca       enable row level security;
+drop policy if exists "guia indicadores" on public.indicadores_dia;
+create policy "guia indicadores" on public.indicadores_dia for select to authenticated using (public.tenho_guia('indicadores'));
+drop policy if exists "guia indicadores" on public.indicadores_comentarios;
+create policy "guia indicadores" on public.indicadores_comentarios for select to authenticated using (public.tenho_guia('indicadores'));
+drop policy if exists "guia indicadores" on public.indicadores_busca;
+create policy "guia indicadores" on public.indicadores_busca for select to authenticated using (public.tenho_guia('indicadores'));
+revoke insert, update, delete on public.indicadores_dia, public.indicadores_comentarios, public.indicadores_busca from anon, authenticated;

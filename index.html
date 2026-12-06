@@ -810,6 +810,45 @@
   }
   .sp-loja{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
   .sp-loja + .sp-loja{margin-top:12px}
+  /* ----- Indicadores (TrigON) ----- */
+  .in-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .in-topo .sf-abas{margin-bottom:0}
+  .in-faixa{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .in-faixa .sf-kpi{cursor:default}
+  .in-cmp{font-weight:600} .in-cmp.melhor{color:var(--good)} .in-cmp.pior{color:var(--red)}
+  .in-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+  .in-graf{width:100%;height:auto;display:block;margin-top:8px}
+  .in-graf .bar{fill:var(--ink);opacity:.82} .in-graf .bar.acima{fill:var(--red);opacity:1}
+  .in-graf .meta{stroke:var(--good);stroke-width:2;stroke-dasharray:5 4}
+  .in-graf text{fill:var(--muted);font:12px var(--body)}
+  .in-pnd{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:10px 0 6px;background:var(--track)}
+  .in-pnd i{display:block} .in-pnd .p{background:var(--good)} .in-pnd .n{background:#C9C3BF} .in-pnd .d{background:var(--red)}
+  .in-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .in-sem{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+  .in-sem li{display:grid;grid-template-columns:96px 1fr 56px;align-items:center;gap:10px;font-size:14px}
+  .in-sem .trilho{height:10px;border-radius:999px;background:var(--track);overflow:hidden}
+  .in-sem .trilho i{display:block;height:100%;background:var(--ink)}
+  .in-sem .trilho i.neg{background:var(--red)}
+  .in-sem b{text-align:right;font:700 16px var(--display)}
+  .in-com{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+  .in-com li{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .in-com p{margin:6px 0 0;overflow-wrap:anywhere}
+  .in-nota{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+  .in-nota.p{background:var(--good-soft);color:var(--good)} .in-nota.n{background:var(--neutral);color:var(--muted)} .in-nota.d{background:var(--soft);color:var(--soft-ink)}
+  .in-ass{font-size:12px;color:var(--muted);margin-left:6px}
+  .in-tab{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  .in-tab th,.in-tab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  .in-tab th:first-child,.in-tab td:first-child{text-align:left}
+  .in-tab td.acima{color:var(--red);font-weight:600}
+  .in-tabw{overflow-x:auto}
+  .in-fid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+  .in-busca{font-size:13px;color:var(--muted);margin:4px 0 0} .in-busca.ruim{color:var(--red);font-weight:600}
+  @media (max-width:720px){
+    .in-faixa{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .in-faixa .sf-kpi{grid-column:span 2}
+    .in-faixa .sf-kpi:nth-child(4),.in-faixa .sf-kpi:nth-child(5){grid-column:span 2}
+    .in-grid{grid-template-columns:1fr}
+  }
   .sp-topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .sp-nivel{font:700 34px/1 var(--display)}
   .sp-nivel small{font:500 14px var(--body);color:var(--muted);margin-left:4px}
@@ -1506,6 +1545,48 @@
     </div>
 
     <!-- ===== USUÁRIOS (só admin) ===== -->
+    <!-- ===== INDICADORES (TrigON) ===== -->
+    <div id="tabIndicadores" class="hidden">
+      <div class="in-topo">
+        <div class="os-abas sf-abas" role="tablist" aria-label="Período" id="inPer">
+          <button type="button" role="tab" data-p="ontem" aria-selected="false">Ontem</button>
+          <button type="button" role="tab" data-p="7" aria-selected="true">7 dias</button>
+          <button type="button" role="tab" data-p="semana" aria-selected="false">Esta semana</button>
+          <button type="button" role="tab" data-p="mes" aria-selected="false">Este mês</button>
+          <button type="button" role="tab" data-p="mesp" aria-selected="false">Mês passado</button>
+          <button type="button" role="tab" data-p="30" aria-selected="false">30 dias</button>
+        </div>
+      </div>
+      <p class="sub" id="inPerTxt" style="margin:0 0 10px">—</p>
+      <div class="sf-faixa in-faixa" id="inFaixa" aria-label="Resumo do período"></div>
+      <div class="in-grid">
+        <section class="panel">
+          <h2 style="margin:0">Tempo de saída por dia</h2>
+          <p class="sub" style="margin:4px 0 0" id="inGrafSub">Saída = produção + expedição (do pedido entrar até sair da loja).</p>
+          <div id="inGraf"></div>
+          <details class="sp-hist"><summary>Ver dia a dia</summary><div class="in-tabw" id="inTab"></div></details>
+        </section>
+        <section class="panel">
+          <h2 style="margin:0">NPS dos clientes</h2>
+          <p class="sub" style="margin:4px 0 0">Quem dá nota 9–10 é promotor, 7–8 neutro, 0–6 detrator. NPS = % promotores − % detratores.</p>
+          <div id="inNps"></div>
+          <h3 class="il-h3" style="margin:16px 0 0">NPS por semana</h3>
+          <ul class="in-sem" id="inSem"></ul>
+        </section>
+      </div>
+      <section class="panel" style="margin-bottom:16px">
+        <h2 style="margin:0">O que os clientes escreveram</h2>
+        <ul class="in-com" id="inCom"><li class="empty">Carregando…</li></ul>
+        <button class="btn-copiar hidden" type="button" id="inComMais" style="margin-top:10px">Ver todos</button>
+      </section>
+      <section class="panel" style="margin-bottom:16px">
+        <h2 style="margin:0">Fidelidade</h2>
+        <p class="sub" style="margin:4px 0 0">Pedidos em que o cliente se identificou (programa de fidelidade).</p>
+        <div class="in-fid" id="inFid"></div>
+      </section>
+      <p class="in-busca" id="inBusca"></p>
+    </div>
+
     <div id="tabUsuarios" class="hidden">
       <section class="panel">
         <h2>Usuários e acessos</h2>
@@ -2120,6 +2201,188 @@ async function carregar() {
   histChart($('chartHist'), hist);
 }
 
+// ================= INDICADORES (TrigON) =================
+// O robô do PC (trigon.mjs) grava 1 linha por dia em indicadores_dia (só Alphaville, até ONTEM).
+// Contas do período: tempos = média ponderada pelos pedidos do dia; NPS = média ponderada pelas avaliações.
+const IN_META_SAIDA = 7 * 60; // meta de saída (segundos)
+const ind = {
+  per: localStorage.inPer || '7', dias: [], com: [], busca: null, todos: false, _t: null,
+  ontem() { const d = new Date(isoSP(new Date()) + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); },
+  soma(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); },
+  mesAntes(iso) { // mesmo dia no mês anterior (31/03 → 28 ou 29/02)
+    let [a, m, d] = iso.split('-').map(Number); m -= 1; if (m < 1) { m = 12; a -= 1; }
+    const ult = new Date(Date.UTC(a, m, 0)).getUTCDate();
+    return `${a}-${String(m).padStart(2, '0')}-${String(Math.min(d, ult)).padStart(2, '0')}`;
+  },
+  periodo(p = this.per) {
+    const ate = this.ontem();
+    if (p === 'ontem') return { de: ate, ate, nome: 'Ontem' };
+    if (p === '30') return { de: this.soma(ate, -29), ate, nome: 'Últimos 30 dias' };
+    if (p === 'semana') { const dw = (new Date(ate + 'T12:00:00Z').getUTCDay() + 6) % 7; return { de: this.soma(ate, -dw), ate, nome: 'Esta semana' }; }
+    if (p === 'mes') return { de: ate.slice(0, 8) + '01', ate, nome: 'Este mês' };
+    if (p === 'mesp') { const fim = this.soma(ate.slice(0, 8) + '01', -1); return { de: fim.slice(0, 8) + '01', ate: fim, nome: 'Mês passado' }; }
+    return { de: this.soma(ate, -6), ate, nome: 'Últimos 7 dias' };
+  },
+  async carregar() {
+    // do mês anterior ao "Mês passado" (para comparar) ou 10 semanas atrás, o que vier antes
+    const a = this.mesAntes(this.periodo('mesp').de), b = this.soma(this.ontem(), -70), ini = a < b ? a : b;
+    if (DEMO) this.demo(ini);
+    else {
+      const [d, c, b] = await Promise.all([
+        sb.from('indicadores_dia').select('*').eq('loja', 'alphaville').gte('data', ini).order('data'),
+        sb.from('indicadores_comentarios').select('data,nota,assuntos,texto').eq('loja', 'alphaville').gte('data', ini).order('data', { ascending: false }).limit(500),
+        sb.from('indicadores_busca').select('quando,ok,motivo,origem').order('quando', { ascending: false }).limit(1),
+      ]);
+      if (d.error) { console.error(d.error); $('inCom').innerHTML = `<li class="empty">${/relation|does not exist|schema cache/.test(d.error.message || '') ? 'Falta preparar o banco de dados (passo do administrador).' : 'Não consegui carregar os indicadores.'}</li>`; return; }
+      this.dias = d.data || []; this.com = c.error ? [] : (c.data || []); this.busca = b.error ? null : (b.data || [])[0] || null;
+    }
+    this.render();
+    clearTimeout(this._t);
+    this._t = setTimeout(() => { if (appAberto() && abaAtual === 'indicadores' && !document.hidden) this.carregar().catch(console.error); }, 10 * 60000);
+  },
+  demo(ini) {
+    const L = [], C = [], fim = this.ontem(); let s = 7;
+    const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+    for (let d = ini; d <= fim; d = this.soma(d, 1)) {
+      const fds = [0, 5, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay());
+      const ped = Math.round((fds ? 120 : 75) + r() * 40), prod = Math.round(780 + r() * 600), exp = Math.round(150 + r() * 160);
+      const av = Math.round(r() * 4), p = Math.round(av * 0.6), dt = av - p > 0 ? Math.round((av - p) * 0.5) : 0, n = av - p - dt;
+      L.push({ data: d, pedidos: ped, producao_s: prod, expedicao_s: exp, saida_s: prod + exp, entrega_s: prod + exp + 900 + Math.round(r() * 600),
+        avaliacoes: av, nps: av ? Math.round(((p - dt) / av) * 1000) / 10 : null, promotores: av ? p : null, neutros: av ? n : null, detratores: av ? dt : null,
+        clientes: Math.round(ped * 0.2), pedidos_identificados: Math.round(ped * 0.15), identificados_pct: 0.4 + r() * 0.4, fat_liquido: ped * 70, fat_identificado: ped * 20, clientes_resgate: Math.round(r() * 6) });
+      if (av && r() > 0.5) C.push({ data: d, nota: dt ? -100 : p ? 100 : 0, assuntos: dt ? ['Tempo de entrega', 'Temperatura'] : ['Sabor'], texto: dt ? 'Demorou muito e chegou frio.' : 'Comida muito gostosa, chegou rápido!' });
+    }
+    this.dias = L; this.com = C.reverse(); this.busca = { quando: new Date().toISOString(), ok: true, origem: 'rotina' };
+  },
+  conta(de, ate) {
+    const L = this.dias.filter((x) => x.data >= de && x.data <= ate);
+    const r = { dias: L.length, pedidos: 0, av: 0, p: 0, n: 0, d: 0, pndOk: true, ident: 0, totIdent: 0, clientes: 0, resgate: 0, fat: 0, fatId: 0, fid: 0 };
+    const pond = {};
+    let npsSoma = 0;
+    for (const x of L) {
+      const ped = x.pedidos || 0; r.pedidos += ped;
+      for (const k of ['producao_s', 'expedicao_s', 'saida_s', 'entrega_s']) if (x[k] != null && ped > 0) { (pond[k] = pond[k] || [0, 0]); pond[k][0] += x[k] * ped; pond[k][1] += ped; }
+      const av = x.avaliacoes || 0;
+      if (av) {
+        r.av += av; npsSoma += (x.nps ?? 0) * av;
+        if (x.promotores == null || x.neutros == null || x.detratores == null) r.pndOk = false;
+        r.p += x.promotores || 0; r.n += x.neutros || 0; r.d += x.detratores || 0;
+      }
+      if (x.fidelidade_em != null || DEMO) {
+        r.fid++;
+        if (x.pedidos_identificados != null && x.identificados_pct) { r.ident += x.pedidos_identificados; r.totIdent += x.pedidos_identificados / x.identificados_pct; }
+        r.clientes += x.clientes || 0; r.resgate += x.clientes_resgate || 0; r.fat += Number(x.fat_liquido) || 0; r.fatId += Number(x.fat_identificado) || 0;
+      }
+    }
+    for (const k of ['producao_s', 'expedicao_s', 'saida_s', 'entrega_s']) r[k] = pond[k] ? pond[k][0] / pond[k][1] : null;
+    r.nps = r.av ? npsSoma / r.av : null;
+    if (r.p + r.n + r.d !== r.av) r.pndOk = false;
+    r.identPct = r.totIdent ? r.ident / r.totIdent : null;
+    return r;
+  },
+  t(s) { if (s == null) return '—'; s = Math.round(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; },
+  dataBR(iso) { const [, m, d] = iso.split('-'); return `${d}/${m}`; },
+  cmp(atual, antes, menorMelhor, fmt) {
+    if (atual == null || antes == null) return 'sem comparação';
+    const dif = atual - antes, txt = fmt(Math.abs(dif));
+    if (txt === fmt(0)) return 'igual ao mês ant.';
+    const melhor = menorMelhor ? dif < 0 : dif > 0;
+    return `<span class="in-cmp ${melhor ? 'melhor' : 'pior'}">${dif < 0 ? '▼' : '▲'} ${esc(txt)}</span> vs mês ant.`;
+  },
+  render() {
+    document.querySelectorAll('#inPer [data-p]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.p === this.per)));
+    const P = this.periodo(), A = this.conta(P.de, P.ate);
+    const pa = { de: this.mesAntes(P.de), ate: this.mesAntes(P.ate) }, B = this.conta(pa.de, pa.ate);
+    $('inPerTxt').textContent = `${P.nome}: ${P.de === P.ate ? this.dataBR(P.de) : this.dataBR(P.de) + ' a ' + this.dataBR(P.ate)} · comparando com ${pa.de === pa.ate ? this.dataBR(pa.de) : this.dataBR(pa.de) + ' a ' + this.dataBR(pa.ate)} · os números chegam até ontem`;
+    const tm = (v) => this.t(v), nf = (v) => Math.round(v).toLocaleString('pt-BR'), n1 = (v) => (Math.round(v * 10) / 10).toLocaleString('pt-BR');
+    const k = (cls, rot, val, sub) => `<div class="sf-kpi ${cls}"><small>${esc(rot)}</small><b>${esc(val)}</b><em>${sub}</em></div>`;
+    const saidaCls = A.saida_s == null ? '' : A.saida_s <= IN_META_SAIDA ? 'ok' : 'ruim';
+    $('inFaixa').innerHTML = [
+      k(saidaCls, `Saída (meta ${this.t(IN_META_SAIDA)})`, this.t(A.saida_s), this.cmp(A.saida_s, B.saida_s, true, tm)),
+      k('', 'Entrega (total)', this.t(A.entrega_s), this.cmp(A.entrega_s, B.entrega_s, true, tm)),
+      k('', 'Produção', this.t(A.producao_s), this.cmp(A.producao_s, B.producao_s, true, tm)),
+      k('', 'Expedição', this.t(A.expedicao_s), this.cmp(A.expedicao_s, B.expedicao_s, true, tm)),
+      k('', 'Pedidos', A.dias ? nf(A.pedidos) : '—', this.cmp(A.dias ? A.pedidos : null, B.dias ? B.pedidos : null, false, nf)),
+      k(A.nps == null ? '' : A.nps >= 50 ? 'ok' : A.nps < 0 ? 'ruim' : 'meio', 'NPS', A.nps == null ? '—' : n1(A.nps), A.av ? `${A.av} avaliaç${A.av === 1 ? 'ão' : 'ões'} · ${this.cmp(A.nps, B.nps, false, n1)}` : 'sem avaliações'),
+    ].join('');
+    this.renderGraf(P);
+    this.renderNps(A);
+    this.renderCom(P);
+    this.renderFid(A);
+    const b = this.busca;
+    if (!b) $('inBusca').textContent = 'O robô do TrigON ainda não rodou.';
+    else {
+      const velho = Date.now() - new Date(b.quando).getTime() > 30 * 3600e3;
+      $('inBusca').className = 'in-busca' + (!b.ok || velho ? ' ruim' : '');
+      $('inBusca').textContent = `Última busca no TrigON: ${new Date(b.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })} · ${b.ok ? 'tudo certo' : 'falhou: ' + (b.motivo || 'erro')}${velho ? ' · faz mais de 1 dia sem busca nova' : ''}. O robô busca todo dia às 8h.`;
+    }
+  },
+  renderGraf(P) {
+    const L = this.dias.filter((x) => x.data >= P.de && x.data <= P.ate && x.saida_s != null);
+    if (!L.length) { $('inGraf').innerHTML = '<p class="empty">Sem dados no período.</p>'; $('inTab').innerHTML = ''; return; }
+    const W = 480, H = 190, pe = 30, pb = 22, top = 10, max = Math.max(IN_META_SAIDA, ...L.map((x) => x.saida_s)) * 1.1;
+    const bw = (W - pe) / L.length, y = (v) => top + (H - top - pb) * (1 - v / max);
+    const passo = Math.ceil(L.length / 10);
+    const minutos = [];
+    for (let m = 0; m * 60 <= max; m += max > 3600 ? 10 : 5) minutos.push(m);
+    let s = `<svg class="in-graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tempo de saída por dia">`;
+    for (const m of minutos) s += `<text x="${pe - 6}" y="${y(m * 60) + 4}" text-anchor="end">${m}</text>`;
+    L.forEach((x, i) => {
+      const h = H - pb - y(x.saida_s), bx = pe + i * bw + bw * 0.15;
+      s += `<rect class="bar ${x.saida_s > IN_META_SAIDA ? 'acima' : ''}" x="${bx.toFixed(1)}" y="${y(x.saida_s).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${Math.max(h, 1).toFixed(1)}" rx="2"><title>${this.dataBR(x.data)}: saída ${this.t(x.saida_s)} (${x.pedidos || 0} pedidos)</title></rect>`;
+      if (i % passo === 0) s += `<text x="${(bx + bw * 0.35).toFixed(1)}" y="${H - 6}" text-anchor="middle">${this.dataBR(x.data)}</text>`;
+    });
+    s += `<line class="meta" x1="${pe}" x2="${W}" y1="${y(IN_META_SAIDA)}" y2="${y(IN_META_SAIDA)}"><title>Meta ${this.t(IN_META_SAIDA)}</title></line></svg>`;
+    $('inGraf').innerHTML = s + `<p class="sub" style="margin:4px 0 0">Minutos. Barra vermelha = acima da meta de ${this.t(IN_META_SAIDA)} (linha verde).</p>`;
+    $('inTab').innerHTML = `<table class="in-tab"><thead><tr><th>Dia</th><th>Pedidos</th><th>Produção</th><th>Expedição</th><th>Saída</th><th>Entrega</th><th>NPS</th></tr></thead><tbody>${[...L].reverse().map((x) =>
+      `<tr><td>${this.dataBR(x.data)}</td><td>${x.pedidos ?? '—'}</td><td>${this.t(x.producao_s)}</td><td>${this.t(x.expedicao_s)}</td><td class="${x.saida_s > IN_META_SAIDA ? 'acima' : ''}">${this.t(x.saida_s)}</td><td>${this.t(x.entrega_s)}</td><td>${x.avaliacoes ? (Math.round((x.nps ?? 0) * 10) / 10).toLocaleString('pt-BR') + ` (${x.avaliacoes})` : '—'}</td></tr>`).join('')}</tbody></table>`;
+  },
+  renderNps(A) {
+    if (!A.av) $('inNps').innerHTML = '<p class="empty">Nenhuma avaliação no período.</p>';
+    else {
+      const pc = (v) => Math.round((v / A.av) * 100);
+      $('inNps').innerHTML = A.pndOk
+        ? `<div class="in-pnd" aria-hidden="true"><i class="p" style="width:${(A.p / A.av) * 100}%"></i><i class="n" style="width:${(A.n / A.av) * 100}%"></i><i class="d" style="width:${(A.d / A.av) * 100}%"></i></div>
+           <div class="in-leg"><span>🟢 ${A.p} promotor${A.p === 1 ? '' : 'es'} (${pc(A.p)}%)</span><span>⚪ ${A.n} neutro${A.n === 1 ? '' : 's'} (${pc(A.n)}%)</span><span>🔴 ${A.d} detrator${A.d === 1 ? '' : 'es'} (${pc(A.d)}%)</span></div>`
+        : `<p class="sub">${A.av} avaliações no período.</p>`;
+    }
+    // NPS por semana (segunda a domingo), últimas 8 semanas
+    const ontem = this.ontem(), dw = (new Date(ontem + 'T12:00:00Z').getUTCDay() + 6) % 7;
+    const sem = [];
+    for (let i = 0; i < 8; i++) { const de = this.soma(ontem, -dw - 7 * i), ate = i === 0 ? ontem : this.soma(de, 6); const c = this.conta(de, ate); sem.push({ de, ate, nps: c.nps, av: c.av }); }
+    $('inSem').innerHTML = sem.map((w) => {
+      const larg = w.nps == null ? 0 : Math.abs(w.nps);
+      return `<li><span>${this.dataBR(w.de)}–${this.dataBR(w.ate)}</span><span class="trilho" title="${w.av} avaliações"><i class="${w.nps < 0 ? 'neg' : ''}" style="width:${larg}%"></i></span><b>${w.nps == null ? '—' : Math.round(w.nps)}</b></li>`;
+    }).join('');
+  },
+  renderCom(P) {
+    const L = this.com.filter((c) => c.data >= P.de && c.data <= P.ate);
+    const ver = this.todos ? L : L.slice(0, 8);
+    const nota = (n) => n === 100 ? '<span class="in-nota p">Promotor</span>' : n === -100 ? '<span class="in-nota d">Detrator</span>' : '<span class="in-nota n">Neutro</span>';
+    $('inCom').innerHTML = ver.length ? ver.map((c) => `<li><div>${nota(c.nota)} <small>${this.dataBR(c.data)}</small>${(c.assuntos || []).length ? `<span class="in-ass">${esc(c.assuntos.join(' · '))}</span>` : ''}</div><p>"${esc(c.texto)}"</p></li>`).join('')
+      : '<li class="empty">Nenhum comentário escrito no período.</li>';
+    $('inComMais').classList.toggle('hidden', L.length <= 8);
+    $('inComMais').textContent = this.todos ? 'Mostrar menos' : `Ver todos (${L.length})`;
+  },
+  renderFid(A) {
+    if (!A.fid) { $('inFid').innerHTML = '<p class="empty">Sem dados no período.</p>'; return; }
+    const box = (val, txt) => `<div class="ch-box"><b>${esc(val)}</b><small>${esc(txt)}</small></div>`;
+    const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    $('inFid').innerHTML = [
+      box(A.identPct == null ? '—' : Math.round(A.identPct * 100) + '%', 'dos pedidos com cliente identificado'),
+      box(A.ident.toLocaleString('pt-BR'), 'pedidos identificados'),
+      box(A.clientes.toLocaleString('pt-BR'), 'clientes (soma dos dias: o mesmo cliente pode contar mais de uma vez)'),
+      box(A.resgate.toLocaleString('pt-BR'), 'clientes que resgataram pontos'),
+      ...(DEMO || podeGuia('vendas') ? [box(A.fat ? Math.round((A.fatId / A.fat) * 100) + '%' : '—', `do faturamento é de cliente identificado (${brl(A.fatId)} de ${brl(A.fat)})`)] : []),
+    ].join('');
+  },
+};
+$('inPer').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-p]'); if (!b) return;
+  ind.per = b.dataset.p; localStorage.inPer = ind.per; ind.todos = false; ind.render();
+});
+$('inComMais').addEventListener('click', () => { ind.todos = !ind.todos; ind.renderCom(ind.periodo()); });
+
 // ================= GUIAS E PERMISSÕES =================
 const GUIAS = [
   { id: 'vendas', nome: 'Vendas' },
@@ -2134,10 +2397,11 @@ const GUIAS = [
   { id: 'equipe', nome: 'Equipe (dados pessoais)' },
   { id: 'escala', nome: 'Escala' },
   { id: 'atestados', nome: 'Atestados' },
+  { id: 'indicadores', nome: 'Indicadores (TrigON)' },
 ];
 const GUIA_MAE = { os_pagar: 'os', manutencao_gerir: 'manutencao' }; // quem tem a de baixo também vê a de cima
-const NOMES = { atestados: 'Atestados', escala: 'Escala', equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manutenção', os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
-const CURTOS = { atestados: 'Atestados', escala: 'Escala', equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manut.', os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
+const NOMES = { indicadores: 'Indicadores', atestados: 'Atestados', escala: 'Escala', equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manutenção', os: 'OS · Pagamentos', inicio: 'Início', escritorio: 'Escritório', ifood: 'Sala iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiqueta Fácil', usuarios: 'Configurações' };
+const CURTOS = { indicadores: 'Indicad.', atestados: 'Atestados', escala: 'Escala', equipe: 'Equipe', despesas: 'Despesas', manutencao: 'Manut.', os: 'OS', inicio: 'Início', escritorio: 'Escritório', ifood: 'iFood', vendas: 'Vendas', mercado: 'Mercado', etiquetas: 'Etiquetas', usuarios: 'Usuários' };
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {
   inicio: svg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
@@ -2151,10 +2415,11 @@ const ICO = {
   equipe: svg('<circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="M4 10.5a2.5 2.5 0 1 1 3-3.9"/><path d="M20 10.5a2.5 2.5 0 1 0-3-3.9"/>'),
   escala: svg('<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01"/>'),
   atestados: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/>'),
+  indicadores: svg('<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/><circle cx="19" cy="8" r="1"/>'),
   manutencao: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
   usuarios: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
 };
-const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe', 'escala', 'atestados', 'usuarios'];
+const ABAS = ['inicio', 'escritorio', 'vendas', 'ifood', 'indicadores', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe', 'escala', 'atestados', 'usuarios'];
 const eu = { id: null, email: '', nome: '', admin: false, guias: [] };
 let abaAtual = null;
 const podeGuia = (a) => a === 'usuarios' ? eu.admin : (eu.admin || eu.guias.includes(a) || Object.entries(GUIA_MAE).some(([f, m]) => a === m && eu.guias.includes(f)));
@@ -2188,7 +2453,7 @@ function dataHoje() {
 }
 
 // Celular: barra de baixo com 4 guias + "Mais" (abre todas as guias em grade). A guia aberta sempre aparece na barra.
-const NAV_CEL_PRIORIDADE = ['inicio', 'vendas', 'ifood', 'mercado', 'os', 'escala', 'despesas', 'manutencao', 'equipe', 'atestados', 'etiquetas', 'escritorio'];
+const NAV_CEL_PRIORIDADE = ['inicio', 'vendas', 'ifood', 'indicadores', 'mercado', 'os', 'escala', 'despesas', 'manutencao', 'equipe', 'atestados', 'etiquetas', 'escritorio'];
 const ICO_MAIS = svg('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>');
 function navCel() {
   const abas = abasPermitidas().filter(noMenu);
@@ -2265,6 +2530,7 @@ function atualizarAba() {
   else if (abaAtual === 'equipe') eq.carregar();
   else if (abaAtual === 'escala') es.carregar();
   else if (abaAtual === 'atestados') at.carregar();
+  else if (abaAtual === 'indicadores') ind.carregar().catch((e) => { console.error(e); $('inCom').innerHTML = '<li class="empty">Não consegui carregar os indicadores.</li>'; });
   else if (abaAtual === 'usuarios') usu.carregar();
 }
 
@@ -2624,7 +2890,7 @@ function mostrarApp() {
 }
 
 async function iniciar() {
-  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe', 'escala', 'atestados'] }); return mostrarApp(); }
+  if (DEMO) { $('sairCel').textContent = 'Sair da demonstração'; Object.assign(eu, { nome: 'Demonstração', guias: ['vendas', 'ifood', 'indicadores', 'mercado', 'etiquetas', 'os', 'despesas', 'manutencao', 'equipe', 'escala', 'atestados'] }); return mostrarApp(); }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return mostrarLogin();
   await carregarPerfil(session);
