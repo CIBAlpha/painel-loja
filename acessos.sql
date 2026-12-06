@@ -1795,3 +1795,43 @@ begin
 end $$;
 revoke all on function public.ifood_chamados_gravar(uuid, jsonb, jsonb) from public, authenticated;
 grant execute on function public.ifood_chamados_gravar(uuid, jsonb, jsonb) to anon;
+
+-- =====================================================================
+-- 23) Programa Super do iFood e chamados do relatório (guia "ifood")
+--    * De 3 em 3 horas o robô lê no portal do parceiro (com a sessão do Gestor, sem login):
+--      o nível do Super, os 3 pilares, chamados de culpa da loja e pedidos por mês e dos
+--      últimos 7 dias, e a lista de pedidos com chamado dos últimos 30 dias (até ontem).
+--    * O Painel mostra o quadro "Meta Super" (teto de chamados: 2,4% dos pedidos).
+--    * Chamado do relatório que o robô já tinha anotado pelo Gestor não entra de novo.
+-- =====================================================================
+alter table public.ifood_lojas add column if not exists super    jsonb;
+alter table public.ifood_lojas add column if not exists super_em timestamptz;
+
+create or replace function public.ifood_super_gravar(p_chave uuid, p_merchant text, p_super jsonb, p_chamados jsonb default '[]')
+returns int language plpgsql security definer set search_path = public as $$
+declare i jsonb; novos int := 0; n int; aberto timestamptz; ped text;
+begin
+  if not exists (select 1 from public.robo_ifood_chave where id = 1 and chave = p_chave) then raise exception 'Chave do robô inválida'; end if;
+  if coalesce(p_merchant, '') !~ '^[A-Za-z0-9-]{1,80}$' then raise exception 'Loja inválida'; end if;
+  if p_super is null or jsonb_typeof(p_super) <> 'object' or length(p_super::text) > 20000 then raise exception 'Dados do Super inválidos'; end if;
+  if p_chamados is null or jsonb_typeof(p_chamados) <> 'array' or jsonb_array_length(p_chamados) > 500 then raise exception 'Lista inválida'; end if;
+  insert into public.ifood_lojas (merchant_id) values (p_merchant) on conflict (merchant_id) do nothing;
+  update public.ifood_lojas set super = p_super, super_em = now() where merchant_id = p_merchant;
+  for i in select * from jsonb_array_elements(p_chamados) loop
+    continue when coalesce(i->>'id', '') !~ '^[A-Za-z0-9-]{1,80}$' or coalesce(i->>'dia', '') !~ '^\d{4}-\d\d-\d\d$';
+    ped := nullif(left(regexp_replace(coalesce(i->>'pedido', ''), '[^0-9A-Za-z-]', '', 'g'), 12), '');
+    aberto := ((i->>'dia') || ' ' || case when coalesce(i->>'hora', '') ~ '^\d\d:\d\d$' then i->>'hora' else '12:00' end)::timestamp at time zone 'America/Sao_Paulo';
+    -- já anotado pelo Gestor (mesmo pedido, mesmos dias)?
+    continue when ped is not null and exists (select 1 from public.ifood_chamados where merchant_id = p_merchant and pedido = ped
+                                              and aberto_em between aberto - interval '1 day' and aberto + interval '2 days');
+    insert into public.ifood_chamados (id, merchant_id, pedido, aberto_em, tipo, grupo, situacao, resultado)
+    values (i->>'id', p_merchant, ped, aberto, case when i->>'tipo' = 'atraso' then 'atraso' else 'pedido' end,
+            case when i->>'tipo' = 'atraso' then 'DELAY' else 'AFTER_DELIVERY_ALL' end, 'registrado',
+            'Registrado no relatório do iFood (horário do pedido)')
+    on conflict (id) do nothing;
+    get diagnostics n = row_count; novos := novos + n;
+  end loop;
+  return novos;
+end $$;
+revoke all on function public.ifood_super_gravar(uuid, text, jsonb, jsonb) from public, authenticated;
+grant execute on function public.ifood_super_gravar(uuid, text, jsonb, jsonb) to anon;
