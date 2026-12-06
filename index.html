@@ -766,6 +766,18 @@
   .pp-card.sem{opacity:.65} .pp-card.sem .pp-num{color:var(--muted)}
   .pp-total{font-weight:600}
   .pp-lim{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
+  button.pp-card{font:inherit;color:inherit;text-align:left;background:var(--card);cursor:pointer}
+  button.pp-card:hover{border-color:var(--red)}
+  .pp-ver{color:var(--red);font-size:13px;font-weight:600;margin-top:4px}
+  .pp-ped{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+  .pp-ped li{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .pp-ped .pp-n{font:700 24px var(--display);min-width:64px}
+  .pp-ped div{flex:1;min-width:0}
+  .pp-ped small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .pp-tempo{flex:none;font-weight:600;font-size:14px;border-radius:999px;padding:6px 12px;background:var(--neutral);color:var(--ink);white-space:nowrap}
+  .pp-tempo.perto{background:#FFC24A;color:#3B2600}
+  .pp-tempo.atraso{background:var(--red);color:#fff}
+  .pp-tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:#DCEBFF;color:#0B4A99;margin-left:6px}
   .il-h3{font:600 15px var(--body);margin:18px 0 4px}
   .eq-alertas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}
   .eq-alerta{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:14px}
@@ -1561,6 +1573,12 @@
       <button class="btn-leve eq-apagar hidden" type="button" id="eqApagar">Excluir cadastro (erro de cadastro)</button>
     </div>
   </form>
+</dialog>
+<dialog class="dlg" id="dlgPP" aria-labelledby="dlgPPTit">
+  <h3 id="dlgPPTit">Pedidos em preparo</h3>
+  <p class="sub" id="dlgPPSub" style="margin:4px 0 0"></p>
+  <ul class="pp-ped" id="dlgPPLista"></ul>
+  <div class="dlg-acoes"><button class="btn-leve" type="button" data-fechar="dlgPP">Fechar</button></div>
 </dialog>
 <dialog class="dlg" id="dlgAvResp" aria-labelledby="dlgAvRespTit">
   <form id="fAvResp" autocomplete="off" novalidate>
@@ -5356,14 +5374,17 @@ const pp = {
     if (DEMO) {
       const ag = Date.now(), iso = (m) => new Date(ag - m * 60e3).toISOString();
       this.lojas = [
-        { merchant_id: 'demo-cib', nome: 'China in Box', codigos: [], em_preparo: 7, preparo_desde: iso(38), preparo_em: iso(0.3) },
-        { merchant_id: 'demo-gokei', nome: 'Gokei Sushi', codigos: [], em_preparo: 2, preparo_desde: iso(12), preparo_em: iso(0.3) },
+        { merchant_id: 'demo-cib', nome: 'China in Box', codigos: [], em_preparo: 7, preparo_desde: iso(38), preparo_em: iso(0.3),
+          preparo_pedidos: [['0650', 'Felipe O.', -1, 38], ['9014', 'Julyane R.', 16, 22], ['1585', 'Leonardo L.', 4, 18, true], ['6475', 'Marcelo', 8, 18, true], ['4080', 'Massao T.', 17, 20], ['4709', 'Edislene S.', 21, 16], ['4523', 'Raissa F.', 42, 10]]
+            .map(([p, c, min, ha, ag]) => ({ p, c, prazo: iso(-min), desde: iso(ha), ag: !!ag, quem: 'MERCHANT' })) },
+        { merchant_id: 'demo-gokei', nome: 'Gokei Sushi', codigos: [], em_preparo: 2, preparo_desde: iso(12), preparo_em: iso(0.3),
+          preparo_pedidos: [{ p: '3301', c: 'Ana P.', prazo: iso(-25), desde: iso(12), ag: false, quem: 'IFOOD' }, { p: '3302', c: 'Bruno', prazo: iso(-31), desde: iso(6), ag: false, quem: 'IFOOD' }] },
       ];
       this.hist = [{ merchant_id: 'demo-cib', em: iso(70), n: 9 }, { merchant_id: 'demo-gokei', em: iso(40), n: 3 }];
     } else {
       const ini = new Date(isoSP(new Date()) + 'T00:00:00-03:00').toISOString();
       const [l, h] = await Promise.all([
-        sb.from('ifood_lojas').select('merchant_id,nome,codigos,em_preparo,preparo_desde,preparo_em'),
+        sb.from('ifood_lojas').select('merchant_id,nome,codigos,em_preparo,preparo_desde,preparo_em,preparo_pedidos'),
         sb.from('ifood_preparo_hist').select('merchant_id,em,n').gte('em', ini).order('n', { ascending: false }).limit(200),
       ]);
       if (l.error) { console.error(l.error); $('ppGrade').innerHTML = `<div class="pp-card sem"><small>${/column|does not exist|schema cache/.test(l.error.message || '') ? 'Falta preparar o banco de dados (passo do administrador).' : 'Não consegui carregar.'}</small></div>`; return; }
@@ -5389,12 +5410,35 @@ const pp = {
       const linhas = ok
         ? [antigo !== null ? `Mais antigo: há ${antigo} min` : 'Nenhum pedido em preparo', p && p.n ? `Pico hoje: ${p.n} às ${hhmm(p.em)}` : '']
         : [`Sem contagem ${idadeTxt(l.preparo_em)}`, 'Confira se o Gestor e o robô estão ligados'];
-      return `<div class="pp-card ${!ok ? 'sem' : n >= lim ? 'alto' : ''}"><b>${esc(l.nome || 'Loja sem nome')}</b>
+      const abre = ok && n > 0 && Array.isArray(l.preparo_pedidos);
+      const tag = abre ? 'button' : 'div';
+      return `<${tag} ${abre ? `type="button" data-pp="${esc(l.merchant_id)}"` : ''} class="pp-card ${!ok ? 'sem' : n >= lim ? 'alto' : ''}"><b>${esc(l.nome || 'Loja sem nome')}</b>
         <span class="pp-num" aria-label="${n} pedidos em preparo">${ok ? n : '—'}<span>em preparo</span></span>
-        ${linhas.filter(Boolean).map((x) => `<small>${esc(x)}</small>`).join('')}</div>`;
+        ${linhas.filter(Boolean).map((x) => `<small>${esc(x)}</small>`).join('')}${abre ? '<span class="pp-ver">Ver pedidos e tempos ›</span>' : ''}</${tag}>`;
     }).join('');
+    if ($('dlgPP').open) this.desenharLista();
+  },
+  aberta: null,
+  abrir(id) { this.aberta = id; this.desenharLista(); $('dlgPP').showModal(); },
+  desenharLista() {
+    const l = this.lojas.find((x) => x.merchant_id === this.aberta); if (!l) return;
+    const agora = Date.now();
+    const peds = (Array.isArray(l.preparo_pedidos) ? l.preparo_pedidos : []).map((x) => ({ ...x, falta: x.prazo ? ((d) => d >= 0 ? Math.floor(d) : -Math.ceil(-d))((new Date(x.prazo).getTime() - agora) / 60e3) : null }))
+      .sort((a, b) => (a.falta ?? 1e9) - (b.falta ?? 1e9));
+    const atras = peds.filter((x) => x.falta !== null && x.falta < 0).length;
+    $('dlgPPTit').textContent = `${l.nome || 'Loja sem nome'} · ${peds.length} em preparo`;
+    $('dlgPPSub').textContent = (atras ? `${atras} atrasado${atras > 1 ? 's' : ''} · ` : '') + 'O tempo é até o horário de entrega prometido ao cliente, igual ao cartão do Gestor. Lista do robô ' + idadeTxt(l.preparo_em) + '.';
+    $('dlgPPLista').innerHTML = peds.length ? peds.map((x) => {
+      const f = x.falta, cls = f === null ? '' : f < 0 ? 'atraso' : f <= 5 ? 'perto' : '';
+      const tempo = f === null ? 'sem prazo' : f < 0 ? `Atraso ${-f} min` : `${f} min`;
+      const ha = x.desde ? Math.max(0, Math.round((agora - new Date(x.desde).getTime()) / 60e3)) : null;
+      const info = [x.quem === 'MERCHANT' ? 'Entrega própria' : x.quem ? 'Entrega iFood' : '', ha !== null ? `pedido há ${ha} min` : '', x.prazo ? 'entregar até ' + hhmm(x.prazo) : ''].filter(Boolean).join(' · ');
+      return `<li><span class="pp-n">${esc(x.p)}</span><div><b>${esc(x.c || 'Cliente')}</b>${x.ag ? '<span class="pp-tag">agrupado</span>' : ''}<small>${esc(info)}</small></div><span class="pp-tempo ${cls}">${esc(tempo)}</span></li>`;
+    }).join('') : '<li><div><small>Nenhum pedido em preparo agora.</small></div></li>';
   },
 };
+$('ppGrade').addEventListener('click', (ev) => { const b = ev.target.closest('[data-pp]'); if (b) pp.abrir(b.dataset.pp); });
+setInterval(() => { if ($('dlgPP').open) pp.desenharLista(); }, 15000);
 $('ppLim').addEventListener('click', () => {
   const n = prompt('Deixar o quadro vermelho a partir de quantos pedidos em preparo?', String(pp.limite()));
   if (n === null) return;
