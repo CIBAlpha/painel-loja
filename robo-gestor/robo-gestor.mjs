@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '4.4.0';
+const VERSAO = '4.5.0';
 // cada vez que este programa liga, ganha uma marca nova; robô na tela com outra marca é de uma rodada anterior
 const SESSAO = Math.random().toString(36).slice(2);
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
@@ -427,6 +427,94 @@ async function lerAvaliacoes() {
   dados.avalVersoes = depois; gravar();
 }
 
+// ---------------- Programa Super do iFood + chamados do relatório ----------------
+// Com o mesmo crachá do Gestor, lê no portal do parceiro (só leitura, sem login):
+//  * o nível do Super e os 3 pilares (avaliações, cancelamentos, pedidos com chamado);
+//  * chamados de culpa da loja e pedidos de cada mês (os 4 meses fechados + o mês atual até ontem)
+//    e dos últimos 7 dias — é o mesmo número que o iFood usa no Super;
+//  * a lista de pedidos com chamado dos últimos 30 dias (o iFood só mostra até ontem).
+// De 3 em 3 horas. Meses fechados ficam guardados e não são lidos de novo.
+const PORTAL_API = 'https://portal-api.ifood.com.br/next-web-bff';
+const SUPER_INTERVALO = 3 * 3600e3;
+const diaSP = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(d);
+const somaDias = (dia, n) => new Date(Date.parse(dia + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const fimDoMes = (mes) => somaDias(mesAntes(mes, -1) + '-01', -1);
+const mesAntes = (mes, n) => { const d = new Date(Date.UTC(+mes.slice(0, 4), +mes.slice(5) - 1 - n, 1)); return d.toISOString().slice(0, 7); };
+const num = (v) => (Number.isFinite(+v) ? +v : null);
+
+async function portalGet(caminho) {
+  const r = await fetch(PORTAL_API + caminho, { headers: { Authorization: bearer, Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error('iFood respondeu ' + r.status);
+  return r.json();
+}
+// chamados de culpa da loja + pedidos num período (dias inclusivos, até ontem no máximo)
+async function periodo(loja, de, ate) {
+  const q = `period=CUSTOM&platform=IFOOD&startDay=${de}&finalDay=${ate}`;
+  const op = await portalGet(`/merchants/${loja}/performance/operation/handshake?${q}`);
+  await sleep(500);
+  const sm = await portalGet(`/merchants/${loja}/performance/v2/handshake/summary/detail?${q}`);
+  let chamados = 0, atraso = 0;
+  for (const s of Array.isArray(op?.report) ? op.report : []) chamados += num(s.merchantResponsibility) || 0;
+  for (const r of Array.isArray(op?.byReason) ? op.byReason : []) if (r.isMerchantResponsibility && r.group === 'DELAY') atraso += num(r.total) || 0;
+  return { de, ate, pedidos: num(sm?.data?.total?.totalOrders) || 0, chamados, atraso };
+}
+
+async function lerSuper() {
+  if (!bearer || Date.now() - bearerEm > 3 * 60000 || !lojasVistas.size) return;
+  if (Date.now() - (dados.superLidoEm || 0) < SUPER_INTERVALO) return;
+  dados.superLidoEm = Date.now(); gravar();
+  const hoje = diaSP(), ontem = somaDias(hoje, -1), mesAtual = hoje.slice(0, 7);
+  const cache = dados.superMeses || {};
+  for (const loja of lojasVistas) {
+    try {
+      const rep = await portalGet(`/merchants/${loja}/reputation?cycleFilter=CURRENT`);
+      const mp = rep?.merchantPerformance || {};
+      const ind = (Array.isArray(rep?.experienceIndicators) ? rep.experienceIndicators : []).slice(0, 5)
+        .map((x) => ({ id: String(x.identifier || '').slice(0, 30), valor: String(x.value || '').slice(0, 10), nivel: num(x.status) }));
+      // meses fechados (guardados) + mês atual até ontem
+      const c = (cache[loja] = cache[loja] || {});
+      const meses = [];
+      for (let n = 4; n >= 1; n--) {
+        const m = mesAntes(mesAtual, n);
+        if (!c[m]) { c[m] = await periodo(loja, m + '-01', fimDoMes(m)); await sleep(800); }
+        meses.push({ mes: m, ...c[m], parcial: false });
+      }
+      if (ontem.slice(0, 7) === mesAtual) meses.push({ mes: mesAtual, ...(await periodo(loja, mesAtual + '-01', ontem)), parcial: true });
+      else meses.push({ mes: mesAtual, de: null, ate: null, pedidos: 0, chamados: 0, atraso: 0, parcial: true });
+      for (const k of Object.keys(c)) if (k < mesAntes(mesAtual, 6)) delete c[k];
+      await sleep(800);
+      const semana = await periodo(loja, somaDias(hoje, -7), ontem);
+      // lista de pedidos com chamado (30 dias, até ontem)
+      const lista = [];
+      for (const grupo of ['DELAY', 'AFTER_DELIVERY_ALL']) {
+        for (let pg = 0; pg < 5; pg++) {
+          await sleep(600);
+          const j = await portalGet(`/merchants/${loja}/performance/v2/handshake/orders?period=CUSTOM&platform=IFOOD&startDay=${somaDias(hoje, -30)}&finalDay=${ontem}&page=${pg}&size=100&handshakeGroup=${grupo}`);
+          for (const d of Array.isArray(j?.content) ? j.content : []) for (const o of Array.isArray(d.orders) ? d.orders : []) {
+            if (!/^[A-Za-z0-9-]{1,80}$/.test(o.orderId || '') || !/^\d{4}-\d\d-\d\d$/.test(d.date || '')) continue;
+            lista.push({ id: o.orderId, pedido: String(o.shortId || '').replace(/[^0-9A-Za-z-]/g, '').slice(0, 12), dia: d.date,
+              hora: /^\d\d:\d\d$/.test(o.orderTime || '') ? o.orderTime : null, tipo: grupo === 'DELAY' ? 'atraso' : 'pedido' });
+          }
+          if (j?.last !== false) break;
+        }
+      }
+      const sup = {
+        nivel: num(mp.status), elegivel: !!mp.eligibleToSuper, indicadores: ind,
+        avaliado: { de: mp.evaluationStartedAt || null, ate: mp.evaluationFinishedAt || null, em: mp.updatedAt || null, pedidos: num(mp.concludedOrdersLastCycle) },
+        ciclo: { de: mp.currentCycleStartedAt || null, ate: mp.currentCycleFinishesAt || null },
+        meses, semana, ate: ontem,
+      };
+      const novos = await rpc('ifood_super_gravar', { p_chave: P.chave, p_merchant: loja, p_super: sup, p_chamados: lista.slice(0, 500) });
+      log(`Super da loja ${loja.slice(0, 8)}: nível ${sup.nivel ?? '?'}; ${lista.length} chamados no relatório (${novos || 0} novos).`);
+    } catch (e) {
+      log(`Super da loja ${loja.slice(0, 8)}:`, e.message);
+      if (/ 401/.test(e.message)) { bearer = null; dados.superLidoEm = Date.now() - SUPER_INTERVALO + 10 * 60000; break; }
+    }
+    await sleep(1500);
+  }
+  dados.superMeses = cache; gravar();
+}
+
 // ---------------- colocar o robô dentro da tela ----------------
 const CALCO = `
 (() => {
@@ -594,6 +682,7 @@ log(`Robô de Mensagens (programa) versão ${VERSAO} iniciado.`);
 setInterval(sinalDeVida, 30000);
 setInterval(() => vigiar().catch(() => {}), 60000);
 setInterval(() => lerAvaliacoes().catch((e) => log('Avaliações:', e.message)), 60000);
+setInterval(() => lerSuper().catch((e) => log('Super:', e.message)), 60000);
 setInterval(() => enviarRespostas().catch((e) => log('Respostas:', e.message)), 45000);
 sinalDeVida();
 
