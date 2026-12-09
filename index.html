@@ -787,6 +787,7 @@
   .pp-tempo.atraso{background:var(--red);color:#fff}
   .pp-tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:#DCEBFF;color:#0B4A99;margin-left:6px}
   .sf-faixa{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .sf-faixa.seis{grid-template-columns:repeat(6,minmax(0,1fr))}
   .sf-kpi{font:inherit;color:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;min-width:0}
   .sf-kpi:hover{border-color:var(--muted)}
   .sf-kpi small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -811,7 +812,7 @@
   @media (max-width:720px){
     .sf-faixa{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
     .sf-kpi{padding:8px 10px;grid-column:span 2} .sf-kpi b{font-size:21px}
-    .sf-kpi:nth-child(4),.sf-kpi:nth-child(5){grid-column:span 3}
+    .sf-faixa:not(.seis) .sf-kpi:nth-child(4),.sf-faixa:not(.seis) .sf-kpi:nth-child(5){grid-column:span 3}
     .pp-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   .sp-loja{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
@@ -5968,6 +5969,11 @@ const sf = {
     const atrasoDe = (l) => (Array.isArray(l.preparo_pedidos) ? l.preparo_pedidos : []).filter((x) => x.prazo && new Date(x.prazo).getTime() < agora).length;
     const totPrep = lp.reduce((s, l) => s + (l.em_preparo || 0), 0), totAtr = lp.reduce((s, l) => s + atrasoDe(l), 0);
     const altoPrep = lp.some((l) => (l.em_preparo || 0) >= pp.limite());
+    // valor em preparo: soma do "Total de pagamento" dos pedidos (só quem vê o faturamento)
+    const verValor = DEMO || eu.admin || podeGuia('vendas');
+    const pedPrep = lp.flatMap((l) => Array.isArray(l.preparo_pedidos) ? l.preparo_pedidos : []);
+    const comValor = pedPrep.filter((x) => typeof x.v === 'number');
+    const valPrep = comValor.reduce((s, x) => s + x.v, 0);
     // chamados
     const chHoje = ch.lista.filter((c) => c.aberto_em && isoSP(new Date(c.aberto_em)) === hoje && c.situacao !== 'registrado');
     const gestorHoje = ch.lojas.filter((l) => l.chamados_resumo && l.chamados_resumo_em && isoSP(new Date(l.chamados_resumo_em)) === hoje).reduce((s, l) => s + (l.chamados_resumo.total || 0), 0);
@@ -5984,9 +5990,11 @@ const sf = {
     const re = $('rHero').dataset.e || '', robTxt = { ok: 'Ligado', teste: 'Modo teste', semsinal: 'Parado', semaba: 'Gestor fechado', desligado: 'Desligado', nunca: '—' }[re] || ($('rEstado').textContent || '—').slice(0, 18);
     const robRuim = re === 'semsinal' || re === 'semaba';
     const k = (ir, cls, rot, val, sub) => `<button type="button" class="sf-kpi ${cls}" data-ir="${ir}"><small>${esc(rot)}</small><b>${esc(val)}</b>${sub ? `<em>${esc(sub)}</em>` : '<em>&nbsp;</em>'}</button>`;
+    $('sfFaixa').classList.toggle('seis', verValor);
     $('sfFaixa').innerHTML = [
       k('agora', totAtr || altoPrep ? 'ruim' : '', 'Em preparo', lp.length ? String(totPrep) : '—', totAtr ? `${totAtr} atrasado${totAtr > 1 ? 's' : ''}` : lp.length ? 'nenhum atrasado' : 'sem contagem'),
       k('chamados', abertos.length ? 'ruim' : '', 'Chamados hoje', String(nCh), abertos.length ? `${abertos.length} esperando resposta` : nCh ? 'todos respondidos' : 'nenhum'),
+      verValor ? k('agora', '', 'Valor em preparo', !lp.length ? '—' : comValor.length || !pedPrep.length ? brl(valPrep) : '—', !lp.length ? 'sem contagem' : pedPrep.length && comValor.length < pedPrep.length ? (comValor.length ? `${pedPrep.length - comValor.length} sem valor ainda` : 'robô ainda sem valor') : `${pedPrep.length} pedido${pedPrep.length === 1 ? '' : 's'}`) : '',
       k('super', nv === 5 ? 'ok' : nv ? 'meio' : '', 'Nível Super', nv ? (nv === 5 ? 'Super' : `${nv} de 5`) : '—', sup ? sup.nome || '' : ''),
       k('avaliacoes', ruinsSemResp ? 'ruim' : media >= 4.7 ? 'ok' : '', 'Nota (7 dias)', media ? media.toFixed(1).replace('.', ',') : '—', ruinsSemResp ? `${ruinsSemResp} ruim sem resposta` : `${a7.length} avaliações`),
       k('robo', robRuim ? 'ruim' : re === 'ok' ? 'ok' : '', 'Robô', robTxt, ''),
@@ -6028,9 +6036,9 @@ const pp = {
       this.lojas = [
         { merchant_id: 'demo-cib', nome: 'China in Box', codigos: [], em_preparo: 7, preparo_desde: iso(38), preparo_em: iso(0.3),
           preparo_pedidos: [['0650', 'Felipe O.', -1, 38], ['9014', 'Julyane R.', 16, 22], ['1585', 'Leonardo L.', 4, 18, true], ['6475', 'Marcelo', 8, 18, true], ['4080', 'Massao T.', 17, 20], ['4709', 'Edislene S.', 21, 16], ['4523', 'Raissa F.', 42, 10]]
-            .map(([p, c, min, ha, ag]) => ({ p, c, prazo: iso(-min), desde: iso(ha), ag: !!ag, quem: 'MERCHANT' })) },
+            .map(([p, c, min, ha, ag], i) => ({ p, c, prazo: iso(-min), desde: iso(ha), ag: !!ag, quem: 'MERCHANT', v: [35.89, 72.4, 58.9, 41.8, 96.5, 63.7, 49.9][i] })) },
         { merchant_id: 'demo-gokei', nome: 'Gokei Sushi', codigos: [], em_preparo: 2, preparo_desde: iso(12), preparo_em: iso(0.3),
-          preparo_pedidos: [{ p: '3301', c: 'Ana P.', prazo: iso(-25), desde: iso(12), ag: false, quem: 'IFOOD' }, { p: '3302', c: 'Bruno', prazo: iso(-31), desde: iso(6), ag: false, quem: 'IFOOD' }] },
+          preparo_pedidos: [{ p: '3301', c: 'Ana P.', prazo: iso(-25), desde: iso(12), ag: false, quem: 'IFOOD', v: 88.6 }, { p: '3302', c: 'Bruno', prazo: iso(-31), desde: iso(6), ag: false, quem: 'IFOOD', v: 54.3 }] },
       ];
       this.hist = [{ merchant_id: 'demo-cib', em: iso(70), n: 9 }, { merchant_id: 'demo-gokei', em: iso(40), n: 3 }];
     } else {

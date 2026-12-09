@@ -232,6 +232,11 @@
     return (cap(p[0]) + (p.length > 1 ? " " + p[p.length - 1].charAt(0).toUpperCase() + "." : "")).slice(0, 30);
   };
   const isoDe = (x) => { const t = quando(x); return t ? new Date(t).toISOString() : null; };
+  // "Total de pagamento" do pedido, igual ao Gestor: valor do pedido menos os descontos
+  const valorPedido = (o) => {
+    const t = o && o.total, a = t && Number(t.orderAmount), b = t ? Number(t.benefits || 0) : 0;
+    return Number.isFinite(a) && Number.isFinite(b) ? Math.round((a - b) * 100) / 100 : null;
+  };
   function contarPreparo(pedidos, agrupados) {
     const agora = Date.now(), r = {};
     // o que o Gestor mostra na coluna "Em preparo" sempre conta (ex.: agendado já confirmado,
@@ -251,6 +256,7 @@
         p: String(o.displayId), c: nomeCurto(o.customer && o.customer.name),
         prazo: isoDe(o.delivery && o.delivery.deliveryDateTime), desde: isoDe(o.createdAt) || isoDe(o.preparationStartDateTime),
         ag: !!(agrupados && agrupados.has(o.id)), quem: String((o.delivery && o.delivery.deliveredBy) || ""),
+        v: valorPedido(o),
       });
     }
     return r;
