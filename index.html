@@ -1086,6 +1086,12 @@
     </div>
 
     <div id="tabVendas">
+    <div class="os-abas sf-abas" role="tablist" aria-label="Partes das Vendas" id="vdAbas">
+      <button type="button" role="tab" data-vd="hoje" aria-selected="true">Hoje</button>
+      <button type="button" role="tab" data-vd="mes" aria-selected="false">Mês</button>
+      <button type="button" role="tab" data-vd="produtos" aria-selected="false">Produtos</button>
+    </div>
+    <div class="vd-pane" data-pane="hoje">
     <section class="vhero" style="margin-bottom:16px">
       <div class="headline" id="vendasHead">
         <div>
@@ -1099,6 +1105,21 @@
         </div>
       </div>
     </section>
+    <section class="panel" style="margin-top:16px">
+      <h2>Como o dia está andando</h2>
+      <p class="sub">Faturamento acumulado hora a hora, comparado com o mesmo dia da semana passada.</p>
+      <div id="chartDia"></div>
+      <div class="legend"><span><i style="background:var(--red)"></i>Hoje</span><span><i style="background:var(--bar2)"></i>Semana passada</span></div>
+    </section>
+
+    <section class="grid g3">
+      <div class="panel"><h2>Por canal</h2><p class="sub">De onde vieram os pedidos hoje.</p><div class="bars" id="origem"></div></div>
+      <div class="panel"><h2>Por atendimento</h2><p class="sub">Delivery, balcão e salão.</p><div class="bars" id="atend"></div></div>
+      <div class="panel"><h2>Por pagamento</h2><p class="sub">Como os clientes pagaram.</p><div class="bars" id="pgto"></div></div>
+    </section>
+
+    </div>
+    <div class="vd-pane hidden" data-pane="mes">
     <section class="panel" id="metaPanel">
       <div class="meta-top">
         <div>
@@ -1117,22 +1138,9 @@
     </section>
 
     <section class="panel" style="margin-top:16px">
-      <h2>Como o dia está andando</h2>
-      <p class="sub">Faturamento acumulado hora a hora, comparado com o mesmo dia da semana passada.</p>
-      <div id="chartDia"></div>
-      <div class="legend"><span><i style="background:var(--red)"></i>Hoje</span><span><i style="background:var(--bar2)"></i>Semana passada</span></div>
-    </section>
-
-    <section class="panel" style="margin-top:16px">
       <h2>Comparativos</h2>
       <p class="sub">Resultados fechados, para ter referência.</p>
       <div class="comp" id="comp"></div>
-    </section>
-
-    <section class="grid g3">
-      <div class="panel"><h2>Por canal</h2><p class="sub">De onde vieram os pedidos hoje.</p><div class="bars" id="origem"></div></div>
-      <div class="panel"><h2>Por atendimento</h2><p class="sub">Delivery, balcão e salão.</p><div class="bars" id="atend"></div></div>
-      <div class="panel"><h2>Por pagamento</h2><p class="sub">Como os clientes pagaram.</p><div class="bars" id="pgto"></div></div>
     </section>
 
     <section class="panel" style="margin-top:16px">
@@ -1141,7 +1149,9 @@
       <div id="chartHist"></div>
     </section>
 
-      <section class="panel" style="margin-top:16px" id="prodPanel">
+    </div>
+    <div class="vd-pane hidden" data-pane="produtos">
+      <section class="panel" id="prodPanel">
         <div class="prod-top">
           <div><h2>Produtos vendidos</h2><p class="sub" id="prodSub">Quantidade e valor de cada produto, até a última atualização.</p></div>
           <div class="seg" role="group" aria-label="Período">
@@ -1152,6 +1162,7 @@
         <input class="prod-busca" id="prodBusca" type="search" placeholder="Buscar produto (ex.: bowl)" aria-label="Buscar produto">
         <div id="prodLista"></div>
       </section>
+    </div>
     </div>
 
     <!-- ===== ESCRITÓRIO (pixel art) ===== -->
@@ -2204,9 +2215,28 @@ async function carregar() {
   bars($('atend'), isHoje ? [...(u.dados.atendimento || [])] : [], 'tipo_atendimento', 'valor_vendas', 'qt_vendas');
   bars($('pgto'), isHoje ? [...(u.dados.pagamento || [])] : [], 'dc_fma_pgt', 'vl_pgt');
 
-  lineChart($('chartDia'), ptsHoje, ptsSem);
-  histChart($('chartHist'), hist);
+  vd.graf = { ptsHoje, ptsSem, hist };
+  vd.desenhar();
 }
+
+// Abas da guia Vendas (Hoje / Mês / Produtos); a última escolhida fica guardada no aparelho.
+// Gráfico escondido não tem largura: redesenha ao trocar de aba.
+const vd = {
+  aba: ['hoje', 'mes', 'produtos'].includes(localStorage.vdAba) ? localStorage.vdAba : 'hoje', graf: null,
+  ir(aba) {
+    this.aba = aba; localStorage.vdAba = aba;
+    document.querySelectorAll('#tabVendas .vd-pane').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== aba));
+    document.querySelectorAll('#vdAbas [data-vd]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.vd === aba)));
+    this.desenhar();
+  },
+  desenhar() {
+    if (!this.graf) return;
+    if (this.aba === 'hoje') lineChart($('chartDia'), this.graf.ptsHoje, this.graf.ptsSem);
+    if (this.aba === 'mes') histChart($('chartHist'), this.graf.hist);
+  },
+};
+$('vdAbas').addEventListener('click', (ev) => { const b = ev.target.closest('[data-vd]'); if (b) vd.ir(b.dataset.vd); });
+vd.ir(vd.aba);
 
 // ================= INDICADORES (TrigON) =================
 // O robô do PC (trigon.mjs) grava 1 linha por dia em indicadores_dia (só Alphaville, até ONTEM).
