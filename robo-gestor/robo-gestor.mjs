@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '4.5.3';
+const VERSAO = '4.6.0';
 // cada vez que este programa liga, ganha uma marca nova; robô na tela com outra marca é de uma rodada anterior
 const SESSAO = Math.random().toString(36).slice(2);
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
@@ -241,6 +241,7 @@ function limparPedidos(l) {
     desde: RE_ISO.test(x && x.desde) ? x.desde : null,
     ag: !!(x && x.ag),
     quem: /^[A-Z_]{1,20}$/.test(x && x.quem) ? x.quem : '',
+    v: Number.isFinite(x && x.v) && x.v >= 0 && x.v < 100000 ? Math.round(x.v * 100) / 100 : null, // total de pagamento
   })).filter((x) => x.p);
 }
 async function preparo(lojas) {
@@ -250,7 +251,7 @@ async function preparo(lojas) {
     .slice(0, 20)
     .map(([id, v]) => ({ merchant: id, n: v.n, desde: v.desde > 0 ? new Date(v.desde).toISOString() : null, pedidos: limparPedidos(v.pedidos) }))
     .sort((a, b) => a.merchant.localeCompare(b.merchant));
-  const chave = JSON.stringify(itens.map((i) => [i.merchant, i.n, i.pedidos.map((x) => x.p + x.prazo).sort()]));
+  const chave = JSON.stringify(itens.map((i) => [i.merchant, i.n, i.pedidos.map((x) => x.p + x.prazo + x.v).sort()]));
   if (chave === preparoUltimo && Date.now() - preparoEm < 60000) return;
   const mudou = chave !== preparoUltimo;
   preparoEnviando = true;
