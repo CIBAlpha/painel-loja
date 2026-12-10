@@ -2064,3 +2064,51 @@ end $$;
 revoke all on function public.vigia_robo() from public, anon, authenticated;
 
 select cron.schedule('vigia-robo', '*/5 * * * *', 'select public.vigia_robo()');
+
+-- =====================================================================
+-- 27) Relatório diário no WhatsApp (grupo "CIB Atualizações")
+--    * Às 7h o app Claude do PC da loja roda relatorio-diario.mjs, manda o texto
+--      no grupo e anota aqui (relatorio_envios: ok = true). Se não conseguir,
+--      anota ok = false com o motivo e cria um aviso (guia vendas) com o resumo,
+--      que chega no celular pela seção 25.
+--    * Às 7h30 o próprio banco confere: se o relatório de hoje não foi anotado
+--      (PC desligado, app Claude fechado), avisa no celular com o resumo de ontem.
+--      Dois dias seguidos sem nada → o aviso diz e sugere outro jeito de enviar.
+-- =====================================================================
+create table if not exists public.relatorio_envios (
+  dia        date primary key,
+  ok         boolean not null,
+  motivo     text,
+  enviado_em timestamptz not null default now()
+);
+alter table public.relatorio_envios enable row level security;   -- sem regra: só o robô e o banco
+revoke all on public.relatorio_envios from anon, authenticated;
+
+create or replace function public.relatorio_vigia()
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  hoje  date := (now() at time zone 'America/Sao_Paulo')::date;
+  v record; ontem_ok boolean; txt text;
+begin
+  if exists (select 1 from public.relatorio_envios where dia = hoje) then return; end if;
+  -- 2º dia seguido = ontem também falhou (anotado como falha ou o vigia já tinha avisado)
+  ontem_ok := not (exists (select 1 from public.relatorio_envios where dia = hoje - 1 and not ok)
+                or exists (select 1 from public.avisos where chave = 'relatorio-vigia-' || (hoje - 1)));
+  select * into v from public.vendas_dia where dia = hoje - 1;
+  txt := 'O relatório das 7h não saiu: o PC da loja pode estar desligado ou o app Claude fechado.';
+  if not ontem_ok then
+    txt := txt || ' (2º dia seguido! Sugestão: mandar pelo Telegram ou só por este aviso, que não depende do PC.)';
+  end if;
+  if v.dia is not null then
+    txt := txt || E'\n' || to_char(v.dia, 'DD/MM') || ': R$ ' || to_char(v.vl_fat, 'FM999G990D00') || ' · '
+        || v.tc::int || ' pedidos · ticket R$ ' || to_char(v.tm, 'FM990D00');
+  else
+    txt := txt || E'\nAs vendas de ontem também não chegaram do Gcom.';
+  end if;
+  insert into public.avisos (guia, tipo, titulo, texto, chave)
+  values ('vendas', 'relatorio', '⚠️ Relatório do dia não foi enviado', left(txt, 400), 'relatorio-vigia-' || hoje)
+  on conflict (chave) do nothing;
+end $$;
+revoke all on function public.relatorio_vigia() from public, anon, authenticated;
+
+select cron.schedule('relatorio-vigia', '30 10 * * *', 'select public.relatorio_vigia()');  -- 10:30 UTC = 7h30 em São Paulo

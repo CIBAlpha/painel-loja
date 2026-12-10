@@ -39,6 +39,7 @@ $ARQUIVOS = @(
   'coletar.mjs', 'vigia.mjs', 'package.json',
   'rodar-oculto.vbs', 'rodar-vigia.vbs', 'testar.bat',
   'trigon.mjs', 'trigon-lib.mjs', 'rodar-trigon.vbs',
+  'relatorio-diario.mjs',
   'robo-gestor\robo-gestor.mjs', 'robo-gestor\robo.js', 'robo-gestor\config.js',
   'robo-gestor\aviso.js', 'robo-gestor\iniciar-robo.vbs', 'robo-gestor\LEIA-ME.txt'
 )
