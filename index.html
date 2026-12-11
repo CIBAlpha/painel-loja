@@ -1018,7 +1018,8 @@
   @media (max-width:640px){
     .es-top{flex-direction:column;align-items:stretch}
     .es-top label{display:flex;flex-direction:column;gap:4px}
-    .es-top input[type=month]{width:100%}
+    .es-top input[type=month]{display:block;width:100%;max-width:100%;min-width:0;min-height:49px;-webkit-appearance:none;appearance:none;text-align:left}
+    .es-top input[type=month]::-webkit-date-and-time-value{text-align:left}
     .es-ferr{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
     .es-ferr>span{display:none}
     .es-ferr select{width:100%;grid-column:1/-1;order:-1}
