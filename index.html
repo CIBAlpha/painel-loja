@@ -294,15 +294,28 @@
   .mc-bstats small{font-size:13px;opacity:.8}
   .btn-merc{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;background:var(--gold);color:#231F20;font:700 18px var(--display);padding:13px 20px;cursor:pointer;min-height:48px;letter-spacing:.01em}
   .btn-merc:hover{filter:brightness(1.05)}
-  .mc-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
-  .mc-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:12px 6px;min-height:92px;cursor:pointer;font:600 14px var(--body);color:var(--ink);text-align:center;line-height:1.15;transition:transform .08s}
-  .mc-tile:active{transform:scale(.96)}
-  .mc-tile .e{font-size:30px;line-height:1}
-  .mc-tile:hover{border-color:var(--red)}
-  .mc-tile.na{background:var(--soft);border-color:var(--red);color:var(--soft-ink)}
-  .mc-tile.na::after{content:"✓ na lista";position:absolute;top:6px;right:6px;font-size:10px;font-weight:700;background:var(--red);color:#fff;border-radius:6px;padding:1px 5px}
-  .mc-add{display:grid;grid-template-columns:minmax(0,1fr) 150px auto auto;gap:10px;align-items:end;margin-top:14px}
-  .mc-add input{margin:0}
+  .mc-busca{display:flex;gap:8px;align-items:stretch}
+  .mc-campo{position:relative;flex:1;min-width:0}
+  .mc-campo input{margin:0;height:54px;font-size:18px;padding-left:44px}
+  .mc-campo::before{content:"";position:absolute;left:15px;top:50%;width:18px;height:18px;transform:translateY(-50%);background:currentColor;opacity:.4;pointer-events:none;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") center/contain no-repeat}
+  .mc-busca .btn{height:54px;margin:0}
+  .mc-busca .mc-urg{min-height:54px}
+  .mc-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.14);list-style:none;margin:0;padding:4px;max-height:300px;overflow:auto}
+  .mc-sug.hidden{display:none}
+  .mc-sug li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:16px}
+  .mc-sug li.sel,.mc-sug li:hover{background:var(--soft);color:var(--soft-ink)}
+  .mc-sug li small{font-weight:500;font-size:12px;color:var(--muted)}
+  .mc-sug li.ja{opacity:.5;cursor:default}
+  .mc-sug li.novo b{color:var(--red)}
+  .mc-dica{margin:8px 2px 0;font-size:13px;color:var(--muted)}
+  .mc-chips{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px;scrollbar-width:none}
+  .mc-chips::-webkit-scrollbar{display:none}
+  .mc-chips:empty{display:none}
+  .mc-chips span{flex:none;align-self:center;font-size:13px;color:var(--muted);margin-right:2px}
+  .mc-chips button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--body);padding:7px 12px;border-radius:999px;cursor:pointer;min-height:38px;white-space:nowrap}
+  .mc-chips button:hover{border-color:var(--red);color:var(--red)}
   .mc-urg{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;min-height:50px;font:600 15px var(--body);cursor:pointer;margin:0;white-space:nowrap}
   .mc-urg input{width:20px;height:20px;margin:0;accent-color:var(--red)}
   .mc-urg:has(input:checked){border-color:var(--red);background:var(--soft);color:var(--soft-ink)}
@@ -500,13 +513,10 @@
     .mc-bstats div{text-align:left;display:flex;align-items:baseline;gap:6px}
     .mc-bstats b{font-size:30px}
     .btn-merc{flex-basis:100%;justify-content:center}
-    .mc-tiles{grid-template-columns:repeat(4,1fr);gap:6px}
-    .mc-tile{min-height:78px;padding:8px 3px;font-size:12px;border-radius:12px}
-    .mc-tile .e{font-size:26px}
-    .mc-tile.na::after{content:"✓";top:4px;right:4px}
-    .mc-add{grid-template-columns:minmax(0,1fr) 110px}
-    .mc-add .mc-urg{justify-content:center}
-    .mc-add .btn{width:100%}
+    .mc-busca{flex-wrap:wrap}
+    .mc-campo{flex-basis:100%}
+    .mc-busca .mc-urg{flex:1;justify-content:center}
+    .mc-busca .btn{flex:2}
     .os-top{flex-direction:column;align-items:stretch}
     .os-abas{display:grid;grid-template-columns:repeat(3,1fr)}
     .os-abas button{justify-content:center;padding:9px 6px}
@@ -1304,14 +1314,17 @@
 
       <section class="panel">
         <h2>O que acabou?</h2>
-        <p class="sub">Toque no que está faltando na loja. Não achou? Escreva embaixo.</p>
-        <div class="mc-tiles" id="mcTiles"></div>
-        <form class="mc-add" id="fMerc" autocomplete="off">
-          <div><label for="mTexto">Outro item</label><input id="mTexto" maxlength="80" placeholder="Ex.: Gergelim" required></div>
-          <div><label for="mQtd">Quantidade</label><input id="mQtd" maxlength="30" placeholder="Ex.: 2 kg"></div>
+        <p class="sub">Digite o que está faltando. A lista lembra o que vocês mais pedem.</p>
+        <form class="mc-busca" id="fMerc" autocomplete="off">
+          <div class="mc-campo">
+            <input id="mTexto" maxlength="120" placeholder="Ex.: frango 20 kg" aria-label="O que acabou" role="combobox" aria-autocomplete="list" aria-controls="mcSug" aria-expanded="false" enterkeyhint="done">
+            <ul class="mc-sug hidden" id="mcSug" role="listbox"></ul>
+          </div>
           <label class="mc-urg"><input type="checkbox" id="mUrg"> Urgente</label>
           <button class="btn btn-sm" id="mBtn" type="submit">Adicionar</button>
         </form>
+        <p class="mc-dica">Pode pôr a quantidade junto (<b>cebola 5 kg</b>) e vários de uma vez com vírgula (<b>alho, limão, ovos</b>).</p>
+        <div class="mc-chips" id="mcChips"></div>
       </section>
 
       <section class="panel" style="margin-top:16px">
@@ -3130,10 +3143,11 @@ const merc = {
     $('mcQtd').textContent = falta.length; $('mcUrg').textContent = urg; $('mcUrgL').textContent = urg === 1 ? 'urgente' : 'urgentes';
     $('mConta').innerHTML = `<b class="num">${falta.length}</b>${falta.length === 1 ? 'item' : 'itens'}`;
     const nomes = new Set(falta.map((i) => normal(i.texto)));
-    $('mcTiles').innerHTML = MC_CATALOGO.map(([t, e]) => `<button type="button" class="mc-tile ${nomes.has(normal(t)) ? 'na' : ''}" data-tile="${esc(t)}" aria-pressed="${nomes.has(normal(t))}"><span class="e">${e}</span>${esc(t)}</button>`).join('');
+    const chips = mcConhecidos().filter((x) => !nomes.has(x.k)).slice(0, 10);
+    $('mcChips').innerHTML = chips.length ? '<span>Mais pedidos:</span>' + chips.map((x) => `<button type="button" data-chip="${esc(x.texto)}">+ ${esc(x.texto)}</button>`).join('') : '';
     const grupos = this.porSecao(falta);
     $('mLista').innerHTML = grupos.length ? grupos.map((g) => `<p class="mc-secao"><span>${g.s.ico}</span>${esc(g.s.nome)}</p><ul class="mlist">${g.itens.map((i) => this.linha(i, false)).join('')}</ul>`).join('')
-      : '<div class="vazio">Nada faltando por enquanto. 👏<br>Quando acabar alguma coisa, é só tocar lá em cima.</div>';
+      : '<div class="vazio">Nada faltando por enquanto. 👏<br>Quando acabar alguma coisa, é só digitar lá em cima.</div>';
     // histórico (só admin)
     const hist = (eu.admin || DEMO) && this.compras.length;
     $('mcHistBox').classList.toggle('hidden', !hist);
@@ -3169,19 +3183,89 @@ const merc = {
   },
 };
 
-async function mcAdicionar(texto, qtd, urgente) {
-  const t = texto.trim(); if (!t) return;
-  if (merc.falta().some((i) => normal(i.texto) === normal(t))) { aviso(`${t} já está na lista`); return; }
-  try { await mdb.inserir([{ texto: t.charAt(0).toUpperCase() + t.slice(1), qtd: qtd || null, urgente: !!urgente, pedido_por: eu.nome }]); }
-  catch (e) { console.error(e); aviso('Não consegui adicionar. Tente de novo.'); return; }
-  aviso(`${urgente ? '🔴 Urgente: ' : 'Adicionado: '}${t}`); merc.recarregar();
+// Itens que a loja costuma pedir: catálogo + compras passadas + o que esta pessoa já pediu
+const MC_MEU = 'mc_freq';
+function mcConhecidos() {
+  const m = new Map(), soma = (t, n) => { const k = normal(t).trim(); if (!k) return; const x = m.get(k); if (x) x.n += n; else m.set(k, { k, texto: t, n }); };
+  MC_CATALOGO.forEach(([t], i) => soma(t, 1 - i / 100));
+  for (const c of merc.compras) for (const x of (Array.isArray(c.itens) ? c.itens : [])) soma(x.texto, 3);
+  for (const x of merc.itens) soma(x.texto, 2);
+  try { for (const [t, n] of Object.entries(JSON.parse(localStorage.getItem(MC_MEU) || '{}'))) soma(t, n * 2); } catch {}
+  return [...m.values()].sort((a, b) => b.n - a.n);
 }
-$('mcTiles').addEventListener('click', (e) => { const b = e.target.closest('[data-tile]'); if (b) mcAdicionar(b.dataset.tile, null, false); });
-$('fMerc').addEventListener('submit', async (e) => {
-  e.preventDefault(); $('mBtn').disabled = true;
-  await mcAdicionar($('mTexto').value, $('mQtd').value.trim(), $('mUrg').checked);
-  $('mBtn').disabled = false; $('mTexto').value = ''; $('mQtd').value = ''; $('mUrg').checked = false; $('mTexto').focus();
+function mcLembrar(t) { try { const o = JSON.parse(localStorage.getItem(MC_MEU) || '{}'); o[t] = (o[t] || 0) + 1; localStorage.setItem(MC_MEU, JSON.stringify(o)); } catch {} }
+// "frango 20 kg" → { texto: 'Frango', qtd: '20 kg' }   ·   "2 fardos refrigerante" → { texto: 'Refrigerante', qtd: '2 fardos' }
+const MC_UN = '(?:kg|kgs|quilos?|g|gr|gramas?|l|lt|litros?|ml|un|und|unid|unidades?|cx|caixas?|fardos?|pct|pcts|pacotes?|gal(?:ao|ão|oes|ões)|bandejas?|dz|duzias?|dúzias?|latas?|garrafas?|potes?|rolos?|sacos?|maços?|macos?)\.?';
+function mcLer(txt) {
+  let t = txt.trim().replace(/\s+/g, ' '), qtd = null, m;
+  if ((m = t.match(new RegExp('^(.*\\S)\\s+(\\d+(?:[.,]\\d+)?\\s*' + MC_UN + '|\\d+(?:[.,]\\d+)?)$', 'i'))) && m[1]) { t = m[1]; qtd = m[2]; }
+  else if ((m = t.match(new RegExp('^(\\d+(?:[.,]\\d+)?\\s*' + MC_UN + '|\\d+)\\s+(?:de\\s+)?(.+)$', 'i')))) { qtd = m[1]; t = m[2]; }
+  return { texto: t, qtd };
+}
+async function mcAdicionar(texto, qtd, urgente) {
+  const partes = String(texto).split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
+  if (!partes.length) return false;
+  const conhecidos = new Map(mcConhecidos().map((x) => [x.k, x.texto]));
+  const ja = new Set(merc.falta().map((i) => normal(i.texto))), repetidos = [], linhas = [];
+  for (const p of partes) {
+    const l = partes.length === 1 && qtd ? { texto: p, qtd } : mcLer(p);
+    let t = conhecidos.get(normal(l.texto).trim()) || l.texto; t = t.charAt(0).toUpperCase() + t.slice(1);
+    if (ja.has(normal(t))) { repetidos.push(t); continue; }
+    ja.add(normal(t)); linhas.push({ texto: t.slice(0, 80), qtd: l.qtd ? String(l.qtd).slice(0, 30) : null, urgente: !!urgente, pedido_por: eu.nome });
+  }
+  if (!linhas.length) { aviso(`${repetidos.join(', ')} já ${repetidos.length === 1 ? 'está' : 'estão'} na lista`); return false; }
+  try { await mdb.inserir(linhas); }
+  catch (e) { console.error(e); aviso('Não consegui adicionar. Tente de novo.'); return false; }
+  linhas.forEach((l) => mcLembrar(l.texto));
+  aviso(`${urgente ? '🔴 Urgente: ' : 'Adicionado: '}${linhas.map((l) => l.texto).join(', ')}${repetidos.length ? ` (${repetidos.join(', ')} já estava)` : ''}`);
+  merc.recarregar(); return true;
+}
+// Sugestões enquanto digita
+const mcSug = { lista: [], sel: -1,
+  abrir() {
+    const v = $('mTexto').value, ultimo = v.split(/[,;]/).pop(), q = normal(mcLer(ultimo).texto).trim();
+    if (!q) return this.fechar();
+    const ja = new Set(merc.falta().map((i) => normal(i.texto)));
+    const achou = mcConhecidos().filter((x) => x.k.includes(q)).sort((a, b) => (b.k.startsWith(q) ? 1 : 0) - (a.k.startsWith(q) ? 1 : 0)).slice(0, 6);
+    this.lista = achou.map((x) => ({ texto: x.texto, ja: ja.has(x.k) }));
+    if (!achou.some((x) => x.k === q)) this.lista.push({ texto: mcLer(ultimo).texto.trim(), novo: true });
+    this.sel = this.lista.findIndex((x) => !x.ja);
+    this.desenhar();
+  },
+  desenhar() {
+    const ul = $('mcSug');
+    ul.innerHTML = this.lista.map((x, i) => `<li role="option" data-i="${i}" class="${x.ja ? 'ja' : ''} ${x.novo ? 'novo' : ''} ${i === this.sel ? 'sel' : ''}" aria-selected="${i === this.sel}">${x.novo ? `<span>Adicionar <b>“${esc(x.texto)}”</b></span>` : `<span>${esc(x.texto)}</span>`}${x.ja ? '<small>já na lista</small>' : ''}</li>`).join('');
+    ul.classList.toggle('hidden', !this.lista.length); $('mTexto').setAttribute('aria-expanded', String(!!this.lista.length));
+  },
+  fechar() { this.lista = []; this.sel = -1; $('mcSug').classList.add('hidden'); $('mTexto').setAttribute('aria-expanded', 'false'); },
+  escolher(i) { // troca o último pedaço digitado pelo nome escolhido, mantendo a quantidade
+    const x = this.lista[i]; if (!x || x.ja) return false;
+    const inp = $('mTexto'), partes = inp.value.split(/([,;])/), ult = partes.pop(), l = mcLer(ult);
+    partes.push((partes.length ? ' ' : '') + x.texto + (l.qtd ? ' ' + l.qtd : ''));
+    inp.value = partes.join(''); this.fechar(); return true;
+  },
+};
+async function mcEnviar() {
+  if ($('mBtn').disabled) return;
+  $('mBtn').disabled = true;
+  const ok = await mcAdicionar($('mTexto').value, null, $('mUrg').checked);
+  $('mBtn').disabled = false;
+  if (ok) { $('mTexto').value = ''; $('mUrg').checked = false; }
+  mcSug.fechar(); $('mTexto').focus();
+}
+$('mTexto').addEventListener('input', () => mcSug.abrir());
+$('mTexto').addEventListener('keydown', (e) => {
+  const n = mcSug.lista.length;
+  if (e.key === 'ArrowDown' && n) { e.preventDefault(); mcSug.sel = (mcSug.sel + 1) % n; mcSug.desenhar(); }
+  else if (e.key === 'ArrowUp' && n) { e.preventDefault(); mcSug.sel = (mcSug.sel - 1 + n) % n; mcSug.desenhar(); }
+  else if (e.key === 'Escape') mcSug.fechar();
+  else if (e.key === 'Enter' && n && mcSug.sel >= 0 && !mcSug.lista[mcSug.sel].novo) { e.preventDefault(); if (mcSug.escolher(mcSug.sel)) mcEnviar(); }
 });
+$('mTexto').addEventListener('blur', () => setTimeout(() => mcSug.fechar(), 150));
+$('mcSug').addEventListener('mousedown', (e) => e.preventDefault());
+$('mcSug').addEventListener('click', (e) => { const li = e.target.closest('[data-i]'); if (!li) return; const x = mcSug.lista[+li.dataset.i]; if (x?.novo) { mcSug.fechar(); return mcEnviar(); } if (mcSug.escolher(+li.dataset.i)) mcEnviar(); });
+$('mcChips').addEventListener('click', (e) => { const b = e.target.closest('[data-chip]'); if (b) mcAdicionar(b.dataset.chip, null, $('mUrg').checked).then((ok) => { if (ok) $('mUrg').checked = false; }); });
+$('fMerc').addEventListener('submit', (e) => { e.preventDefault(); mcEnviar(); });
 async function mcAcao(e) {
   const b = e.target.closest('[data-m]'); if (!b || b.disabled) return;
   const acao = b.dataset.m;
