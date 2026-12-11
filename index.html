@@ -1011,7 +1011,30 @@
   .at-item .eq-txt{flex:1;min-width:0}
   .at-acoes{display:flex;gap:6px;flex-wrap:wrap}
   .es-info{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
+  .es-cfg-tit::after{content:" ·"}
+  .es-cfg-campo{display:inline-flex;align-items:center;gap:6px;margin:0;font:inherit;color:inherit}
   @media (max-width:640px){.es-frl{grid-template-columns:1fr 78px 78px 28px}}
+  /* Escala no celular: botões em blocos iguais, seletores na largura toda, mínimo lado a lado */
+  @media (max-width:640px){
+    .es-top{flex-direction:column;align-items:stretch}
+    .es-top label{display:flex;flex-direction:column;gap:4px}
+    .es-top input[type=month]{width:100%}
+    .es-ferr{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+    .es-ferr>span{display:none}
+    .es-ferr select{width:100%;grid-column:1/-1;order:-1}
+    .es-ferr button{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.2;min-height:48px;margin:0;padding:8px 10px;border-radius:10px;
+      border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--body);text-decoration:none}
+    .es-ferr #esZapSem{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+    .es-ferr #esLimpar{grid-column:1/-1;margin-top:10px;background:transparent;border-color:var(--red);color:var(--red)!important}
+    .es-ferr #esLimpar.hidden{display:none}
+    .es-cfg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+    .es-cfg-tit{grid-column:1/-1;font-weight:600}
+    .es-cfg-tit::after{content:none}
+    .es-cfg.hidden{display:none}
+    .es-cfg-campo{flex-direction:column;align-items:stretch;gap:4px;font-size:13px}
+    .es-cfg input{width:100%}
+    .es-cfg #esMinSalvar{grid-column:1/-1;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 14px var(--body);text-decoration:none}
+  }
   .av-resumo{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:12px 0}
   .av-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
   .av-card b{font-weight:600;font-size:14px}
@@ -1518,7 +1541,7 @@
           <button class="btn-leve" type="button" id="esZapMes">Copiar mês</button>
           <button class="btn-leve eq-apagar hidden" type="button" id="esLimpar">Limpar mês</button>
         </div>
-        <div class="es-cfg hidden" id="esCfg">Mínimo de pessoas · almoço (12h–15h) <input type="number" id="esMinAlm" min="0" max="30" aria-label="Mínimo no almoço"> janta (18h–21h) <input type="number" id="esMinJan" min="0" max="30" aria-label="Mínimo na janta"> <button class="btn-leve" type="button" id="esMinSalvar">Salvar mínimo</button></div>
+        <div class="es-cfg hidden" id="esCfg"><span class="es-cfg-tit">Mínimo de pessoas</span> <label class="es-cfg-campo">almoço (12h–15h) <input type="number" id="esMinAlm" min="0" max="30" aria-label="Mínimo no almoço"></label> <label class="es-cfg-campo">janta (18h–21h) <input type="number" id="esMinJan" min="0" max="30" aria-label="Mínimo na janta"></label> <button class="btn-leve" type="button" id="esMinSalvar">Salvar mínimo</button></div>
       </section>
       <div class="es-ped hidden" id="esPedBox">
         <div class="meta-top" style="align-items:center"><b id="esPedTit">Pedidos</b><span id="esPedAcoes"><button class="btn-copiar" type="button" id="esAprovar">Aprovar marcados</button> <button class="btn-leve" type="button" id="esRecusar">Recusar marcados</button></span></div>
