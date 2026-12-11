@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '4.6.0';
+const VERSAO = '4.6.1';
 // cada vez que este programa liga, ganha uma marca nova; robô na tela com outra marca é de uma rodada anterior
 const SESSAO = Math.random().toString(36).slice(2);
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
@@ -166,6 +166,9 @@ async function mensagem(m) {
       return { ok: true };
     case 'chamados':
       chamados(m.itens, m.resumos);
+      return { ok: true };
+    case 'log':
+      log(String(m.texto || '').slice(0, 300));
       return { ok: true };
     case 'testeAviso':
       return enviarAviso('✅ Teste: o aviso do Robô de Mensagens iFood está funcionando.');

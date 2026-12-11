@@ -411,11 +411,33 @@
   }
 
   function textoDe(o, tipo) {
-    const modelo = tipo === "rota" ? CFG.mensagemEmRota : tipo === "quase" ? CFG.mensagemQuasePronto : CFG.mensagemFinalizado;
+    const modelo = tipo === "rota" ? CFG.mensagemEmRota : tipo === "rota2" ? CFG.mensagemEmRota2 : tipo === "quase" ? CFG.mensagemQuasePronto : CFG.mensagemFinalizado;
     return modelo.replace(/\{nome\}/g, primeiroNome(o.customer && o.customer.name)).replace(/\{loja\}/g, lojaDe(o));
   }
 
+  // canal que já existe: manda a mensagem (se ainda não estiver lá)
+  async function mandarNoCanal(canal, texto) {
+    if (await jaEnviada(canal, texto)) return;
+    await comLimite(new Promise((ok, erro) => {
+      canal.sendUserMessage({ message: texto }).onSucceeded(ok).onFailed((e) => erro(new Error("o iFood recusou: " + ((e && e.message) || e))));
+    }), 20000, "o iFood não confirmou a mensagem");
+  }
+
+  // "saiu para entrega": depois dela vai a 2ª mensagem (fique de olho no chat)
   async function enviar(o, tipo, chat, teste) {
+    const r = await enviar1(o, tipo, chat, teste);
+    if (tipo === "rota" && !teste && CFG.mensagemEmRota2) {
+      try {
+        await sleep(1500);
+        const canal = await acharCanal(chat, urlDoChat(o));
+        if (!canal) throw new Error("chat não encontrado");
+        await mandarNoCanal(canal, textoDe(o, "rota2"));
+      } catch (e) { bg({ type: "log", texto: `#${o.displayId}: 2ª mensagem (fique de olho no chat) falhou: ${e.message}` }); }
+    }
+    return r;
+  }
+
+  async function enviar1(o, tipo, chat, teste) {
     const texto = textoDe(o, tipo);
     if (!chat) throw new Error("conexão de chat do Gestor não encontrada");
     if (chat.connectionState !== "OPEN") throw new Error("chat do Gestor desconectado");
