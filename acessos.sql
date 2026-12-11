@@ -2163,3 +2163,24 @@ revoke all on function public.ifood_preparo_conferir() from public, anon, authen
 drop trigger if exists ifood_preparo_conferir on public.ifood_lojas;
 create trigger ifood_preparo_conferir after update of em_preparo, preparo_em on public.ifood_lojas
   for each statement execute function public.ifood_preparo_conferir();
+
+-- =====================================================================
+-- 29) Escritório: balão de status do Robô do Relatório
+--    * A tabela relatorio_envios (seção 27) continua trancada. Esta função
+--      só MOSTRA o resultado de hoje e o último envio, para quem tem a guia
+--      Vendas (admin vê tudo). Não muda nada.
+--    * O Painel usa para pintar o balão: 💤 antes das 7h30, 🟢 enviou hoje,
+--      🔴 falhou ou não saiu até 7h30.
+-- =====================================================================
+create or replace function public.relatorio_situacao()
+returns json language sql stable security definer set search_path = public as $$
+  select case when not public.tenho_guia('vendas') then null else json_build_object(
+    'hoje',   (select json_build_object('ok', ok, 'motivo', motivo, 'em', enviado_em)
+                 from public.relatorio_envios
+                where dia = (now() at time zone 'America/Sao_Paulo')::date),
+    'ultimo', (select json_build_object('dia', dia, 'ok', ok, 'motivo', motivo, 'em', enviado_em)
+                 from public.relatorio_envios order by dia desc limit 1)
+  ) end;
+$$;
+revoke all on function public.relatorio_situacao() from public, anon;
+grant execute on function public.relatorio_situacao() to authenticated;
