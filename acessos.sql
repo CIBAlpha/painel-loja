@@ -2112,3 +2112,54 @@ end $$;
 revoke all on function public.relatorio_vigia() from public, anon, authenticated;
 
 select cron.schedule('relatorio-vigia', '30 10 * * *', 'select public.relatorio_vigia()');  -- 10:30 UTC = 7h30 em São Paulo
+
+-- =====================================================================
+-- 28) Alerta de muitos pedidos em preparo no iFood (guia "ifood")
+--    * Toda vez que o robô grava a contagem (seção 21, a cada minuto), o banco soma
+--      os pedidos "Em preparo" de todas as lojas (só contagens com menos de 5 min,
+--      sem loja desativada).
+--    * A soma chegou a 10 → um aviso no sino, que vai para o celular pela seção 25:
+--      ajustar o tempo de entrega no Gestor para não atrasar.
+--    * Não repete enquanto continua alto. Só avisa de novo depois que a soma cair
+--      para 7 ou menos e voltar a 10.
+--    * Para mudar os números: update public.ifood_preparo_alerta set limite = 12, rearma = 8;
+-- =====================================================================
+create table if not exists public.ifood_preparo_alerta (
+  id      int primary key default 1 check (id = 1),
+  limite  int not null default 10 check (limite between 1 and 999),
+  rearma  int not null default 7  check (rearma >= 0),
+  armado  boolean not null default true,
+  ultimo  timestamptz
+);
+insert into public.ifood_preparo_alerta (id) values (1) on conflict (id) do nothing;
+alter table public.ifood_preparo_alerta enable row level security;   -- sem regra: só o banco mexe
+revoke all on public.ifood_preparo_alerta from anon, authenticated;
+
+create or replace function public.ifood_preparo_conferir()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare a record; total int;
+begin
+  select * into a from public.ifood_preparo_alerta where id = 1 for update;
+  if not found then return null; end if;
+  select coalesce(sum(em_preparo), 0) into total
+    from public.ifood_lojas
+   where preparo_em > now() - interval '5 minutes'
+     and not exists (select 1 from unnest(codigos) c where c ~ 'churn');
+
+  if a.armado and total >= a.limite then
+    insert into public.avisos (guia, tipo, titulo, texto, chave)
+    values ('ifood', 'preparo_alto', '🔥 ' || total || ' pedidos em preparo no iFood',
+            'A soma das lojas chegou a ' || total || ' pedidos em preparo. Ajuste o tempo de entrega no Gestor de Pedidos para não atrasar.',
+            'preparo-alto-' || extract(epoch from now())::bigint)
+    on conflict (chave) do nothing;
+    update public.ifood_preparo_alerta set armado = false, ultimo = now() where id = 1;
+  elsif not a.armado and total <= a.rearma then
+    update public.ifood_preparo_alerta set armado = true where id = 1;
+  end if;
+  return null;
+end $$;
+revoke all on function public.ifood_preparo_conferir() from public, anon, authenticated;
+
+drop trigger if exists ifood_preparo_conferir on public.ifood_lojas;
+create trigger ifood_preparo_conferir after update of em_preparo, preparo_em on public.ifood_lojas
+  for each statement execute function public.ifood_preparo_conferir();
