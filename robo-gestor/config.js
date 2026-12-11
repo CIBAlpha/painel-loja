@@ -16,6 +16,10 @@ window.ROBO_CONFIG = {
   mensagemEmRota:
     "Seu pedido saiu para entrega, {nome}! 🛵 Obrigado por escolher o {loja} 🥡",
 
+  // enviada logo em seguida, no mesmo chat (para desligar, deixe vazio: "")
+  mensagemEmRota2:
+    "Fique de olho aqui no chat do iFood, {nome}! 👀 Se o entregador não conseguir falar com você quando chegar, avisamos por aqui. 📲",
+
   mensagemFinalizado:
     "Oi, {nome}! Tudo certo com seu pedido? 😊 Se gostou, sua avaliação no iFood ajuda demais a nossa loja ⭐ E se algo não saiu como esperado, fale com a gente pelo chat do pedido no iFood, que a gente resolve! {loja} 🥡",
 
