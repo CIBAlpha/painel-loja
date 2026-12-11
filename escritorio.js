@@ -3,6 +3,9 @@
 // sem imagens. Cada sala é uma guia do Painel; os bonecos se mexem
 // conforme o movimento real da loja (robô do iFood, etiquetas, mercado).
 // Uso: Escritorio.iniciar(elementoContainer, aoEntrar)  ·  .atualizar(S)  ·  .parar()
+// Balões de status dos robôs (🟢 trabalhando, 🔴 precisa de você, ⚪ desligado,
+// 💤 dormindo): ideia inspirada no Habblaud (github.com/marmottajr/habblaud,
+// licença MIT, © 2026 Márcio Junior). Desenho e código feitos aqui, nada copiado.
 // =====================================================================
 (function () {
   const T = 16, COLS = 32, ROWS = 20, W = COLS * T, H = ROWS * T;
@@ -21,7 +24,7 @@
   function zona(x, y) {
     if (y >= 2 && y <= 8) return x <= 10 ? 'ifood' : x <= 20 ? 'etiquetas' : 'mercado';
     if (y >= 9 && y <= 12) return 'corredor';
-    if (y >= 13 && y <= 18) return x <= 14 ? 'vendas' : x <= 22 ? 'f1' : 'f2';
+    if (y >= 13 && y <= 18) return x <= 14 ? 'vendas' : x <= 22 ? 'robos' : 'f2';
     return null;
   }
   const SALAS = {
@@ -29,7 +32,7 @@
     etiquetas: { nome: 'SALA ETIQUETA', x: 12, y: 2, w: 9, h: 7, cor: '#3B6FB6' },
     mercado: { nome: 'SALA MERCADO', x: 22, y: 2, w: 9, h: 7, cor: '#2E8B57' },
     vendas: { nome: 'SALA DO CHEFE', x: 1, y: 14, w: 14, h: 5, cor: '#231F20' },
-    f1: { nome: 'EM BREVE', x: 16, y: 14, w: 7, h: 5, cor: '#8A817A' },
+    robos: { nome: 'SALA DOS ROBÔS', x: 16, y: 14, w: 7, h: 5, cor: '#4B5D82' },
     f2: { nome: 'EM BREVE', x: 24, y: 14, w: 7, h: 5, cor: '#8A817A' },
   };
 
@@ -47,8 +50,13 @@
     etq: ['kkkkkkk', 'kwwwwwk', 'kwkkkwk', 'kwwwwwk', 'kkkkkkk'],
     papo: ['.......', '.......', '.k.k.k.', '.......', '.......'],
     dinheiro: ['ggggggg', 'gwggwgg', 'gggwggg', 'ggwggwg', 'ggggggg'],
+    // balões de status dos robôs
+    st_ok: ['.GGG.', 'GGGGG', 'GGGGG', 'GGGGG', '.GGG.'],
+    st_bad: ['..w..', '..w..', '..w..', '.....', '..w..'],
+    st_off: ['.ccc.', 'c...c', 'c...c', 'c...c', '.ccc.'],
+    st_zzz: ['zzzzz', '...z.', '..z..', '.z...', 'zzzzz'],
   };
-  const CORES = { r: '#C8102E', w: '#FFFFFF', y: '#F2B33D', b: '#3B9BD9', k: '#231F20', n: '#7A4A2A', g: '#2E9E5B' };
+  const CORES = { r: '#C8102E', w: '#FFFFFF', y: '#F2B33D', b: '#3B9BD9', k: '#231F20', n: '#7A4A2A', g: '#2E9E5B', G: '#2ECC71', c: '#9AA3AD', z: '#3B6FB6' };
   function icone(nome, x, y) {
     const m = ICONES[nome]; if (!m) return;
     m.forEach((linha, j) => [...linha].forEach((ch, i) => { if (ch !== '.') R(x + i, y + j, 1, 1, CORES[ch]); }));
@@ -59,6 +67,18 @@
     R(bx + 3, by + 9, 2, 1, '#231F20'); R(bx + 3, by + 8, 2, 1, '#FFFFFF'); R(bx + 4, by + 10, 1, 1, '#231F20');
     icone(nome, bx + 2, by + 2);
   }
+  // Balão de status em cima da cabeça do robô (fica sempre visível)
+  function balaoStatus(st, x, y) {
+    if (!st) return;
+    const ruim = st === 'bad', on = Math.floor(tempo * 3) % 2;
+    const sobe = st === 'zzz' ? Math.round(Math.sin(tempo * 2) * 1) : ruim && on ? -1 : 0;
+    const bx = x + 3, by = y - 13 + sobe;
+    const fundo = ruim ? (on ? '#C8102E' : '#FF4D5E') : st === 'zzz' ? '#DCE8F7' : '#FFFFFF';
+    if (ruim && on) R(bx - 1, by - 1, 11, 11, '#F2B33D'); // brilho amarelo piscando
+    R(bx, by, 9, 9, '#231F20'); R(bx + 1, by + 1, 7, 7, fundo);
+    R(bx + 3, by + 9, 3, 1, '#231F20'); R(bx + 4, by + 10, 1, 1, '#231F20'); R(bx + 4, by + 9, 1, 1, fundo);
+    icone('st_' + st, bx + 2, by + 2);
+  }
 
   // ---------- Fundo (desenhado uma vez) ----------
   const PISO = {
@@ -67,9 +87,10 @@
     mercado(x, y) { R(x, y, T, T, '#DDEBD7'); R(x, y + 15, T, 1, '#C5DCBD'); R(x + 15, y, 1, T, '#C5DCBD'); R(x + 9, y + 6, 1, 1, '#EAF3E6'); },
     corredor(x, y, tx, ty) { R(x, y, T, T, '#C8955C'); const o = (ty % 2) * 8; R(x, y + 7, T, 1, '#A87843'); R(x, y + 15, T, 1, '#A87843'); R(x + ((o + 4) % 16), y, 1, 7, '#A87843'); R(x + ((o + 12) % 16), y + 8, 1, 7, '#A87843'); R(x + 2, y + 3, 2, 1, '#D4A26B'); },
     vendas(x, y, tx, ty) { R(x, y, T, T, '#8A5A36'); const f = (tx + ty) % 2; for (let k = 0; k < 4; k++) R(x + (f ? k * 4 : 0), y + (f ? 0 : k * 4), f ? 1 : T, f ? T : 1, '#73492A'); R(x + 5, y + 5, 2, 1, '#9C6A42'); },
+    robos(x, y, tx, ty) { R(x, y, T, T, '#3A4660'); R(x, y + 15, T, 1, '#2E384D'); R(x + 15, y, 1, T, '#2E384D'); if ((tx + ty) % 3 === 0) R(x + 7, y + 7, 2, 2, '#56A3E0'); },
     f(x, y, tx, ty) { R(x, y, T, T, '#CFCAC4'); R(x + ((tx * 7 + ty * 3) % 13), y + ((tx * 5 + ty) % 11), 1, 1, '#B9B2AA'); R(x + ((tx * 3 + ty * 11) % 14), y + ((tx + ty * 7) % 13), 1, 1, '#DEDAD5'); },
   };
-  const FACE = { ifood: '#D98C80', etiquetas: '#8FA9C7', mercado: '#8FBF86', corredor: '#7C6A5A', vendas: '#B89466', f1: '#A39B93', f2: '#A39B93' };
+  const FACE = { ifood: '#D98C80', etiquetas: '#8FA9C7', mercado: '#8FBF86', corredor: '#7C6A5A', vendas: '#B89466', robos: '#7F8FB0', f2: '#A39B93' };
 
   function desenharFundo(c) {
     const g = c.getContext('2d'); const antigo = ctx; ctx = g;
@@ -119,7 +140,7 @@
     // chefe (parede da linha 13): janela
     R(2 * T + 2, 13 * T + 6, 28, 8, '#FFFFFF'); R(2 * T + 3, 13 * T + 7, 26, 6, '#BFE3F5'); R(2 * T + 15, 13 * T + 7, 2, 6, '#FFFFFF');
     // salas futuras: caixas
-    [[17, 16], [21, 17], [25, 15], [29, 17]].forEach(([cx, cy]) => { R(cx * T + 2, cy * T + 4, 12, 10, '#C99A66'); R(cx * T + 2, cy * T + 4, 12, 2, '#B5844F'); R(cx * T + 7, cy * T + 4, 2, 10, '#E2C9A0'); });
+    [[25, 15], [29, 17]].forEach(([cx, cy]) => { R(cx * T + 2, cy * T + 4, 12, 10, '#C99A66'); R(cx * T + 2, cy * T + 4, 12, 2, '#B5844F'); R(cx * T + 7, cy * T + 4, 2, 10, '#E2C9A0'); });
     ctx = antigo;
   }
 
@@ -156,7 +177,7 @@
   }
 
   // estado compartilhado (vem do Painel)
-  let S = { pode: {}, robo: {}, etq: {}, merc: {}, vendas: {} };
+  let S = { pode: {}, robo: {}, etq: {}, merc: {}, vendas: {}, robos: {} };
   let tempo = 0;
 
   // ----- Sala iFood -----
@@ -222,6 +243,24 @@
   });
   movel(3, 18, 3, 1, () => { const px = 3 * T, py = 18 * T; R(px, py + 1, 3 * T, 14, '#3B6FB6'); R(px + 2, py + 5, 3 * T - 4, 9, '#5A8BD0'); R(px + 4, py + 3, 8, 6, '#F2B33D'); R(px + 34, py + 3, 8, 6, '#FFFFFF'); });
   movel(14, 14, 1, 1, planta(14, 14)); movel(1, 17, 1, 1, planta(1, 17)); movel(14, 18, 1, 1, planta(14, 18));
+  // ----- Sala dos Robôs (Robô do Gcom e Robô do Relatório) -----
+  movel(22, 14, 1, 1, () => { // armário de servidor com luzinhas
+    const px = 22 * T, py = 14 * T; R(px + 1, py - 10, 14, 26, '#1F2533'); R(px + 1, py - 10, 14, 1, '#3A4660');
+    for (let i = 0; i < 5; i++) { R(px + 3, py - 7 + i * 4, 10, 3, '#2B3345'); const on = (Math.floor(tempo * 2) + i) % 3; R(px + 4, py - 6 + i * 4, 1, 1, on ? '#2ECC71' : '#1E6B40'); R(px + 6, py - 6 + i * 4, 1, 1, on === 1 ? '#F2B33D' : '#5A4A20'); }
+  });
+  movel(17, 16, 1, 1, cadeira(17, 16, '#3B6FB6'), false);
+  movel(16, 17, 3, 1, () => { // mesa do Gcom: monitor com gráfico de vendas
+    mesa(16, 17, 3, '#8B95A0', '#6E7883')();
+    const px = 17 * T, py = 17 * T; R(px + 1, py - 4, 14, 8, '#2B2F36'); R(px + 6, py + 4, 4, 2, '#2B2F36');
+    R(16 * T + 4, py + 4, 9, 4, '#4A4F57'); R(18 * T + 3, py + 2, 8, 6, '#FFFFFF'); R(18 * T + 4, py + 3, 6, 1, '#3B6FB6'); R(18 * T + 4, py + 5, 4, 1, '#9AA9BB');
+  });
+  movel(21, 16, 1, 1, cadeira(21, 16, '#2E9E5B'), false);
+  movel(20, 17, 2, 1, () => { // mesa do Relatório: celular com o WhatsApp e papéis
+    mesa(20, 17, 2, '#8B95A0', '#6E7883')();
+    const px = 20 * T, py = 17 * T; R(px + 15, py - 4, 14, 8, '#2B2F36'); R(px + 20, py + 4, 4, 2, '#2B2F36');
+    R(px + 3, py + 2, 5, 8, '#231F20'); R(px + 4, py + 3, 3, 5, '#2ECC71'); R(px + 5, py + 4, 1, 1, '#FFFFFF');
+  });
+  movel(16, 14, 1, 1, planta(16, 14)); movel(22, 18, 1, 1, planta(22, 18));
 
   // ----- Coisas na parede que mudam (desenhadas por cima do fundo) -----
   function paredesVivas() {
@@ -268,18 +307,23 @@
     }
     if (p.coroa) { R(x + 5, y - 1 + dy, 6, 2, '#F2B33D'); R(x + 5, y - 2 + dy, 1, 1, '#F2B33D'); R(x + 7, y - 2 + dy, 2, 1, '#F2B33D'); R(x + 10, y - 2 + dy, 1, 1, '#F2B33D'); }
   }
-  function robo(x, y, dir, passo, luz, olho, sentado) {
+  const CORPO = { ifood: ['#C8102E', '#9A0C23'], gcom: ['#3B6FB6', '#2A5290'], rel: ['#2E9E5B', '#227544'] };
+  function robo(x, y, dir, passo, luz, olho, sentado, corpo = CORPO.ifood, preocupado = false) {
     R(x + 4, y + 15, 8, 1, 'rgba(0,0,0,.22)');
     const dy = sentado ? 1 : 0, b = passo ? 1 : 0;
     R(x + 4, y + 13, 3, 2, '#2B2F36'); R(x + 9, y + 13, 3, 2, '#2B2F36'); R(x + 5 + b, y + 14, 1, 1, '#8B95A0'); R(x + 10 + b, y + 14, 1, 1, '#8B95A0');
-    R(x + 4, y + 8 + dy, 8, 5, '#C8102E'); R(x + 4, y + 12 + dy, 8, 1, '#9A0C23');
+    R(x + 4, y + 8 + dy, 8, 5, corpo[0]); R(x + 4, y + 12 + dy, 8, 1, corpo[1]);
     if (dir === 'baixo') R(x + 7, y + 9 + dy, 2, 2, '#F2B33D');
     R(x + 2, y + 9 + dy, 2, 3, '#8B95A0'); R(x + 12, y + 9 + dy, 2, 3, '#8B95A0');
     R(x + 3, y + 2 + dy, 10, 6, '#D9DEE3'); R(x + 3, y + 7 + dy, 10, 1, '#8B95A0');
-    if (dir === 'baixo') { R(x + 4, y + 3 + dy, 8, 4, '#2B2F36'); R(x + 5, y + 4 + dy, 2, 2, olho); R(x + 9, y + 4 + dy, 2, 2, olho); }
+    if (dir === 'baixo' && preocupado) { // olhos baixos e sobrancelhas tortas
+      R(x + 4, y + 3 + dy, 8, 4, '#2B2F36'); R(x + 5, y + 5 + dy, 2, 1, olho); R(x + 9, y + 5 + dy, 2, 1, olho);
+      R(x + 5, y + 4 + dy, 1, 1, olho); R(x + 6, y + 3 + dy, 1, 1, olho); R(x + 9, y + 3 + dy, 1, 1, olho); R(x + 10, y + 4 + dy, 1, 1, olho);
+    } else if (dir === 'baixo') { R(x + 4, y + 3 + dy, 8, 4, '#2B2F36'); R(x + 5, y + 4 + dy, 2, 2, olho); R(x + 9, y + 4 + dy, 2, 2, olho); }
     if (dir === 'esq') { R(x + 3, y + 3 + dy, 5, 4, '#2B2F36'); R(x + 4, y + 4 + dy, 2, 2, olho); }
     if (dir === 'dir') { R(x + 8, y + 3 + dy, 5, 4, '#2B2F36'); R(x + 10, y + 4 + dy, 2, 2, olho); }
     R(x + 7, y + dy, 2, 2, '#6E6866'); R(x + 7, y - 2 + dy, 2, 2, luz);
+    if (preocupado) { const g = Math.floor(tempo * 3) % 4; R(x + 13, y + 2 + g + dy, 1, 2, '#9FD6F5'); } // gota de suor
   }
 
   // ---------- Caminhos (procura o caminho mais curto pelo mapa) ----------
@@ -337,14 +381,28 @@
       if (tempo > this.piscaEm + 0.15) this.piscaEm = tempo + sorteio(2.5, 6);
       const piscar = tempo > this.piscaEm;
       const respira = this.sentado && !andando ? (Math.floor(tempo * 1.2) % 2) : 0;
+      const rs = statusDe(this), ruim = rs === 'bad';
       if (this.tipo === 'robo') {
-        const st = S.robo.estado, luz = { ok: '#2ECC71', teste: '#F2B33D', semsinal: '#C8102E', semaba: '#C8102E' }[st] || '#6E6866';
-        const olho = st === 'ok' ? (piscar ? '#2B2F36' : '#7CFFB2') : st === 'teste' ? '#FFE07A' : st === 'semsinal' || st === 'semaba' ? '#FF8A8A' : '#5C6570';
-        robo(this.x, this.y + respira, this.dir, passo, luz, olho, this.sentado);
+        let luz, olho;
+        if (this.rid === 'ifood' && !ruim) {
+          const st = S.robo.estado; luz = { ok: '#2ECC71', teste: '#F2B33D', semsinal: '#C8102E', semaba: '#C8102E' }[st] || '#6E6866';
+          olho = st === 'ok' ? (piscar ? '#2B2F36' : '#7CFFB2') : st === 'teste' ? '#FFE07A' : '#5C6570';
+        } else {
+          luz = ruim ? (Math.floor(tempo * 3) % 2 ? '#C8102E' : '#5A0A16') : { ok: '#2ECC71', zzz: '#3B6FB6' }[rs] || '#6E6866';
+          olho = ruim ? '#FF8A8A' : rs === 'ok' ? (piscar ? '#2B2F36' : '#7CFFB2') : rs === 'zzz' ? '#2B2F36' : '#5C6570';
+        }
+        robo(this.x, this.y + (ruim ? 0 : respira), this.dir, passo, luz, olho, this.sentado, CORPO[this.rid], ruim);
       } else pessoa(this.x, this.y + respira, this.dir, passo, this.pal, this.sentado, piscar);
-      if (this.balao && tempo < this.balaoAte) balao(this.balao, this.x, this.y);
+      balaoStatus(rs, this.x, this.y);
+      if (this.balao && tempo < this.balaoAte) balao(this.balao, this.x + (rs ? 9 : 0), this.y + (rs ? 2 : 0));
     }
   }
+
+  // Situação do robô para o balão (só robôs que o Painel mandou)
+  const statusDe = (b) => (b.rid && S.robos && S.robos[b.rid] ? S.robos[b.rid].st : null);
+  const visivel = (b) => !b.so || !!(S.robos && S.robos[b.rid]);
+  // Robô que precisa de você, dorme ou está desligado: fica sentado no lugar, sem passear
+  function roboParado(b) { voltarParaCasa(b, [['esperar', 4]]); }
 
   // Pausa para a água: vai ao bebedouro, conversa, dá uma volta e volta para o lugar
   function pausaAgua(b) {
@@ -357,8 +415,9 @@
   }
 
   const bonecos = [
-    new Boneco({ id: 'robo', nome: 'Robô iFood', sala: 'ifood', tipo: 'robo', casa: [4, 4], pensar(b) {
+    new Boneco({ id: 'robo', rid: 'ifood', nome: 'Robô iFood', sala: 'ifood', tipo: 'robo', casa: [4, 4], pensar(b) {
       const st = S.robo.estado;
+      if (statusDe(b) === 'bad') return roboParado(b);
       if (st === 'ok' || st === 'teste') {
         if (S.robo.ocioso) return pausaAgua(b);
         return voltarParaCasa(b, [['falar', st === 'ok' ? escolhe(['msg', 'msg', 'estrela']) : 'msg', 2], ['esperar', sorteio(3, 6)]]);
@@ -386,18 +445,28 @@
       }
       b.plano(['falar', S.vendas.fat ? 'dinheiro' : 'papo', 2], ['esperar', sorteio(10, 20)]);
     } }),
+    new Boneco({ id: 'gcom', rid: 'gcom', so: true, nome: 'Robô do Gcom', sala: 'robos', tipo: 'robo', casa: [17, 16], pensar(b) {
+      if (statusDe(b) !== 'ok') return roboParado(b);
+      if (Math.random() < 0.2) return pausaAgua(b);
+      voltarParaCasa(b, [['falar', escolhe(['dinheiro', 'dinheiro', 'lista']), 2], ['esperar', sorteio(5, 10)]]);
+    } }),
+    new Boneco({ id: 'rel', rid: 'rel', so: true, nome: 'Robô do Relatório', sala: 'robos', tipo: 'robo', casa: [21, 16], pensar(b) {
+      if (statusDe(b) !== 'ok') return roboParado(b);
+      if (Math.random() < 0.3) return pausaAgua(b);
+      voltarParaCasa(b, [['falar', escolhe(['msg', 'estrela']), 2], ['esperar', sorteio(8, 16)]]);
+    } }),
   ];
 
   // ---------- Laço do jogo ----------
-  let cont, canvas, fundo, raf = null, ultimo = 0, aoEntrar = null, camada, dlg, rotulos = {};
+  let cont, canvas, fundo, raf = null, ultimo = 0, aoEntrar = null, camada, faixa, dlg, rotulos = {};
   function quadro(ms) {
     const dt = Math.min(0.1, (ms - (ultimo || ms)) / 1000); ultimo = ms; tempo += dt;
     if (cafeFumaca > 0) cafeFumaca -= dt;
-    bonecos.forEach((b) => b.atualizar(dt));
+    bonecos.forEach((b) => { if (visivel(b)) b.atualizar(dt); });
     ctx.drawImage(fundo, 0, 0);
     paredesVivas();
     const lista = moveis.map((m) => ({ base: m.base, f: m.draw }))
-      .concat(bonecos.map((b) => ({ base: b.y + T + (b.sentado ? 0.5 : 0.6), f: () => b.desenhar() })))
+      .concat(bonecos.filter(visivel).map((b) => ({ base: b.y + T + (b.sentado ? 0.5 : 0.6), f: () => b.desenhar() })))
       .sort((a, b) => a.base - b.base);
     lista.forEach((d) => d.f());
     // salas sem acesso ficam escuras
@@ -410,7 +479,9 @@
     // nomes seguindo os bonecos
     bonecos.forEach((b) => {
       const el = rotulos[b.id]; if (!el) return;
-      el.style.left = ((b.x + 8) / W * 100) + '%'; el.style.top = ((b.y + (b.balao && tempo < b.balaoAte ? -14 : -2)) / H * 100) + '%';
+      el.hidden = !visivel(b);
+      const alto = statusDe(b) ? -15 : b.balao && tempo < b.balaoAte ? -14 : -2;
+      el.style.left = ((b.x + 8) / W * 100) + '%'; el.style.top = ((b.y + alto) / H * 100) + '%';
     });
     raf = requestAnimationFrame(quadro);
   }
@@ -418,20 +489,25 @@
   function montar() {
     cont.innerHTML = '';
     canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; canvas.className = 'px-canvas';
-    canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Escritório da loja em pixel art: Sala iFood, Sala Etiqueta, Sala Mercado e Sala do Chefe');
+    canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Escritório da loja em pixel art: Sala iFood, Sala Etiqueta, Sala Mercado, Sala do Chefe e Sala dos Robôs');
     ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
     fundo = document.createElement('canvas'); fundo.width = W; fundo.height = H; desenharFundo(fundo);
     camada = document.createElement('div'); camada.className = 'px-camada';
     const wrap = document.createElement('div'); wrap.className = 'px-wrap'; wrap.append(canvas, camada);
+    faixa = document.createElement('div'); faixa.className = 'px-robos';
     dlg = document.createElement('div'); dlg.className = 'px-dialogo hidden'; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-live', 'polite');
-    cont.append(wrap, dlg);
+    cont.append(wrap, faixa, dlg);
     canvas.addEventListener('click', clicar);
     canvas.addEventListener('mousemove', (e) => { const p = ponto(e); canvas.style.cursor = (alvoEm(p.x, p.y)) ? 'pointer' : 'default'; });
     desenharRotulos();
   }
   function ponto(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
   function alvoEm(x, y) {
-    const b = bonecos.find((k) => x >= k.x + 2 && x <= k.x + 14 && y >= k.y - 2 && y <= k.y + 16);
+    let b = null, melhor = Infinity;
+    bonecos.filter(visivel).forEach((k) => {
+      if (x < k.x - 4 || x > k.x + 20 || y < k.y - 15 || y > k.y + 18) return;
+      const d = Math.hypot(x - (k.x + 8), y - (k.y + 4)); if (d < melhor) { melhor = d; b = k; }
+    });
     if (b) return { tipo: 'boneco', id: b.sala, b };
     const z = zona(Math.floor(x / T), Math.floor(y / T));
     return z && z !== 'corredor' ? { tipo: 'sala', id: z } : null;
@@ -440,20 +516,34 @@
 
   function desenharRotulos() {
     const salas = Object.entries(SALAS).map(([id, s]) => {
-      const info = (S.textos && S.textos[id]) || {};
+      const info = id === 'robos' ? salaRobos() : (S.textos && S.textos[id]) || {};
       return `<button type="button" class="px-sala" data-sala="${id}" style="left:${(s.x * T + 3) / W * 100}%;top:${((s.y > 9 ? s.y - 1 : s.y) * T + (s.y > 9 ? 4 : 2)) / H * 100}%;--cor:${s.cor}">${s.nome}${info.curto ? `<span class="px-st ${info.cls || ''}"><i></i>${esc(info.curto)}</span>` : ''}</button>`;
     }).join('');
     const nomes = bonecos.map((b) => `<span class="px-nome" data-b="${b.id}">${esc(b.id === 'chefe' ? (S.nome || 'Você') : b.nome)}</span>`).join('');
     const tv = S.pode.vendas && S.vendas.fatTxt ? `<span class="px-tv" style="left:${9 * T / W * 100}%;top:${(13 * T + 3) / H * 100}%;width:${3 * T / W * 100}%;height:${12 / H * 100}%">${esc(S.vendas.fatTxt)}</span>` : '';
     camada.innerHTML = salas + nomes + tv;
+    const robs = bonecos.filter((b) => b.rid && S.robos && S.robos[b.rid]);
+    faixa.innerHTML = robs.length ? robs.map((b) => { const r = S.robos[b.rid];
+      return `<button type="button" class="px-rob st-${r.st}" data-rob="${b.id}"><i></i><span><b>${esc(r.nome)}</b><small>${esc(r.stTxt)}${r.modo && r.st !== 'off' ? ' · ' + esc(r.modo.split(' ')[0]) : ''}</small></span></button>`; }).join('')
+      + (S.simulado ? '<p class="px-sim">Modo simulação: nada disso é real. Tire o <b>?simular=...</b> do endereço para voltar ao normal.</p>' : '') : '';
+    faixa.querySelectorAll('[data-rob]').forEach((el) => el.addEventListener('click', () => { const b = bonecos.find((k) => k.id === el.dataset.rob); mostrarDialogo({ tipo: 'boneco', id: b.sala, b }); }));
     rotulos = {}; camada.querySelectorAll('[data-b]').forEach((el) => { rotulos[el.dataset.b] = el; });
     camada.querySelectorAll('[data-sala]').forEach((el) => el.addEventListener('click', () => mostrarDialogo({ tipo: 'sala', id: el.dataset.sala })));
+  }
+  function salaRobos() {
+    const rs = ['gcom', 'rel'].map((k) => S.robos && S.robos[k]).filter(Boolean);
+    if (!rs.length) return {};
+    const ruins = rs.filter((r) => r.st === 'bad').length;
+    return { curto: ruins ? `${ruins} precisa${ruins > 1 ? 'm' : ''} de você` : 'Tudo certo', cls: ruins ? 'bad' : 'ok' };
   }
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let dialogoAberto = null;
   function mostrarDialogo(a) {
     const d = dlg; if (!d) return;
     dialogoAberto = a;
+    const r = a.tipo === 'boneco' && a.b.rid && S.robos && S.robos[a.b.rid];
+    if (r) return dialogoRobo(r);
+    if (a.tipo === 'sala' && a.id === 'robos' && S.pode.robos) return dialogoSalaRobos();
     const s = SALAS[a.id], info = (S.textos && S.textos[a.id]) || {};
     const futura = a.id[0] === 'f', pode = !futura && S.pode[a.id];
     const titulo = a.tipo === 'boneco' ? (a.b.id === 'chefe' ? (S.nome || 'Você') + ' · Chefe' : a.b.nome) : s.nome;
@@ -464,6 +554,27 @@
     d.classList.remove('hidden');
     d.querySelector('.px-x').onclick = fecharDialogo;
     const en = d.querySelector('.px-entrar'); if (en) en.onclick = () => aoEntrar && aoEntrar(a.id);
+  }
+  function abrir(html, entrar) {
+    dlg.innerHTML = html; dlg.classList.remove('hidden');
+    dlg.querySelector('.px-x').onclick = fecharDialogo;
+    const en = dlg.querySelector('.px-entrar'); if (en) en.onclick = () => aoEntrar && aoEntrar(entrar);
+  }
+  const selo = (r) => `<span class="px-rst st-${r.st}"><i></i>${esc(r.stTxt)}</span>`;
+  function dialogoRobo(r) {
+    const linhas = [['Último sinal', r.sinalTxt], r.modo ? ['Modo', r.modo] : null, ['Onde roda', r.onde], r.erro ? ['Último erro', r.erro] : null].filter(Boolean);
+    const pode = S.pode[r.entrar];
+    abrir(`<div class="px-dtop"><b>${esc(r.nome)}</b><button type="button" class="px-x" aria-label="Fechar">×</button></div>
+      <p>${selo(r)} ${esc(r.txt)}</p>
+      <dl class="px-dl">${linhas.map(([k, v]) => `<dt>${esc(k)}</dt><dd${k === 'Último erro' ? ' class="px-err"' : ''}>${esc(v)}</dd>`).join('')}</dl>
+      ${r.simulado ? '<p class="px-sim">Simulação: os robôs de verdade não foram tocados.</p>' : ''}
+      ${pode ? `<button type="button" class="px-entrar">Entrar na sala →</button>` : ''}`, r.entrar);
+  }
+  function dialogoSalaRobos() {
+    const rs = ['gcom', 'rel'].map((k) => S.robos[k]).filter(Boolean);
+    abrir(`<div class="px-dtop"><b>SALA DOS ROBÔS</b><button type="button" class="px-x" aria-label="Fechar">×</button></div>
+      <p>Robôs que trabalham no PC da loja. Toque num robô para ver o resumo.</p>
+      <dl class="px-dl">${rs.map((r) => `<dt>${esc(r.nome)}</dt><dd>${selo(r)} último sinal ${esc(r.sinalTxt)}</dd>`).join('')}</dl>`, null);
   }
   function fecharDialogo() { dialogoAberto = null; if (dlg) dlg.classList.add('hidden'); }
 
@@ -479,7 +590,8 @@
       // mudou de situação: o boneco reage na hora
       bonecos.forEach((b) => {
         const mudou = (b.id === 'robo' && (antes.robo.estado !== S.robo.estado || antes.robo.ocioso !== S.robo.ocioso))
-          || (b.id === 'etq' && antes.etq.ocioso !== S.etq.ocioso) || (b.id === 'merc' && !!antes.merc.itens !== !!S.merc.itens);
+          || (b.id === 'etq' && antes.etq.ocioso !== S.etq.ocioso) || (b.id === 'merc' && !!antes.merc.itens !== !!S.merc.itens)
+          || (b.rid && ((antes.robos || {})[b.rid] || {}).st !== ((S.robos || {})[b.rid] || {}).st);
         if (mudou) { b.fila = []; b.espera = 0; }
       });
       if (camada) { const aberto = dialogoAberto; desenharRotulos(); if (aberto) mostrarDialogo(aberto); }

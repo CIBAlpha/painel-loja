@@ -585,6 +585,22 @@
   .px-entrar{border:0;background:#C8102E;color:#fff;font:400 13px 'Silkscreen',monospace;padding:9px 14px;border-radius:3px;cursor:pointer;box-shadow:0 3px 0 #9A0C23;min-height:40px}
   .px-entrar:hover{background:#9A0C23}
   .px-dica{color:var(--muted);font-size:13px;text-align:center;margin:12px 0 0}
+  /* Robôs: faixa abaixo do desenho e resumo ao tocar */
+  .px-robos{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+  .px-robos:empty{display:none}
+  .px-rob{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;cursor:pointer;text-align:left;font:inherit}
+  .px-rob span{display:flex;flex-direction:column;line-height:1.2}
+  .px-rob b{font-size:13px} .px-rob small{font-size:12px;color:var(--muted)}
+  .px-rob i,.px-rst i{width:12px;height:12px;border-radius:50%;flex:none;background:#9AA3AD}
+  .st-ok i{background:#2ECC71} .st-zzz i{background:#7FA7DB} .st-off i{background:#fff;border:2px solid #9AA3AD;box-sizing:border-box}
+  .st-bad i{background:#FF4D5E;animation:pxPisca 1s steps(2) infinite}
+  .px-rob.st-bad{border-color:#FF4D5E;box-shadow:0 0 0 2px rgba(255,77,94,.25)} .px-rob.st-bad small{color:var(--red,#C8102E);font-weight:600}
+  .px-rst{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.1);font-weight:600;margin-right:4px}
+  .px-rst.st-bad{background:#C8102E;color:#fff} .px-rst.st-bad i{background:#fff}
+  .px-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px;font-size:14px}
+  .px-dl dt{color:#9FB0CF} .px-dl dd{margin:0;overflow-wrap:anywhere} .px-dl .px-err{color:#FF9AA5}
+  .px-sim{width:100%;text-align:center;font-size:12px;color:var(--gold-ink,#8A6200);margin:4px 0 0}
+  .px-dialogo .px-sim{color:#F2D28A;text-align:left}
   @media (max-width:640px){
     .px-canvas{image-rendering:auto}
     .px-st,.px-nome{display:none}
@@ -2659,20 +2675,94 @@ function roboOcioso(e, msgs) {
 // Busca de uma vez os números de todas as salas (Início e Escritório usam)
 async function buscarResumo() {
   const agora = new Date(), hoje = isoSP(agora), meia = meiaNoiteISO();
-  const [v, m, e, r] = await Promise.all([
+  const [v, m, e, r, g, rel] = await Promise.all([
     pode('vendas') ? (DEMO ? Promise.resolve({ data: dadosDemo(agora).ult }) : sb.from('vendas_snapshot').select('coletado_em,dia,dados').order('coletado_em', { ascending: false }).limit(1).maybeSingle()) : null,
     pode('mercado') ? sb.from('mercado_itens').select('texto,qtd').is('pego_em', null).order('pedido_em') : null,
     pode('etiquetas') ? sb.from('etq_impressoes').select('qtd,impresso_em').gte('impresso_em', meia).limit(5000) : null,
     pode('ifood') ? robo.buscar() : null,
+    // sinal de vida do Robô do Gcom e do Robô do Relatório (balões do Escritório)
+    pode('vendas') && !DEMO ? sb.from('robo_status').select('ultima_execucao,ok,mensagem').eq('id', 1).maybeSingle() : null,
+    pode('vendas') && !DEMO ? sb.rpc('relatorio_situacao') : null,
   ]);
-  if (DEMO) return { v, r, hoje,
-    m: { data: [{ texto: 'Frango', qtd: '20 kg' }, { texto: 'Shoyu', qtd: '2 galões' }, { texto: 'Arroz', qtd: null }] },
-    e: { data: [{ qtd: 46, impresso_em: new Date(Date.now() - 50 * 60e3).toISOString() }] } };
-  return { v, m, e, r, hoje };
+  if (DEMO) {
+    const agoraMs = Date.now(), em = new Date(agoraMs - 6 * 60e3).toISOString();
+    return { v, r, hoje,
+      m: { data: [{ texto: 'Frango', qtd: '20 kg' }, { texto: 'Shoyu', qtd: '2 galões' }, { texto: 'Arroz', qtd: null }] },
+      e: { data: [{ qtd: 46, impresso_em: new Date(agoraMs - 50 * 60e3).toISOString() }] },
+      g: { data: { ultima_execucao: em, ok: true, mensagem: 'FAT R$ 9200 | 108 pedidos' } },
+      rel: { data: { hoje: { ok: true, motivo: null, em: new Date(new Date(hoje + 'T07:03:00-03:00')).toISOString() }, ultimo: null } } };
+  }
+  return { v, m, e, r, g, rel, hoje };
+}
+
+// ----- Balões de status dos robôs (Escritório) -----
+// st: 'ok' (trabalhando) · 'bad' (precisa de você) · 'off' (desligado de propósito) · 'zzz' (pausa programada)
+const GCOM_TRAVADO_MIN = 35, RELATORIO_LIMITE_H = 7.5, IFOOD_ERRO_RECENTE_MIN = 60;
+const horaSP = (d = new Date()) => { const [h, m] = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Sao_Paulo' }).split(':').map(Number); return (h % 24) + m / 60; };
+const ROBO_ST_TXT = { ok: 'Trabalhando', bad: 'Precisa de você', off: 'Desligado', zzz: 'Dormindo' };
+function robosStatus({ g, rel }) {
+  const h = horaSP(), out = {};
+  // 1) Robô do Gcom: a cada 15 min, pausa das 2h às 10h (primeira rodada até 10h35)
+  if (pode('vendas')) {
+    const s = g && !g.error ? g.data : null, min = minDesde(s?.ultima_execucao);
+    const r = { nome: 'Robô do Gcom', onde: 'PC da loja · a cada 15 min', sinal: s?.ultima_execucao || null, entrar: 'vendas',
+      erro: s && s.ok === false ? s.mensagem : null };
+    if (!s) Object.assign(r, { st: 'bad', txt: 'Ainda não deu nenhum sinal para o Painel.' });
+    else if (h >= 2 && h < 10) Object.assign(r, { st: 'zzz', txt: 'Pausa programada das 2h às 10h (loja fechada). Não é erro.' });
+    else if (h >= 10 && h < 10 + GCOM_TRAVADO_MIN / 60 && min > GCOM_TRAVADO_MIN) Object.assign(r, { st: 'zzz', txt: 'Acordando: a primeira rodada do dia sai até 10h35.' });
+    else if (s.ok === false) Object.assign(r, { st: 'bad', txt: 'A última rodada deu erro. Confira o PC da loja.' });
+    else if (min > GCOM_TRAVADO_MIN) Object.assign(r, { st: 'bad', txt: `Passou de ${GCOM_TRAVADO_MIN} min sem sinal. Confira se o PC da loja está ligado e com internet.` });
+    else Object.assign(r, { st: 'ok', txt: 'Puxando as vendas do Gcom a cada 15 min.' });
+    out.gcom = r;
+  }
+  // 2) Robô de mensagens do iFood (Gestor de Pedidos)
+  if (pode('ifood')) {
+    const e = robo.est, est = roboEstado(e), msgs = robo.msgs || [];
+    const ultErro = msgs.find((x) => !x.ok), ult = msgs[0];
+    const r = { nome: 'Robô de mensagens iFood', onde: 'Gestor de Pedidos · PC da loja', sinal: e?.visto_em || null, entrar: 'ifood',
+      modo: e ? (e.modo === 'real' ? 'REAL (manda de verdade)' : 'TESTE (não manda nada)') : null,
+      erro: ultErro ? `${hhmm(ultErro.enviado_em)} · ${ultErro.erro || 'erro sem detalhe'}` : null };
+    if (est === 'desligado') Object.assign(r, { st: 'off', txt: 'Você desligou pelo Painel. É só ligar na Sala iFood.' });
+    else if (est === 'semsinal' || est === 'nunca') Object.assign(r, { st: 'bad', txt: est === 'nunca' ? 'Ainda não deu nenhum sinal para o Painel.' : 'Perdeu a ligação com o PC da loja (mais de 3 min sem sinal).' });
+    else if (est === 'semaba') Object.assign(r, { st: 'bad', txt: 'Está ligado, mas o Gestor de Pedidos não está aberto.' });
+    else if (ult && !ult.ok && minDesde(ult.enviado_em) < IFOOD_ERRO_RECENTE_MIN) Object.assign(r, { st: 'bad', txt: 'A última mensagem deu erro. Veja a Sala iFood.' });
+    else Object.assign(r, { st: 'ok', txt: est === 'teste' ? 'Acompanhando os pedidos em modo teste.' : 'Mandando as mensagens aos clientes.' });
+    out.ifood = r;
+  }
+  // 3) Robô do Relatório diário no WhatsApp (7h)
+  if (pode('vendas')) {
+    const d = rel && !rel.error ? rel.data : null, hj = d?.hoje, ul = d?.ultimo;
+    const r = { nome: 'Robô do Relatório', onde: 'WhatsApp · todo dia às 7h', sinal: hj?.em || ul?.em || null, entrar: 'vendas',
+      erro: hj && !hj.ok ? hj.motivo : (!hj && ul && !ul.ok ? ul.motivo : null) };
+    if (!d) Object.assign(r, { st: 'off', txt: rel?.error ? 'Falta preparar o banco de dados (passo do administrador).' : 'Ainda sem informação.' });
+    else if (hj && hj.ok) Object.assign(r, { st: 'ok', txt: `Relatório de hoje enviado às ${hhmm(hj.em)}.` });
+    else if (hj) Object.assign(r, { st: 'bad', txt: 'O relatório de hoje falhou.' });
+    else if (h < RELATORIO_LIMITE_H) Object.assign(r, { st: 'zzz', txt: 'Esperando a hora de mandar (7h). Não é erro.' });
+    else Object.assign(r, { st: 'bad', txt: 'O relatório de hoje não saiu até 7h30. O PC da loja ou o app Claude podem estar fechados.' });
+    out.rel = r;
+  }
+  // Teste sem mexer nos robôs: ?simular=vermelho (todos) · ?simular=gcom|ifood|rel · ?simular=mistura
+  const sim = new URLSearchParams(location.search).get('simular');
+  if (sim) {
+    const ruim = (k) => { if (out[k]) Object.assign(out[k], { st: 'bad', txt: 'SIMULAÇÃO: travado de mentira, só nesta tela.', erro: 'Erro de mentira para teste (os robôs de verdade não foram tocados)', sinal: new Date(Date.now() - 52 * 60e3).toISOString() }); };
+    if (sim === 'vermelho') Object.keys(out).forEach(ruim);
+    else if (sim === 'mistura') {
+      if (out.gcom) Object.assign(out.gcom, { st: 'zzz', txt: 'SIMULAÇÃO: dormindo (pausa programada).' });
+      if (out.ifood) Object.assign(out.ifood, { st: 'off', txt: 'SIMULAÇÃO: desligado de propósito.' });
+      ruim('rel');
+    } else ruim(sim);
+    Object.values(out).forEach((r) => { r.simulado = true; });
+  }
+  Object.values(out).forEach((r) => {
+    r.stTxt = ROBO_ST_TXT[r.st];
+    r.sinalTxt = r.sinal ? `${idadeTxt(r.sinal)} (${quandoCurto(r.sinal)})` : 'nunca';
+  });
+  return out;
 }
 
 // ================= ESCRITÓRIO (pixel art) =================
-function estadoEscritorio({ v, m, e, hoje }) {
+function estadoEscritorio(dados) {
+  const { v, m, e, hoje } = dados, robos = robosStatus(dados);
   const st = roboEstado(robo.est), ocioso = roboOcioso(robo.est, robo.msgs);
   const okMsgs = (robo.msgs || []).filter((x) => x.ok).length, um = ultimaMsg(robo.msgs);
   let [rc, rt] = roboCurto(robo.est, okMsgs);
@@ -2697,7 +2787,8 @@ function estadoEscritorio({ v, m, e, hoje }) {
   }[st];
   const listaTxt = itens.slice(0, 3).map((i) => i.texto.toLowerCase()).join(', ') + (itens.length > 3 ? '…' : '');
   return {
-    pode: { ifood: pode('ifood'), etiquetas: pode('etiquetas'), mercado: pode('mercado'), vendas: pode('vendas') },
+    pode: { ifood: pode('ifood'), etiquetas: pode('etiquetas'), mercado: pode('mercado'), vendas: pode('vendas'), robos: !!(robos.gcom || robos.rel) },
+    robos, simulado: Object.values(robos).some((r) => r.simulado),
     nome: primeiroNome() || 'Você',
     robo: { estado: st, ocioso }, etq: { ocioso: etqOcioso }, merc: { itens: itens.length }, vendas: { fat, fatTxt: fat != null ? brl0(fat) : '' },
     textos: {
