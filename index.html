@@ -6114,7 +6114,11 @@ const ch = {
     const nomeMes = (m) => MESES[+m.slice(5) - 1] + '/' + m.slice(2, 4);
     const pctTxt = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
     const META = 0.024;
-    const L = this.lojas.filter((l) => l.super && Array.isArray(l.super.meses) && !(l.codigos || []).some((c) => /churn/.test(c)));
+    const todas = this.lojas.filter((l) => l.super && Array.isArray(l.super.meses) && !(l.codigos || []).some((c) => /churn/.test(c)));
+    // por enquanto só o China in Box (pedido do dono); sem esse nome, a loja com mais pedidos
+    const china = todas.find((l) => (l.nome || '').trim().toLowerCase() === 'china in box')
+      || todas.slice().sort((a, b) => ((b.super.avaliado || {}).pedidos || 0) - ((a.super.avaliado || {}).pedidos || 0))[0];
+    const L = china ? [china] : [];
     if (!L.length) { $('spLojas').innerHTML = '<p class="sub">Ainda sem dados. Eles chegam quando o robô do PC da loja for atualizado e o Gestor de Pedidos estiver aberto.</p>'; return; }
     const hoje = isoSP(new Date()), [ano, mes, dia] = hoje.split('-').map(Number), mesAtual = hoje.slice(0, 7);
     const mesMenos = (n) => { const d = new Date(Date.UTC(ano, mes - 1 - n, 1)); return d.toISOString().slice(0, 7); };
