@@ -895,6 +895,18 @@
   .sp-aviso{margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--neutral);font-size:14px}
   .sp-aviso.ruim{background:var(--soft);color:var(--soft-ink)} .sp-aviso.ok{background:var(--good-soft);color:var(--good)}
   .sp-meta{margin:12px 0 4px;font-size:15px}
+  .sp-cam{margin:14px 0 4px;padding:12px;border:1px solid var(--line);border-radius:12px}
+  .sp-cam-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .sp-cam-top h3{margin:0;font-size:16px}
+  .sp-alvo{display:flex;gap:4px} .sp-alvo button{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;color:inherit}
+  .sp-alvo button[aria-pressed="true"]{background:var(--red);color:#fff;border-color:transparent;font-weight:600}
+  .sp-cont{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+  .sp-cont b{font:700 34px/1 var(--display)} .sp-cont span{color:var(--muted);font-size:14px}
+  .sp-aval{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+  .sp-aval li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 10px;border-radius:10px;background:var(--neutral);font-size:14px}
+  .sp-aval li.ok{background:var(--good-soft)} .sp-aval li.ruim{background:var(--soft)}
+  .sp-aval li > b{grid-row:span 2;font:700 18px var(--display);align-self:center}
+  .sp-aval li small{color:var(--muted)}
   .sp-barra{height:12px;border-radius:999px;background:var(--track);overflow:hidden;margin:6px 0}
   .sp-barra i{display:block;height:100%;background:var(--good);border-radius:999px}
   .sp-barra.perto i{background:var(--warn)} .sp-barra.passou i{background:var(--red)}
@@ -6076,9 +6088,9 @@ const ch = {
       const hj = isoSP(new Date()), m0 = hj.slice(0, 7), mm = (n) => { const d = new Date(Date.UTC(+m0.slice(0, 4), +m0.slice(5) - 1 - n, 1)); return d.toISOString().slice(0, 7); };
       const dd = Math.max(1, +hj.slice(8) - 1);
       this.lojas = [{ merchant_id: 'demo-cib', nome: 'China in Box', chamados_resumo: { total: 6, respondidos: 5, ignorados: 1, abertos: 0 }, chamados_resumo_em: iso(1), super_em: iso(40),
-        super: { nivel: 3, elegivel: true, indicadores: [{ id: 'REVIEWS', valor: '4,70', nivel: 5 }, { id: 'CANCELLATION', valor: '0,78', nivel: 5 }, { id: 'ORDERS_WITH_ERROR', valor: '3,78', nivel: 3 }],
+        super: { nivel: 2, elegivel: true, indicadores: [{ id: 'REVIEWS', valor: '4,60', nivel: 4 }, { id: 'CANCELLATION', valor: '1,06', nivel: 4 }, { id: 'ORDERS_WITH_ERROR', valor: '7,46', nivel: 2 }],
           avaliado: { de: mm(4) + '-01', ate: mm(2) + '-28', em: mm(1) + '-10', pedidos: 4682 }, ate: hj,
-          meses: [[4, 1396, 32], [3, 1439, 67], [2, 1902, 80], [1, 2301, 190]].map(([n, p, c]) => ({ mes: mm(n), pedidos: p, chamados: c, parcial: false })).concat([{ mes: m0, pedidos: 67 * dd, chamados: 4 * dd, parcial: true }]),
+          meses: [[4, 1396, 32], [3, 1439, 67], [2, 1902, 79], [1, 2301, 190]].map(([n, p, c]) => ({ mes: mm(n), pedidos: p, chamados: c, parcial: false })).concat([{ mes: m0, pedidos: 83 * dd, chamados: Math.round(9.7 * dd), parcial: true }]),
           semana: { pedidos: 470, chamados: 21 } } }];
     } else {
       const desde = new Date(Date.now() - 31 * 864e5).toISOString();
@@ -6095,6 +6107,7 @@ const ch = {
   },
   nome(id) { return this.lojas.find((x) => x.merchant_id === id)?.nome || il.nome(id); },
   // ---- Meta Super ----
+  alvo() { const n = Number(localStorage.getItem('spAlvo')); return [3, 4, 5].includes(n) ? n : 3; },
   nivelCh(pct) { const p = Math.round(pct * 100) / 100; return p <= 2.5 ? 5 : p <= 3 ? 4 : p <= 4.5 ? 3 : p <= 10 ? 2 : 1; },
   renderSuper() {
     const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -6113,16 +6126,51 @@ const ch = {
       const pil = (s.indicadores || []).map((x) => { const [nm, suf] = NOMES[x.id] || [x.id, '']; return `<div class="${x.nivel === 5 ? 'ok' : 'ruim'}"><b>${esc(x.valor)}${suf}</b><small>${esc(nm)} · nível ${x.nivel ?? '?'}</small></div>`; }).join('');
       const av = s.avaliado || {};
       const avTxt = av.de && av.ate ? `Nível de agora: avaliado ${av.em ? 'em ' + av.em.split('-').reverse().slice(0, 2).join('/') + ' ' : ''}com ${nomeMes(av.de.slice(0, 7))} a ${nomeMes(av.ate.slice(0, 7))}.` : '';
-      // próxima avaliação (dia 10): 3 meses fechados antes dela
+      // caminho até o nível escolhido: as 3 próximas avaliações (dia 10, olhando os 3 meses fechados antes)
+      const alvo = this.alvo(), LIM = { 3: 4.5, 4: 3, 5: 2.5 }[alvo], nomeAlvo = alvo === 5 ? 'Super' : 'nível ' + alvo;
+      const diasDo = (ym) => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5), 0)).getUTCDate();
+      const somaMes = (ym, n) => { const d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5) - 1 + n, 1)); return d.toISOString().slice(0, 7); };
+      const fechados = s.meses.filter((m) => !m.parcial && m.pedidos > 0).slice(-3);
+      const mediaPed = fechados.length ? fechados.reduce((a, m) => a + m.pedidos, 0) / fechados.length : 0;
+      const pedEst = (ym) => { const m = porMes[ym]; if (m && !m.parcial) return m.pedidos; if (ym === mesAtual && m && dia > 1) return Math.round((m.pedidos / (dia - 1)) * diasDo(ym)); return Math.round(mediaPed); };
+      const hojeN = Math.max(ch.lista.filter((c) => c.merchant_id === l.merchant_id && c.aberto_em && isoSP(new Date(c.aberto_em)) === hoje).length,
+        l.chamados_resumo && l.chamados_resumo_em && isoSP(new Date(l.chamados_resumo_em)) === hoje ? (l.chamados_resumo.total || 0) : 0);
+      const ritmoHoje = dia > 1 && porMes[mesAtual] ? porMes[mesAtual].chamados / (dia - 1) : null;
+      const um = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+      const dm = (ym, d) => String(d).padStart(2, '0') + '/' + ym.slice(5);
       const evalMes = dia < 10 ? mesAtual : mesMenos(-1);
-      const janela = [3, 2, 1].map((n) => { const d = new Date(Date.UTC(+evalMes.slice(0, 4), +evalMes.slice(5) - 1 - n, 1)); return d.toISOString().slice(0, 7); });
-      const jm = janela.map((m) => porMes[m]).filter(Boolean);
-      let prox = '';
-      if (jm.length === 3) {
-        const p = jm.reduce((a, m) => a + m.pedidos, 0), c = jm.reduce((a, m) => a + m.chamados, 0), pct = p ? (c / p) * 100 : 0, n = this.nivelCh(pct);
-        const parcial = jm.some((m) => m.parcial);
-        prox = `<div class="sp-aviso ${n === 5 ? 'ok' : n < nv ? 'ruim' : ''}">Próxima avaliação: <b>10/${evalMes.slice(5)}</b>, com ${janela.map(nomeMes).join(', ')}. ${parcial ? 'Até agora' : 'Conta fechada'}: ${c} chamados em ${p.toLocaleString('pt-BR')} pedidos = <b>${pctTxt(pct)}</b> → chamados no <b>nível ${n}</b>${n === 5 ? ' (Super!)' : ''}${!parcial && n < nv ? '. Esses meses já fecharam: o nível vai cair.' : ''}</div>`;
-      }
+      const avals = [0, 1, 2].map((k) => {
+        const em = somaMes(evalMes, k), jan = [-3, -2, -1].map((n) => somaMes(em, n)), ult = jan[2];
+        const usados = jan.reduce((a, m) => a + (porMes[m] ? porMes[m].chamados : 0), 0) + (jan.includes(mesAtual) ? hojeN : 0);
+        const ped = jan.reduce((a, m) => a + pedEst(m), 0), teto = Math.floor((ped * LIM) / 100), resta = teto - usados;
+        const fechou = ult < mesAtual, fim = dm(ult, diasDo(ult));
+        const diasRest = fechou ? 0 : Math.round((Date.UTC(+ult.slice(0, 4), +ult.slice(5) - 1, diasDo(ult)) - Date.UTC(ano, mes - 1, dia)) / 864e5) + 1;
+        const porDia = diasRest > 0 && resta >= 0 ? resta / diasRest : 0;
+        return { em, jan, usados, ped, teto, resta, fechou, fim, diasRest, porDia };
+      });
+      const alvoOk = avals.find((a) => a.resta >= 0 && !a.fechou) || avals.find((a) => a.resta >= 0);
+      const linhaAval = (a) => {
+        const quando = `10/${a.em.slice(5)}`, meses = a.jan.map(nomeMes).join(', ');
+        let cls, txt;
+        if (a.resta < 0) { cls = 'ruim'; txt = `Não dá mais: já são <b>${a.usados}</b> chamados e o limite é <b>${a.teto}</b>${a.fechou ? '' : `, mesmo sem nenhum chamado até ${a.fim}`}.`; }
+        else if (a.fechou) { cls = 'ok'; txt = `Garantido: ${a.usados} chamados, limite ${a.teto}.`; }
+        else if (ritmoHoje === null || ritmoHoje <= a.porDia) { cls = 'ok'; txt = `Dá: cabem <b>${a.resta}</b> chamados até ${a.fim} (no máximo <b>${um(a.porDia)} por dia</b>).`; }
+        else { cls = ''; txt = `Dá, mas o ritmo precisa cair: cabem <b>${a.resta}</b> até ${a.fim} = no máximo <b>${um(a.porDia)} por dia</b>. Hoje o ritmo é ${um(ritmoHoje)} por dia.`; }
+        return `<li class="${cls}"><b>${quando}</b><span>${txt}</span><small>Conta com ${meses} · limite = ${String(LIM).replace('.', ',')}% de ~${a.ped.toLocaleString('pt-BR')} pedidos</small></li>`;
+      };
+      let cont;
+      if (alvoOk && !alvoOk.fechou) {
+        const fr = alvoOk.teto ? alvoOk.usados / alvoOk.teto : 1;
+        cont = `<p class="sp-meta" style="margin-top:12px">Contador para a avaliação de <b>10/${alvoOk.em.slice(5)}</b> (primeira em que ainda dá):</p>
+          <div class="sp-cont"><b>${alvoOk.usados}</b><span>de ${alvoOk.teto} chamados${hojeN ? ` · ${hojeN} hoje` : ''}</span></div>
+          <div class="sp-barra ${fr > 1 ? 'passou' : fr > 0.75 ? 'perto' : ''}"><i style="width:${Math.min(100, Math.round(fr * 100))}%"></i></div>
+          <div class="sp-aviso ${ritmoHoje !== null && ritmoHoje > alvoOk.porDia ? '' : 'ok'}">Ainda cabem <b>${alvoOk.resta}</b> chamados até ${alvoOk.fim}: no máximo <b>${um(alvoOk.porDia)} por dia</b>${ritmoHoje !== null ? ` · hoje o ritmo é ${um(ritmoHoje)} por dia` : ''}.</div>`;
+      } else cont = `<div class="sp-aviso ruim">Nas próximas 3 avaliações não dá mais para chegar ao ${nomeAlvo}: os meses que já passaram pesam demais. Cada dia com menos chamados já prepara as avaliações seguintes.</div>`;
+      const outros = (s.indicadores || []).filter((x) => x.id !== 'ORDERS_WITH_ERROR' && (x.nivel || 0) < alvo).map((x) => (NOMES[x.id] || [x.id])[0].toLowerCase());
+      const prox = `<div class="sp-cam"><div class="sp-cam-top"><h3>Caminho para o ${nomeAlvo}</h3><div class="sp-alvo" role="group" aria-label="Meta">${[3, 4, 5].map((n) => `<button type="button" data-alvo="${n}" aria-pressed="${n === alvo}">${n === 5 ? 'Super' : 'Nível ' + n}</button>`).join('')}</div></div>
+        <p class="sub" style="margin:6px 0 0;font-size:13px">Para o ${nomeAlvo}, os chamados precisam ficar em até <b>${String(LIM).replace('.', ',')}% dos pedidos</b> dos 3 meses avaliados.${outros.length ? ` <b style="color:var(--red)">Atenção: ${outros.join(' e ')} também precisa${outros.length > 1 ? 'm' : ''} melhorar.</b>` : ' Avaliações e cancelamentos já estão bons para isso ✅'}</p>
+        ${cont}<ul class="sp-aval">${avals.map(linhaAval).join('')}</ul>
+        <p class="sub" style="margin:8px 0 0;font-size:12px">Chamados de culpa da loja (o número do iFood vem até ontem; os de hoje vêm do Gestor). Pedidos de meses que ainda não acabaram são estimados, então o limite muda um pouco com as vendas.</p></div>`;
       // este mês: teto de 2,4% dos pedidos (projeção do mês)
       const cur = porMes[mesAtual] || { pedidos: 0, chamados: 0 };
       const diasMes = new Date(Date.UTC(ano, mes, 0)).getUTCDate(), diasLidos = dia - 1;
@@ -6178,6 +6226,7 @@ const ch = {
   },
 };
 $('chPer').addEventListener('change', () => ch.render());
+$('spLojas').addEventListener('click', (e) => { const b = e.target.closest('[data-alvo]'); if (!b) return; localStorage.setItem('spAlvo', b.dataset.alvo); ch.render(); });
 
 // ================= SALA iFOOD: resumo no topo, abas e "Precisa de você agora" =================
 const sf = {
