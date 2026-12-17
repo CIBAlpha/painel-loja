@@ -262,9 +262,21 @@ async function pc() {
 
 // --- 🏷️ Etiquetas: lista da manhã não impressa / lista de produtos velha ---
 async function etiquetas() {
-  if (minDia >= hm(11, 30) && minDia <= hm(15)) {
-    const l = await ler(`etq_impressoes?select=id&impresso_em=gte.${inicioDiaUTC(hojeISO)}&limit=1`);
-    if (!l.length) await avisar('etq_manha', 'etiquetas', '🏷️ Nenhuma etiqueta impressa hoje', 'Até agora ninguém imprimiu etiqueta de validade hoje. A lista da manhã já foi feita?', 'etq-manha-' + hojeISO);
+  // Lista da manhã: às 9h manda sempre (impressa ou não). Se às 9h ainda não tinha sido,
+  // avisa de novo quando imprimirem (até as 15h).
+  if (minDia >= hm(9) && minDia <= hm(15)) {
+    const l = await ler(`etq_impressoes?select=impresso_em,qtd&origem=eq.manha&impresso_em=gte.${inicioDiaUTC(hojeISO)}&order=impresso_em.asc`);
+    const qtd = l.reduce((s, x) => s + Number(x.qtd || 1), 0);
+    const feita = l.length ? `Impressa às ${hora(l[0].impresso_em)} (${qtd} etiqueta${qtd > 1 ? 's' : ''}). Etiquetas do dia trocadas.` : '';
+    if (estado.etqManha !== hojeISO && minDia <= hm(9, 55)) {
+      if (l.length) await avisar('etq_manha', 'etiquetas', '✅ Lista da manhã impressa', feita, 'etq-manha-' + hojeISO);
+      else await avisar('etq_manha', 'etiquetas', '⚠️ Lista da manhã AINDA NÃO impressa', 'São 9h e a lista da manhã ainda não foi impressa hoje. As etiquetas do dia não foram trocadas.', 'etq-manha-' + hojeISO);
+      estado.etqManha = hojeISO;
+      estado.etqManhaPendente = l.length ? null : hojeISO;
+    } else if (estado.etqManhaPendente === hojeISO && l.length) {
+      await avisar('etq_manha', 'etiquetas', '✅ Lista da manhã impressa (atrasada)', feita, 'etq-manha-ok-' + hojeISO);
+      estado.etqManhaPendente = null;
+    }
   }
   // lista de produtos sem atualizar no mês (a partir do dia 5, lembra 1 vez por semana)
   if (agora.getUTCDate() >= 5 && minDia >= hm(10)) {
