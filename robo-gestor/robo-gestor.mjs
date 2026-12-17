@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const VERSAO = '4.6.1';
+const VERSAO = '4.6.2';
 // cada vez que este programa liga, ganha uma marca nova; robô na tela com outra marca é de uma rodada anterior
 const SESSAO = Math.random().toString(36).slice(2);
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
@@ -571,6 +571,25 @@ async function injetarSePreciso() {
   log('Robô colocado no Gestor (trabalha por trás, sem mexer na tela).');
 }
 
+// ---------------- voltar sozinho para a tela de Pedidos ----------------
+// Depois que o PC reinicia, o Gestor às vezes abre na tela "Início" e fica lá.
+// Nessa tela o robô não enxerga os pedidos. Se o Gestor ficar 5 min seguidos
+// na tela "Início", o robô leva ele de volta para a tela de Pedidos.
+// Só mexe na tela "Início": outras telas (Cardápio, Financeiro...) ficam como a equipe deixou.
+const TELA_INICIO = '#/home/merchant-dashboard';
+const TELA_PEDIDOS = '#/home/order-display';
+let noInicioDesde = 0;
+async function voltarParaPedidos() {
+  let tela;
+  try { tela = JSON.parse(await avaliar(`JSON.stringify({ url: location.href, hash: location.hash })`)); } catch { return; }
+  if (!tela.url.startsWith(SITE) || !tela.hash.startsWith(TELA_INICIO)) { noInicioDesde = 0; return; }
+  if (!noInicioDesde) { noInicioDesde = Date.now(); return; }
+  if (Date.now() - noInicioDesde < 5 * 60000) return;
+  noInicioDesde = 0;
+  await avaliar(`location.hash = '${TELA_PEDIDOS}'`);
+  log('O Gestor estava parado na tela "Início" há 5 min: voltei para a tela de Pedidos.');
+}
+
 // ---------------- abrir o Gestor com a porta de controle ----------------
 let ultimaReabertura = 0, falhas = 0;
 const inicio = Date.now();
@@ -694,7 +713,7 @@ sinalDeVida();
 
 while (true) {
   try {
-    if (await garantirConexao()) await injetarSePreciso();
+    if (await garantirConexao()) { await injetarSePreciso(); await voltarParaPedidos(); }
   } catch (e) {
     log('Aviso:', e.message);
     try { ws?.close(); } catch {}
