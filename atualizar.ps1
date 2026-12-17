@@ -37,6 +37,7 @@ $GUARDAR_COPIAS = 15   # quantas copias antigas manter
 $ARQUIVOS = @(
   'atualizar.ps1', 'rodar-atualizar.vbs',
   'coletar.mjs', 'vigia.mjs', 'package.json',
+  'agentes.mjs', 'rodar-agentes.vbs',
   'rodar-oculto.vbs', 'rodar-vigia.vbs', 'testar.bat',
   'trigon.mjs', 'trigon-lib.mjs', 'rodar-trigon.vbs',
   'relatorio-diario.mjs',

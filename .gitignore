@@ -12,6 +12,14 @@ robo-gestor/saida.txt
 robo-gestor/agendamento.txt
 ultimo-vigia.txt
 
+# Agentes da loja: lembranca e fila do WhatsApp (mudam sozinhos no PC da loja)
+agentes-estado.json
+agentes-fila.txt
+agentes-fila.json
+agentes-log.txt
+agentes-log.txt.antigo
+ultimo-agentes.txt
+
 # Atualizador automatico: registro e copias de seguranca no PC da loja
 atualizador-log.txt
 atualizador-log.txt.antigo
